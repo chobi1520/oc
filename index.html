@@ -1,1 +1,719 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>푸딩 데스크톱</title>
+<style>
+:root{
+  --wall:#4a6741; --wall2:#3d5736; --ink:#f2f0e6; --panel:#2b2b2b; --panel2:#333;
+  --bar:#3a3a3a; --bar-light:#8aa873; --accent:#e67e22; --accent2:#f39c3c;
+  --green-btn:#a8c686; --line:#1c1c1c; --muted:#b9b9a8;
+  --taskbar-h:46px;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:"Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;background:var(--wall);color:var(--ink);overflow:hidden}
+button{font-family:inherit;cursor:pointer;min-height:36px}
+input,textarea,select{font-family:inherit}
 
+/* ===== DESKTOP ===== */
+#desktop{position:fixed;inset:0;background:
+  radial-gradient(1px 1px at 12% 22%, rgba(255,255,255,.5) 50%, transparent 51%),
+  radial-gradient(1px 1px at 68% 12%, rgba(255,255,255,.4) 50%, transparent 51%),
+  radial-gradient(1px 1px at 84% 44%, rgba(255,255,255,.45) 50%, transparent 51%),
+  radial-gradient(1px 1px at 34% 66%, rgba(255,255,255,.35) 50%, transparent 51%),
+  radial-gradient(1px 1px at 52% 88%, rgba(255,255,255,.4) 50%, transparent 51%),
+  radial-gradient(1px 1px at 92% 78%, rgba(255,255,255,.35) 50%, transparent 51%),
+  repeating-linear-gradient(0deg, rgba(0,0,0,.05) 0 1px, transparent 1px 3px),
+  linear-gradient(160deg, var(--wall) 0%, var(--wall2) 100%);
+  padding-bottom:calc(var(--taskbar-h) + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
+.wall-info{position:absolute;top:14px;right:16px;text-align:right;font-size:11px;letter-spacing:.06em;color:#e8e6d5;opacity:.9;line-height:1.7;pointer-events:none}
+.wall-info b{font-size:12px;text-decoration:underline;text-underline-offset:4px}
+.wall-info span{opacity:.75}
+
+/* desktop icons */
+.icons{position:absolute;top:14px;left:10px;display:flex;flex-direction:column;gap:6px;z-index:2}
+.dicon{display:flex;flex-direction:column;align-items:center;gap:4px;width:76px;padding:8px 2px 6px;background:transparent;border:1px solid transparent;border-radius:4px;color:#fff;font-size:11px;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.dicon:hover,.dicon:focus-visible{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.35);outline:none}
+.dicon .ic{width:40px;height:34px;display:grid;place-items:center}
+.dicon svg{width:40px;height:32px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+
+/* toasts like reference orange banners */
+.toast{position:absolute;background:var(--accent);color:#fff;border:2px solid #222;padding:7px 12px;font-size:12.5px;font-weight:700;box-shadow:3px 3px 0 rgba(0,0,0,.35);z-index:5;max-width:min(420px,86vw)}
+.toast.t1{top:118px;right:18px}
+.toast.t2{bottom:calc(var(--taskbar-h) + 26px);left:50%;transform:translateX(-50%);white-space:nowrap}
+.toast.hide{display:none}
+.toast button{background:none;border:none;color:#fff;font-weight:900;margin-left:8px;min-height:28px;min-width:28px;padding:0}
+
+/* ===== TOKEN CHARACTER ===== */
+#token{position:absolute;left:112px;bottom:calc(var(--taskbar-h) + 30px);z-index:3;text-align:center;user-select:none}
+#token .bubble{display:inline-block;background:#7a9a3f;color:#fff;font-weight:800;font-size:13px;border:2px solid #222;padding:6px 12px;box-shadow:2px 2px 0 rgba(0,0,0,.3);margin-bottom:8px;max-width:210px;line-height:1.45}
+#tokenBtn{background:none;border:none;padding:4px;animation:bob 3.2s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@media (prefers-reduced-motion: reduce){#tokenBtn{animation:none}.disc.spin{animation:none!important}}
+
+/* ===== WINDOWS ===== */
+.window{position:absolute;width:340px;max-width:calc(100vw - 16px);background:var(--panel);border:2px solid #161616;box-shadow:5px 5px 0 rgba(0,0,0,.35);display:none;flex-direction:column;z-index:10}
+.window.open{display:flex}
+.window.focused{box-shadow:7px 7px 0 rgba(0,0,0,.45)}
+.titlebar{display:flex;align-items:center;gap:6px;background:linear-gradient(180deg,#4a4a4a,#333);color:#eee;padding:5px 6px 5px 10px;font-size:13px;cursor:grab;touch-action:none;user-select:none}
+.titlebar:active{cursor:grabbing}
+.window.green .titlebar{background:linear-gradient(180deg,#9db87e,#7d9c5c);color:#1e2b16}
+.titlebar .ttl{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.wbtns{display:flex;gap:4px}
+.wbtns button{width:36px;height:28px;min-height:28px;background:#222;border:1px solid #555;color:#ddd;font-size:12px;line-height:1;padding:0}
+.wbtns button:hover{background:#444}
+.wbtns button.close:hover{background:#b03a2e}
+.winbody{padding:12px;font-size:13.5px;line-height:1.6;color:#e8e8e0;max-height:52vh;overflow:auto}
+.winbody h3{margin:2px 0 8px;font-size:15px}
+.winbody p{margin:0 0 8px}
+.muted{color:var(--muted);font-size:12.5px}
+
+/* music */
+.music-top{display:flex;gap:14px;align-items:center}
+.disc{width:96px;height:96px;border-radius:50%;background:radial-gradient(circle,#3a3a3a 0 14px,#111 15px 46px,#1d1d1d 47px);border:2px solid #000;flex:none;position:relative}
+.disc::after{content:"";position:absolute;inset:8px;border-radius:50%;border:1px dashed #333}
+.disc.spin{animation:spin 2.6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.track-name{font-weight:700;font-size:14px;min-height:22px}
+.progress{height:6px;background:#171717;margin:10px 0 4px;position:relative}
+.progress i{position:absolute;inset:0 auto 0 0;width:0%;background:var(--accent2)}
+.ctl{display:flex;align-items:center;gap:6px;margin-top:8px;flex-wrap:wrap}
+.ctl button{background:#1e1e1e;border:1px solid #555;color:#eee;min-width:40px;padding:4px 8px;font-size:13px}
+.ctl button:hover{background:#333}
+input[type=range]{accent-color:var(--accent2);flex:1;min-height:36px}
+.playlist{list-style:none;margin:10px 0 0;padding:0;border-top:1px solid #444}
+.playlist li button{width:100%;text-align:left;background:none;border:none;color:#ddd;padding:9px 6px;font-size:13px;border-bottom:1px solid #3a3a3a}
+.playlist li button.on{color:var(--accent2);font-weight:700}
+
+/* dday */
+.dday-hero{background:linear-gradient(120deg,#cfd8bd,#5c6b52);color:#101408;padding:16px 14px;text-align:right;margin:-12px -12px 12px}
+.dday-hero .who{font-size:11px;letter-spacing:.15em;opacity:.8}
+.dday-hero .num{font-size:30px;font-weight:900}
+.dday-row{display:flex;justify-content:space-between;gap:8px;padding:9px 2px;border-bottom:1px solid #3d3d3d}
+.dday-row b{color:var(--accent2)}
+
+/* calendar */
+.cal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.cal-head button{background:#1e1e1e;border:1px solid #555;color:#eee;padding:4px 12px}
+table.cal{width:100%;border-collapse:collapse;text-align:center;font-size:13px}
+table.cal th{color:var(--muted);font-weight:600;padding:5px 0}
+table.cal td{padding:7px 0;border-radius:3px}
+table.cal td.today{background:var(--accent);color:#fff;font-weight:900}
+table.cal td.dim{opacity:.3}
+table.cal td.sun{color:#ff9d8a}
+
+/* clock tabs */
+.tabs{display:flex;gap:4px;margin-bottom:10px}
+.tabs button{flex:1;background:#1e1e1e;border:1px solid #555;color:#ccc;padding:7px 0;font-size:13px}
+.tabs button.on{background:var(--green-btn);color:#1c2a12;font-weight:800;border-color:#222}
+.big-clock{font-size:34px;font-weight:900;text-align:center;letter-spacing:.04em;padding:8px 0 2px;font-variant-numeric:tabular-nums}
+.big-date{text-align:center;color:var(--muted);margin-bottom:6px}
+.rowflex{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.rowflex input[type=number]{width:74px;background:#171717;border:1px solid #555;color:#eee;padding:8px;border-radius:3px}
+.btn{background:#1e1e1e;border:1px solid #666;color:#eee;padding:7px 14px;font-size:13px}
+.btn.primary{background:var(--accent);border-color:#222;font-weight:800}
+.btn:hover{filter:brightness(1.2)}
+
+/* todo */
+.todo-add{display:flex;gap:6px;margin-bottom:8px}
+.todo-add input{flex:1;background:#171717;border:1px solid #555;color:#eee;padding:9px;border-radius:3px;min-height:38px;min-width:0}
+.todo-list{list-style:none;margin:0;padding:0}
+.todo-list li{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid #3a3a3a}
+.todo-list .tg{width:36px;height:36px;flex:none;background:#171717;border:1px solid #666;color:transparent;font-size:16px}
+.todo-list li.done .tx{text-decoration:line-through;color:var(--muted)}
+.todo-list li.done .tg{color:var(--green-btn)}
+.todo-list .tx{flex:1}
+.todo-list .del{background:none;border:none;color:#888;font-size:16px;min-width:36px}
+
+/* capsule */
+.capsule-stage{text-align:center;padding:6px 0}
+.capsule-machine{font-size:64px;line-height:1.1;display:inline-block}
+.capsule-machine.shake{animation:shake .5s}
+@keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
+.capsule-result{min-height:30px;font-weight:800;color:var(--accent2);font-size:15px;margin:8px 0}
+
+/* game */
+.game-area{position:relative;height:190px;background:linear-gradient(180deg,#7fae5f,#4a6741);border:2px solid #161616;overflow:hidden}
+.game-pudding{position:absolute;width:52px;height:52px;background:none;border:none;font-size:38px;line-height:1;padding:0;min-height:52px}
+.game-hud{display:flex;justify-content:space-between;margin:8px 0;font-weight:700}
+
+/* gallery / posts */
+.gal-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.gal-item{aspect-ratio:1.2;border:2px solid #161616;display:grid;place-items:center;font-size:34px;text-align:center;padding:6px}
+.post-row{display:block;width:100%;text-align:left;background:none;border:none;border-bottom:1px solid #3d3d3d;color:#eee;padding:11px 4px;font-size:13.5px}
+.post-row small{display:block;color:var(--muted);margin-top:2px}
+textarea.memo{width:100%;min-height:150px;background:#171717;border:1px solid #555;color:#eee;padding:10px;border-radius:3px;resize:vertical;line-height:1.6}
+.profile-box{display:flex;gap:12px;align-items:center}
+.avatar{width:74px;height:74px;flex:none;border:2px solid #161616;background:#f6e3b4;display:grid;place-items:center;font-size:40px}
+
+/* ===== START MENU ===== */
+#startMenu{position:absolute;left:6px;bottom:calc(var(--taskbar-h) + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 6px);width:288px;max-width:calc(100vw - 12px);background:#242424;border:2px solid #121212;box-shadow:5px 5px 0 rgba(0,0,0,.4);display:none;z-index:900}
+#startMenu.open{display:block}
+#startMenu .sm-head{background:linear-gradient(120deg,#8aa873,#5f7d49);padding:12px;font-weight:900;color:#16210f;display:flex;gap:10px;align-items:center}
+#startMenu .sm-head .av{width:40px;height:40px;background:#f6e3b4;border:2px solid #16210f;display:grid;place-items:center;font-size:22px}
+#startMenu ul{list-style:none;margin:0;padding:6px}
+#startMenu li button{width:100%;display:flex;gap:10px;align-items:center;background:none;border:none;color:#eee;text-align:left;padding:10px 8px;font-size:14px}
+#startMenu li button:hover{background:#3a3a3a}
+#startMenu .sm-foot{border-top:1px solid #444;padding:8px 12px;font-size:12px;color:var(--muted)}
+
+/* ===== TASKBAR ===== */
+#taskbar{position:fixed;left:0;right:0;bottom:0;height:calc(var(--taskbar-h) + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));background:linear-gradient(180deg,#454545,#2e2e2e);border-top:2px solid #191919;display:flex;align-items:stretch;gap:5px;padding-left:5px;padding-right:5px;z-index:1000}
+#startBtn{background:var(--green-btn);border:1px solid #161616;font-weight:900;font-size:14px;padding:0 18px;margin:5px 0;color:#1c2a12}
+#startBtn:hover{filter:brightness(1.08)}
+#taskBtns{display:flex;gap:5px;align-items:stretch;overflow-x:auto;flex:1;scrollbar-width:none}
+#taskBtns::-webkit-scrollbar{display:none}
+.tbtn{background:#3d3d3d;border:1px solid #161616;color:#ddd;font-size:12px;padding:0 12px;margin:5px 0;white-space:nowrap;display:none;align-items:center;gap:6px}
+.tbtn.show{display:flex}
+.tbtn.active{background:#5a5a5a;border-bottom:3px solid var(--accent2)}
+.tbtn.min{opacity:.55}
+#tray{display:flex;align-items:center;gap:5px}
+#tray .moon{background:var(--green-btn);border:1px solid #161616;width:40px;margin:5px 0;font-size:14px}
+#trayClock{background:#222;border:1px solid #161616;color:#eee;font-size:12px;padding:0 10px;margin:5px 0;display:flex;align-items:center;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+@media (max-width:640px){
+  .icons{flex-direction:row;flex-wrap:wrap;max-width:100vw;gap:2px}
+  .dicon{width:62px;font-size:10px;padding:6px 0}
+  .window{left:8px!important;right:8px;width:auto}
+  .winbody{max-height:58vh}
+  #token{left:auto;right:12px;bottom:calc(var(--taskbar-h) + 14px);transform:scale(.82);transform-origin:bottom right}
+  .toast.t1{display:none}
+  .wall-info{display:none}
+}
+</style>
+</head>
+<body>
+<div id="desktop">
+
+  <div class="wall-info"><b>PUDING DESKTOP</b><br><span>WIDGETS&nbsp; 10</span><br><span id="wallDate">DATE&nbsp; ----.--.--</span></div>
+
+  <!-- Desktop icons -->
+  <nav class="icons" aria-label="바탕화면 아이콘">
+    <button class="dicon" data-open="profile"><span class="ic"><svg viewBox="0 0 40 32"><path d="M2 6a3 3 0 013-3h11l4 5h15a3 3 0 013 3v15a3 3 0 01-3 3H5a3 3 0 01-3-3z" fill="#e67e22" stroke="#8a4a10" stroke-width="1.5"/></svg></span>프로필</button>
+    <button class="dicon" data-open="gallery"><span class="ic"><svg viewBox="0 0 40 32"><path d="M2 6a3 3 0 013-3h11l4 5h15a3 3 0 013 3v15a3 3 0 01-3 3H5a3 3 0 01-3-3z" fill="#e67e22" stroke="#8a4a10" stroke-width="1.5"/></svg></span>갤러리</button>
+    <button class="dicon" data-open="posts"><span class="ic"><svg viewBox="0 0 40 32"><rect x="6" y="3" width="28" height="26" fill="#f3e9c8" stroke="#8a4a10" stroke-width="1.5"/><path d="M11 10h18M11 16h18M11 22h11" stroke="#b0893f" stroke-width="2"/></svg></span>전체 글 보기</button>
+    <button class="dicon" data-open="music"><span class="ic"><svg viewBox="0 0 40 32"><rect x="4" y="4" width="32" height="24" fill="#2b2b2b" stroke="#111"/><circle cx="14" cy="16" r="6" fill="#111" stroke="#666"/><path d="M24 12h9M24 17h9M24 22h6" stroke="#f39c3c" stroke-width="2"/></svg></span>Music Player</button>
+    <button class="dicon" data-open="dday"><span class="ic"><svg viewBox="0 0 40 32"><rect x="5" y="5" width="30" height="24" fill="#a8c686" stroke="#3d5226" stroke-width="1.5"/><path d="M14 12c0 6 12 6 12 0" fill="none" stroke="#c0392b" stroke-width="2.4"/></svg></span>D-day</button>
+    <button class="dicon" data-open="calendar"><span class="ic"><svg viewBox="0 0 40 32"><rect x="5" y="4" width="30" height="25" fill="#f5f2e4" stroke="#555" stroke-width="1.5"/><rect x="5" y="4" width="30" height="7" fill="#c0392b"/><path d="M10 16h5M17 16h5M24 16h5M10 22h5M17 22h5" stroke="#888" stroke-width="2"/></svg></span>캘린더</button>
+    <button class="dicon" data-open="todo"><span class="ic"><svg viewBox="0 0 40 32"><rect x="7" y="3" width="26" height="26" fill="#f5f2e4" stroke="#555" stroke-width="1.5"/><path d="M12 10l3 3 5-6M12 21l3 3 5-6" stroke="#5f7d49" stroke-width="2.2" fill="none"/><path d="M23 12h6M23 23h6" stroke="#888" stroke-width="2"/></svg></span>투두</button>
+    <button class="dicon" data-open="capsule"><span class="ic"><svg viewBox="0 0 40 32"><circle cx="20" cy="13" r="9" fill="#e67e22" stroke="#8a4a10" stroke-width="1.5"/><path d="M11 13h18" stroke="#fff" stroke-width="2"/><rect x="13" y="24" width="14" height="5" fill="#555"/></svg></span>캡슐머신</button>
+    <button class="dicon" data-open="game"><span class="ic"><svg viewBox="0 0 40 32"><rect x="4" y="8" width="32" height="18" rx="8" fill="#2b2b2b" stroke="#111"/><circle cx="13" cy="17" r="3" fill="#f39c3c"/><circle cx="28" cy="14" r="2" fill="#e74c3c"/><circle cx="31" cy="19" r="2" fill="#a8c686"/></svg></span>미니게임</button>
+    <button class="dicon" data-open="memo"><span class="ic"><svg viewBox="0 0 40 32"><rect x="8" y="3" width="24" height="26" fill="#fdf6d8" stroke="#b0893f" stroke-width="1.5"/><path d="M13 10h14M13 16h14M13 22h9" stroke="#c9a94e" stroke-width="2"/></svg></span>메모장</button>
+  </nav>
+
+  <div class="toast t1" id="toast1">신규 위젯 - 캡슐머신이 추가되었습니다.<button data-close-toast="toast1" aria-label="닫기">✕</button></div>
+  <div class="toast t2" id="toast2">작업표시줄을 최적화했습니다.<button data-close-toast="toast2" aria-label="닫기">✕</button></div>
+
+  <!-- Token character -->
+  <div id="token">
+    <div class="bubble" id="tokenBubble">토큰을 눌러보세요!</div><br>
+    <button id="tokenBtn" aria-label="푸딩 토큰">
+      <svg width="104" height="96" viewBox="0 0 104 96" aria-hidden="true">
+        <ellipse cx="52" cy="88" rx="34" ry="5" fill="rgba(0,0,0,.25)"/>
+        <path d="M22 44c0-4 3-7 7-7h46c4 0 7 3 7 7l-4 30c-.6 5-4 8-9 8H35c-5 0-8.4-3-9-8z" fill="#fdf3d0" stroke="#7a5a1e" stroke-width="2.5"/>
+        <path d="M20 44c0-9 6-13 12-13 3-7 10-11 20-11s17 4 20 11c6 0 12 4 12 13-8 4-16-2-22-2s-10 3-16 3-12-4-16-3c-4 .8-7 2-10 2z" fill="#c97b2d" stroke="#7a4416" stroke-width="2.5"/>
+        <circle cx="42" cy="58" r="3.4" fill="#3a2a12"/><circle cx="62" cy="58" r="3.4" fill="#3a2a12"/>
+        <path d="M47 68q5 4 10 0" fill="none" stroke="#3a2a12" stroke-width="2.4" stroke-linecap="round"/>
+        <ellipse cx="33" cy="65" rx="5" ry="3" fill="#f5a98b" opacity=".8"/><ellipse cx="71" cy="65" rx="5" ry="3" fill="#f5a98b" opacity=".8"/>
+        <path d="M52 8v8M46 11l4 5M58 11l-4 5" stroke="#5f7d49" stroke-width="2.4" stroke-linecap="round"/>
+        <circle cx="52" cy="7" r="3.4" fill="#7a9a3f"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- ============ WINDOWS ============ -->
+  <section class="window" id="win-profile" data-title="프로필" style="left:110px;top:70px;width:330px">
+    <div class="titlebar"><span class="ttl">프로필</span><span class="wbtns"><button data-act="min" aria-label="최소화">_</button><button data-act="max" aria-label="최대화">▢</button><button data-act="close" class="close" aria-label="닫기">✕</button></span></div>
+    <div class="winbody">
+      <div class="profile-box"><div class="avatar">🍮</div><div><h3 style="margin:0">푸딩</h3><p class="muted" style="margin:2px 0 0">그림 그리고, 게임하고,<br>회계 공부하는 중</p></div></div>
+      <p style="margin-top:12px">목표는 2027년 1월 30일 전산회계 1급 합격. 좋아하는 건 앙상블스타즈와 단간론파, 그리고 맛있는 푸딩.</p>
+      <p class="muted">이곳은 푸딩의 새 바탕화면입니다. 아이콘을 눌러 창을 열어보세요.</p>
+    </div>
+  </section>
+
+  <section class="window" id="win-gallery" data-title="갤러리" style="left:130px;top:110px;width:330px">
+    <div class="titlebar"><span class="ttl">갤러리</span><span class="wbtns"><button data-act="min" aria-label="최소화">_</button><button data-act="max" aria-label="최대화">▢</button><button data-act="close" class="close" aria-label="닫기">✕</button></span></div>
+    <div class="winbody">
+      <div class="gal-grid">
+        <div class="gal-item" style="background:#f6e3b4">🍮<br><small>푸딩</small></div>
+        <div class="gal-item" style="background:#a8c686">🌿<br><small>초록 들판</small></div>
+        <div class="gal-item" style="background:#8fb8d8">🎡<br><small>디즈니랜드 꿈</small></div>
+        <div class="gal-item" style="background:#e8a2b4">⭐<br><small>앙스타</small></div>
+      </div>
+      <p class="muted" style="margin-top:10px">CLIP STUDIO PAINT로 그린 그림들을 모아둘 폴더예요.</p>
+    </div>
+  </section>
+
+  <section class="window" id="win-posts" data-title="전체 글 보기" style="left:150px;top:90px;width:350px">
+    <div class="titlebar"><span class="ttl">전체 글 보기</span><span class="wbtns"><button data-act="min" aria-label="최소화">_</button><button data-act="max" aria-label="최대화">▢</button><button data-act="close" class="close" aria-label="닫기">✕</button></span></div>
+    <div class="winbody">
+      <button class="post-row">푸딩 데스크톱을 열었습니다<small>2026. 12. 14</small></button>
+      <button class="post-row">전산회계 1급 공부 기록 - 분개 연습<small>2026. 12. 13</small></button>
+      <button class="post-row">2028년 미국 여행 계획 메모<small>2026. 12. 14</small></button>
+      <button class="post-row">오늘의 그림 - 인체 연습 1일차<small>2026. 12. 12</small></button>
+    </div>
+  </section>
+
+  <section class="window" id="win-music" data-title="Music Player" style="left:34%;top:34%;width:380px">
+    <div class="titlebar"><span class="ttl">Music Player</span><span class="wbtns"><button data-act="min" aria-label="최소화">_</button><button data-act="max" aria-label="최대화">▢</button><button data-act="close" class="close" aria-label="닫기">✕</button></span></div>
+    <div class="winbody">
+      <div class="music-top">
+        <div class="disc" id="disc"></div>
+        <div style="flex:1;min-width:0">
+          <div class="track-name" id="trackName">플레이어를 불러오는 중…</div>
+          <div class="muted" id="trackArtist">Pudding Playlist</div>
+          <div class="progress"><i id="progBar"></i></div>
+          <div class="muted"><span id="curT">0:00</span> / <span id="durT">0:00</span></div>
+        </div>
+      </div>
+      <div class="ctl">
+        <button id="prevBtn" aria-label="이전 곡">⏮</button>
+        <button id="playBtn" aria-label="재생/일시정지">▶</button>
+        <button id="nextBtn" aria-label="다음 곡">⏭</button>
+        <span aria-hidden="true">🔊</span>
+        <input type="range" id="vol" min="0" max="100" value="70" aria-label="볼륨">
+      </div>
+      <ul class="playlist" id="playlist"></ul>
+      <p class="muted" style="margin-top:8px">※ 데모 플레이어라 실제 소리는 나지 않고 재생 화면만 움직여요.</p>
+    </div>
+  </section>
+
+  <section class="window green" id="win-dday" data-title="D-day" style="right:26px;top:47%;width:320px">
+    <div class="titlebar"><span class="ttl">D-day</span><span class="wbtns"><button data-act="min" aria-label="최소화">_</button><button data-act="max" aria-label="최대화">▢</button><button data-act="close" class="close" aria-label="닫기">✕</button></span></div>
+    <div class="winbody">
+      <div class="dday-hero"><div class="who">JEONSAN ACCOUNTING LV.1</div><div class="num" id="ddayMain">D-?</div><div style="font-size:12px;opacity:.85">2027. 01. 30 제130회 시험</div></div>
+      <div class="dday-row"><span>슈퍼단간론파 2x2 발매</span><b data-dday="2027-01-14">D-?</b></div>
+      <div class="dday-row"><span>페르소나4 리바이벌 (PC)</span><b data-dday="2027-02-18">D-?</b></div>
+      <div class="dday-row"><span>페르소나4 리바이벌 (스위치2)</span><b data-dday="2027-05-20">D-?</b></div>
+      <div class="dday-row"><span>함께한 날 (2026. 12. 14부터)</span><b id="plusDay">D+1</b></div>
+    </div>
+  </section>
+
+  <section class="window green" id="win-calendar" data-title="캘린더" style="left:38%;top:12%;width:320px">
+    <div class="titlebar"><span class="ttl">캘린더</span><span class="wbtns"><button data-act="min" aria-label="최소화">_</button><button data-act="max" aria-label="최대화">▢</button><button data-act="close" class="close" aria-label="닫기">✕</button></span></div>
+    <div class="winbody">
+      <div class="cal-head"><button id="calPrev" aria-label="이전 달">◀</button><b id="calTitle"></b><button id="calNext" aria-label="다음 달">▶</button></div>
+      <table class="cal"><thead><tr><th class="sun" style="color:#ff9d8a">일</th><th>월</th><th>화</th><th>수</th><th>목</th><th>금</th><th>토</th></tr></thead><tbody id="calBody"></tbody></table>
+      <p class="muted" id="calNote" style="margin-top:8px"></p>
+    </div>
+  </section>
+
+  <section class="window" id="win-clock" data-title="시계" style="left:22%;top:20%;width:330px">
+    <div class="titlebar"><span class="ttl">시계</span><span class="wbtns"><button data-act="min" aria-label="최소화">_</button><button data-act="max" aria-label="최대화">▢</button><button data-act="close" class="close" aria-label="닫기">✕</button></span></div>
+    <div class="winbody">
+      <div class="tabs" role="tablist">
+        <button data-tab="clock" class="on">시계</button><button data-tab="timer">타이머</button><button data-tab="sw">스톱워치</button>
+      </div>
+      <div data-pane="clock">
+        <div class="big-clock" id="bigClock">--:--:--</div>
+        <div class="big-date" id="bigDate"></div>
+        <div class="rowflex" style="justify-content:center"><label>알람 <input type="time" id="alarmTime" style="background:#171717;border:1px solid #555;color:#eee;padding:7px;border-radius:3px;min-height:38px"></label><button class="btn" id="alarmSet">알람 설정</button></div>
+        <p class="muted" id="alarmMsg" style="text-align:center;margin-top:8px"></p>
+      </div>
+      <div data-pane="timer" hidden>
+        <div class="big-clock" id="timerDisp">05:00</div>
+        <div class="rowflex" style="justify-content:center"><input type="number" id="timerMin" value="5" min="0" max="999" aria-label="분"><span>분</span><input type="number" id="timerSec" value="0" min="0" max="59" aria-label="초"><span>초</span></div>
+        <div class="rowflex" style="justify-content:center;margin-top:10px"><button class="btn primary" id="timerStart">시작</button><button class="btn" id="timerReset">초기화</button></div>
+        <p class="muted" style="text-align:center">공부할 때 포모도로로 써보세요. 25분 추천!</p>
+      </div>
+      <div data-pane="sw" hidden>
+        <div class="big-clock" id="swDisp">00:00.0</div>
+        <div class="rowflex" style="justify-content:center"><button class="btn primary" id="swStart">시작</button><button class="btn" id="swReset">초기화</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="window" id="win-todo" data-title="투두" style="left:16%;top:52%;width:330px">
+    <div class="titlebar"><span class="ttl">투두</span><span class="wbtns"><button data-act="min" aria-label="최소화">_</button><button data-act="max" aria-label="최대화">▢</button><button data-act="close" class="close" aria-label="닫기">✕</button></span></div>
+    <div class="winbody">
+      <div class="todo-add"><input id="todoInput" placeholder="할 일을 입력하세요" aria-label="할 일 입력"><button class="btn primary" id="todoAdd">추가</button></div>
+      <ul class="todo-list" id="todoList"></ul>
+      <p class="muted" style="margin-top:8px">체크한 항목 <span id="todoCount">0</span>개 완료. 창을 닫으면 목록은 초기화돼요.</p>
+    </div>
+  </section>
+
+  <section class="window" id="win-capsule" data-title="캡슐머신" style="right:300px;top:16%;width:300px">
+    <div class="titlebar"><span class="ttl">캡슐머신</span><span class="wbtns"><button data-act="min" aria-label="최소화">_</button><button data-act="max" aria-label="최대화">▢</button><button data-act="close" class="close" aria-label="닫기">✕</button></span></div>
+    <div class="winbody capsule-stage">
+      <div class="capsule-machine" id="capsuleMachine">🪙</div>
+      <div style="font-size:44px;line-height:1">🟠🔵🟢<br>🟣🟡🔴</div>
+      <div class="capsule-result" id="capsuleResult">오늘의 운세를 뽑아보세요!</div>
+      <button class="btn primary" id="capsuleBtn" style="font-size:15px;padding:10px 26px">캡슐 뽑기</button>
+      <p class="muted">뽑은 횟수: <span id="capsuleCount">0</span>회</p>
+    </div>
+  </section>
+
+  <section class="window" id="win-game" data-title="푸딩 잡기 게임" style="right:36px;bottom:16%;width:340px">
+    <div class="titlebar"><span class="ttl">푸딩 잡기 게임</span><span class="wbtns"><button data-act="min" aria-label="최소화">_</button><button data-act="max" aria-label="최대화">▢</button><button data-act="close" class="close" aria-label="닫기">✕</button></span></div>
+    <div class="winbody">
+      <div class="game-hud"><span>점수 <span id="gameScore">0</span></span><span>남은 시간 <span id="gameTime">30</span>초</span></div>
+      <div class="game-area" id="gameArea"><button class="game-pudding" id="gamePudding" aria-label="푸딩 잡기" style="left:40%;top:40%">🍮</button></div>
+      <div class="rowflex" style="justify-content:center;margin-top:10px"><button class="btn primary" id="gameStart">게임 시작</button></div>
+      <p class="muted" id="gameMsg" style="text-align:center">30초 동안 도망다니는 푸딩을 최대한 많이 눌러보세요.</p>
+    </div>
+  </section>
+
+  <section class="window" id="win-memo" data-title="메모장" style="left:44%;top:52%;width:330px">
+    <div class="titlebar"><span class="ttl">메모장</span><span class="wbtns"><button data-act="min" aria-label="최소화">_</button><button data-act="max" aria-label="최대화">▢</button><button data-act="close" class="close" aria-label="닫기">✕</button></span></div>
+    <div class="winbody">
+      <textarea class="memo" id="memoText" placeholder="여기에 메모를 적어보세요…">오늘의 메모
+- 전산회계 분개 30문제 풀기
+- 그림: 투시 연습
+- 푸딩 데스크톱 꾸미기</textarea>
+      <div class="rowflex" style="margin-top:8px"><button class="btn" id="memoDown">메모 내려받기 (.txt)</button><span class="muted">창을 닫으면 사라져요. 필요한 건 내려받아 두세요.</span></div>
+    </div>
+  </section>
+
+  <!-- Start menu -->
+  <div id="startMenu" role="menu" aria-label="시작 메뉴">
+    <div class="sm-head"><span class="av">🍮</span><span>푸딩<br><small style="font-weight:400;font-size:12px">푸딩 데스크톱에 오신 걸 환영해요</small></span></div>
+    <ul>
+      <li><button data-open="music">🎵&nbsp; Music Player</button></li>
+      <li><button data-open="dday">🤍&nbsp; D-day</button></li>
+      <li><button data-open="calendar">📅&nbsp; 캘린더</button></li>
+      <li><button data-open="clock">🕐&nbsp; 시계 · 알람 · 타이머</button></li>
+      <li><button data-open="todo">✅&nbsp; 투두</button></li>
+      <li><button data-open="capsule">🪙&nbsp; 캡슐머신</button></li>
+      <li><button data-open="game">🎮&nbsp; 푸딩 잡기 게임</button></li>
+      <li><button data-open="memo">📝&nbsp; 메모장</button></li>
+      <li><button data-open="profile">👤&nbsp; 프로필</button></li>
+    </ul>
+    <div class="sm-foot">모든 창은 제목줄을 끌어서 옮길 수 있어요.</div>
+  </div>
+
+  <!-- Taskbar -->
+  <footer id="taskbar">
+    <button id="startBtn">시작</button>
+    <div id="taskBtns"></div>
+    <div id="tray">
+      <button class="moon" id="moonBtn" aria-label="바탕화면 정리">🌙</button>
+      <div id="trayClock">-- --:--</div>
+    </div>
+  </footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+var zTop=20;
+var wins={};
+document.querySelectorAll('.window').forEach(function(w){
+  wins[w.id.replace('win-','')]=w;
+});
+var taskBtns=document.getElementById('taskBtns');
+Object.keys(wins).forEach(function(key){
+  var b=document.createElement('button');
+  b.className='tbtn'; b.dataset.win=key; b.textContent=wins[key].dataset.title;
+  b.addEventListener('click',function(){
+    var w=wins[key];
+    if(!w.classList.contains('open')||w.dataset.min==='1'){ openWin(key); }
+    else if(w.classList.contains('focused')){ minWin(key); }
+    else { focusWin(key); }
+  });
+  taskBtns.appendChild(b);
+});
+function taskBtn(key){return taskBtns.querySelector('[data-win="'+key+'"]');}
+function focusWin(key){
+  document.querySelectorAll('.window').forEach(function(w){w.classList.remove('focused');});
+  var w=wins[key]; w.classList.add('focused'); w.style.zIndex=++zTop;
+  document.querySelectorAll('.tbtn').forEach(function(b){b.classList.toggle('active',b.dataset.win===key);});
+}
+function openWin(key){
+  var w=wins[key]; if(!w) return;
+  w.classList.add('open'); w.dataset.min='0'; w.style.display='flex';
+  var b=taskBtn(key); if(b){b.classList.add('show'); b.classList.remove('min');}
+  focusWin(key);
+  document.getElementById('startMenu').classList.remove('open');
+}
+function closeWin(key){
+  var w=wins[key]; w.classList.remove('open'); w.style.display='none';
+  var b=taskBtn(key); if(b){b.classList.remove('show','active','min');}
+}
+function minWin(key){
+  var w=wins[key]; w.dataset.min='1'; w.style.display='none';
+  var b=taskBtn(key); if(b){b.classList.add('min'); b.classList.remove('active');}
+  w.classList.remove('focused');
+}
+window.__openWin=openWin;
+
+/* icon / menu openers */
+document.querySelectorAll('[data-open]').forEach(function(el){
+  el.addEventListener('click',function(){ openWin(el.dataset.open); });
+  el.addEventListener('dblclick',function(){ openWin(el.dataset.open); });
+});
+/* window buttons + drag */
+Object.keys(wins).forEach(function(key){
+  var w=wins[key];
+  w.addEventListener('pointerdown',function(){ if(w.classList.contains('open')) focusWin(key); });
+  w.querySelectorAll('.wbtns button').forEach(function(btn){
+    btn.addEventListener('click',function(e){
+      e.stopPropagation();
+      var act=btn.dataset.act;
+      if(act==='close') closeWin(key);
+      else if(act==='min') minWin(key);
+      else if(act==='max'){
+        if(w.dataset.max==='1'){ w.dataset.max='0'; w.style.left=w.dataset.pl||''; w.style.top=w.dataset.pt||''; w.style.width=w.dataset.pw||''; w.style.right=''; w.style.bottom=''; }
+        else{ w.dataset.max='1'; w.dataset.pl=w.style.left; w.dataset.pt=w.style.top; w.dataset.pw=w.style.width;
+          w.style.left='8px'; w.style.top='8px'; w.style.right='8px'; w.style.bottom=''; w.style.width='calc(100vw - 16px)'; }
+      }
+    });
+  });
+  var bar=w.querySelector('.titlebar');
+  bar.addEventListener('pointerdown',function(e){
+    if(e.target.closest('.wbtns')) return;
+    if(w.dataset.max==='1') return;
+    var r=w.getBoundingClientRect(), dx=e.clientX-r.left, dy=e.clientY-r.top;
+    bar.setPointerCapture(e.pointerId);
+    function mv(ev){
+      var x=Math.min(Math.max(ev.clientX-dx,-r.width+80), window.innerWidth-60);
+      var y=Math.min(Math.max(ev.clientY-dy,0), window.innerHeight-90);
+      w.style.left=x+'px'; w.style.top=y+'px'; w.style.right='auto'; w.style.bottom='auto';
+    }
+    function up(){ bar.removeEventListener('pointermove',mv); bar.removeEventListener('pointerup',up); }
+    bar.addEventListener('pointermove',mv); bar.addEventListener('pointerup',up);
+  });
+});
+
+/* start menu */
+var startBtn=document.getElementById('startBtn'), startMenu=document.getElementById('startMenu');
+startBtn.addEventListener('click',function(e){ e.stopPropagation(); startMenu.classList.toggle('open'); });
+document.addEventListener('click',function(e){ if(!startMenu.contains(e.target)) startMenu.classList.remove('open'); });
+
+/* toasts */
+document.querySelectorAll('[data-close-toast]').forEach(function(b){
+  b.addEventListener('click',function(){ document.getElementById(b.dataset.closeToast).classList.add('hide'); });
+});
+setTimeout(function(){ var t=document.getElementById('toast2'); if(t) t.classList.add('hide'); }, 6000);
+
+/* moon: close all */
+document.getElementById('moonBtn').addEventListener('click',function(){
+  Object.keys(wins).forEach(closeWin);
+  showBubble('바탕화면을 정리했어요. 깨끗!');
+});
+
+/* clock + tray */
+var WEEK=['일','월','화','수','목','금','토'];
+function pad(n){return (n<10?'0':'')+n;}
+function tickClock(){
+  var now=new Date();
+  var h=now.getHours(), ap=h<12?'오전':'오후', h12=h%12||12;
+  document.getElementById('trayClock').textContent=ap+' '+pad(h12)+':'+pad(now.getMinutes());
+  document.getElementById('bigClock').textContent=ap+' '+h12+':'+pad(now.getMinutes())+':'+pad(now.getSeconds());
+  document.getElementById('bigDate').textContent=now.getFullYear()+'년 '+(now.getMonth()+1)+'월 '+now.getDate()+'일 '+WEEK[now.getDay()]+'요일';
+  document.getElementById('wallDate').textContent='DATE\u00A0 '+now.getFullYear()+'. '+pad(now.getMonth()+1)+'. '+pad(now.getDate());
+  checkAlarm(now);
+}
+setInterval(tickClock,500); tickClock();
+
+/* alarm */
+var alarmStr=null;
+document.getElementById('alarmSet').addEventListener('click',function(){
+  var v=document.getElementById('alarmTime').value;
+  var msg=document.getElementById('alarmMsg');
+  if(!v){ msg.textContent='시간을 먼저 골라주세요.'; return; }
+  alarmStr=v; msg.textContent='알람이 '+v+' 로 설정됐어요. (이 창을 열어두면 울려요)';
+});
+function checkAlarm(now){
+  if(!alarmStr) return;
+  if(pad(now.getHours())+':'+pad(now.getMinutes())===alarmStr && now.getSeconds()<2){
+    alarmStr=null;
+    document.getElementById('alarmMsg').textContent='⏰ 알람 시간이에요!';
+    openWin('clock'); showBubble('알람 시간이에요!');
+    try{ var ctx=new (window.AudioContext||window.webkitAudioContext)(); var o=ctx.createOscillator(),g=ctx.createGain(); o.connect(g); g.connect(ctx.destination); o.frequency.value=880; g.gain.value=.12; o.start(); setTimeout(function(){o.stop();ctx.close();},700); }catch(e){}
+  }
+}
+
+/* clock tabs */
+document.querySelectorAll('#win-clock .tabs button').forEach(function(b){
+  b.addEventListener('click',function(){
+    document.querySelectorAll('#win-clock .tabs button').forEach(function(x){x.classList.remove('on');});
+    b.classList.add('on');
+    document.querySelectorAll('#win-clock [data-pane]').forEach(function(p){ p.hidden = p.dataset.pane!==b.dataset.tab; });
+  });
+});
+/* timer */
+var timerLeft=300, timerInt=null;
+function timerRender(){ document.getElementById('timerDisp').textContent=pad(Math.floor(timerLeft/60))+':'+pad(timerLeft%60); }
+document.getElementById('timerStart').addEventListener('click',function(){
+  if(timerInt){ clearInterval(timerInt); timerInt=null; this.textContent='시작'; return; }
+  if(timerLeft<=0){ timerLeft=(+document.getElementById('timerMin').value||0)*60+(+document.getElementById('timerSec').value||0); }
+  this.textContent='일시정지';
+  var self=this;
+  timerInt=setInterval(function(){
+    timerLeft--; timerRender();
+    if(timerLeft<=0){ clearInterval(timerInt); timerInt=null; self.textContent='시작'; showBubble('타이머가 끝났어요!'); }
+  },1000);
+});
+document.getElementById('timerReset').addEventListener('click',function(){
+  if(timerInt){clearInterval(timerInt);timerInt=null;document.getElementById('timerStart').textContent='시작';}
+  timerLeft=(+document.getElementById('timerMin').value||0)*60+(+document.getElementById('timerSec').value||0); timerRender();
+});
+timerRender();
+/* stopwatch */
+var swT=0, swInt=null;
+function swRender(){ var t=swT/1000; document.getElementById('swDisp').textContent=pad(Math.floor(t/60))+':'+pad(Math.floor(t%60))+'.'+Math.floor((t%1)*10); }
+document.getElementById('swStart').addEventListener('click',function(){
+  if(swInt){ clearInterval(swInt); swInt=null; this.textContent='시작'; return; }
+  this.textContent='정지'; var last=Date.now();
+  swInt=setInterval(function(){ var n=Date.now(); swT+=n-last; last=n; swRender(); },50);
+});
+document.getElementById('swReset').addEventListener('click',function(){ if(swInt){clearInterval(swInt);swInt=null;document.getElementById('swStart').textContent='시작';} swT=0; swRender(); });
+
+/* D-day */
+function dday(target){
+  var t=new Date(target+'T00:00:00'); var today=new Date(); today.setHours(0,0,0,0);
+  var d=Math.round((t-today)/86400000);
+  return d>0?'D-'+d : d===0?'D-DAY':'D+'+Math.abs(d);
+}
+document.getElementById('ddayMain').textContent=dday('2027-01-30');
+document.querySelectorAll('[data-dday]').forEach(function(el){ el.textContent=dday(el.dataset.dday); });
+(function(){ var s=new Date('2026-12-14T00:00:00'), t=new Date(); t.setHours(0,0,0,0); document.getElementById('plusDay').textContent='D+'+(Math.round((t-s)/86400000)+1); })();
+
+/* calendar */
+var calCur=new Date(); calCur.setDate(1);
+function renderCal(){
+  var y=calCur.getFullYear(), m=calCur.getMonth();
+  document.getElementById('calTitle').textContent=y+'년 '+(m+1)+'월';
+  var first=new Date(y,m,1).getDay(), days=new Date(y,m+1,0).getDate(), prevDays=new Date(y,m,0).getDate();
+  var today=new Date(), html='', cell=0;
+  html+='<tr>';
+  for(var i=first-1;i>=0;i--){ html+='<td class="dim">'+(prevDays-i)+'</td>'; cell++; }
+  for(var d=1;d<=days;d++){
+    if(cell%7===0&&cell>0) html+='</tr><tr>';
+    var isToday=(today.getFullYear()===y&&today.getMonth()===m&&today.getDate()===d);
+    var isSun=(cell%7===0);
+    html+='<td class="'+(isToday?'today':'')+(isSun&&!isToday?' sun':'')+'">'+d+'</td>'; cell++;
+  }
+  while(cell%7!==0){ html+='<td class="dim">'+(cell-days-first+1)+'</td>'; cell++; }
+  html+='</tr>';
+  document.getElementById('calBody').innerHTML=html;
+  document.getElementById('calNote').textContent=(y===2027&&m===0)?'1월 30일 - 전산회계 1급 시험일!':(y===today.getFullYear()&&m===today.getMonth())?'오늘은 '+today.getDate()+'일이에요.':'';
+}
+document.getElementById('calPrev').addEventListener('click',function(){ calCur.setMonth(calCur.getMonth()-1); renderCal(); });
+document.getElementById('calNext').addEventListener('click',function(){ calCur.setMonth(calCur.getMonth()+1); renderCal(); });
+renderCal();
+
+/* music player (demo) */
+var tracks=[
+  {name:'플레이어를 불러오는 중 - Chill', artist:'Pudding Playlist', dur:184},
+  {name:'공부할 때 듣는 Lo-fi', artist:'Pudding Playlist', dur:212},
+  {name:'빙글빙글 돌아가는 재스민', artist:'Pudding Playlist', dur:167},
+  {name:'밤하늘 푸딩', artist:'Pudding Playlist', dur:195}
+];
+var ti=0, playing=false, pos=0, playInt=null;
+var pl=document.getElementById('playlist');
+tracks.forEach(function(t,i){
+  var li=document.createElement('li'); var b=document.createElement('button');
+  b.textContent=(i+1)+'. '+t.name; b.addEventListener('click',function(){ loadTrack(i); setPlay(true); });
+  li.appendChild(b); pl.appendChild(li);
+});
+function fmt(s){ return Math.floor(s/60)+':'+pad(s%60); }
+function loadTrack(i){
+  ti=i; pos=0;
+  document.getElementById('trackName').textContent=tracks[i].name;
+  document.getElementById('trackArtist').textContent=tracks[i].artist;
+  document.getElementById('durT').textContent=fmt(tracks[i].dur);
+  pl.querySelectorAll('button').forEach(function(b,j){ b.classList.toggle('on', j===i); });
+  renderProg();
+}
+function renderProg(){
+  document.getElementById('progBar').style.width=(tracks[ti].dur? pos/tracks[ti].dur*100:0)+'%';
+  document.getElementById('curT').textContent=fmt(pos);
+}
+function setPlay(on){
+  playing=on;
+  document.getElementById('playBtn').textContent=on?'⏸':'▶';
+  document.getElementById('disc').classList.toggle('spin',on);
+  if(playInt){ clearInterval(playInt); playInt=null; }
+  if(on){ playInt=setInterval(function(){ pos++; if(pos>=tracks[ti].dur){ loadTrack((ti+1)%tracks.length); } renderProg(); },1000); }
+}
+document.getElementById('playBtn').addEventListener('click',function(){ setPlay(!playing); });
+document.getElementById('nextBtn').addEventListener('click',function(){ loadTrack((ti+1)%tracks.length); if(playing) setPlay(true); });
+document.getElementById('prevBtn').addEventListener('click',function(){ loadTrack((ti-1+tracks.length)%tracks.length); if(playing) setPlay(true); });
+loadTrack(0);
+
+/* todo */
+var todos=[{t:'전산회계 분개 30문제',done:false},{t:'그림 - 인체·투시 연습 20분',done:false},{t:'JLPT 한자 복습',done:true}];
+function renderTodos(){
+  var ul=document.getElementById('todoList'); ul.innerHTML=''; var done=0;
+  todos.forEach(function(item,i){
+    if(item.done) done++;
+    var li=document.createElement('li'); if(item.done) li.className='done';
+    var tg=document.createElement('button'); tg.className='tg'; tg.textContent='✓'; tg.setAttribute('aria-label','완료 토글');
+    tg.addEventListener('click',function(){ item.done=!item.done; renderTodos(); });
+    var tx=document.createElement('span'); tx.className='tx'; tx.textContent=item.t;
+    var del=document.createElement('button'); del.className='del'; del.textContent='✕'; del.setAttribute('aria-label','삭제');
+    del.addEventListener('click',function(){ todos.splice(i,1); renderTodos(); });
+    li.appendChild(tg); li.appendChild(tx); li.appendChild(del); ul.appendChild(li);
+  });
+  document.getElementById('todoCount').textContent=done;
+}
+function addTodo(){
+  var inp=document.getElementById('todoInput'); var v=inp.value.trim(); if(!v) return;
+  todos.push({t:v,done:false}); inp.value=''; renderTodos();
+}
+document.getElementById('todoAdd').addEventListener('click',addTodo);
+document.getElementById('todoInput').addEventListener('keydown',function(e){ if(e.key==='Enter') addTodo(); });
+renderTodos();
+
+/* capsule */
+var capsuleItems=['🍮 황금 푸딩 (대길!)','⭐ 별의 조각','🍀 네잎클로버','🎟️ 가챠 티켓 한 장 더','🧸 작은 곰 인형','💎 반짝이는 보석','🍓 딸기 사탕','📚 오늘 공부가 잘 되는 날','🎵 행운의 노래 한 곡','🌈 무지개 스티커'];
+var capN=0;
+document.getElementById('capsuleBtn').addEventListener('click',function(){
+  var m=document.getElementById('capsuleMachine');
+  m.classList.remove('shake'); void m.offsetWidth; m.classList.add('shake');
+  capN++; document.getElementById('capsuleCount').textContent=capN;
+  document.getElementById('capsuleResult').textContent='두근두근…';
+  setTimeout(function(){
+    document.getElementById('capsuleResult').textContent=capsuleItems[Math.floor(Math.random()*capsuleItems.length)]+' 당첨!';
+  },480);
+});
+
+/* game */
+var gScore=0, gTime=30, gInt=null, gRun=false;
+var pud=document.getElementById('gamePudding'), area=document.getElementById('gameArea');
+function movePud(){
+  var maxX=area.clientWidth-56, maxY=area.clientHeight-56;
+  pud.style.left=Math.random()*Math.max(maxX,10)+'px'; pud.style.top=Math.random()*Math.max(maxY,10)+'px';
+}
+pud.addEventListener('click',function(){ if(!gRun) return; gScore++; document.getElementById('gameScore').textContent=gScore; movePud(); });
+document.getElementById('gameStart').addEventListener('click',function(){
+  if(gRun) return;
+  gRun=true; gScore=0; gTime=30;
+  document.getElementById('gameScore').textContent='0'; document.getElementById('gameTime').textContent='30';
+  document.getElementById('gameMsg').textContent='푸딩을 잡아라!';
+  movePud();
+  var moveInt=setInterval(function(){ if(gRun) movePud(); },1400);
+  gInt=setInterval(function(){
+    gTime--; document.getElementById('gameTime').textContent=gTime;
+    if(gTime<=0){ clearInterval(gInt); clearInterval(moveInt); gRun=false;
+      document.getElementById('gameMsg').textContent='종료! 최종 점수는 '+gScore+'점이에요.'+(gScore>=15?' 대단해요!':gScore>=8?' 잘했어요!':' 한 번 더 도전해봐요!'); }
+  },1000);
+});
+
+/* memo download */
+document.getElementById('memoDown').addEventListener('click',function(){
+  var blob=new Blob([document.getElementById('memoText').value],{type:'text/plain;charset=utf-8'});
+  var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='puding-memo.txt'; a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); },2000);
+});
+
+/* token */
+var phrases=['토큰을 눌러보세요!','오늘도 공부 화이팅!','푸딩 하나 먹고 시작할까요?','전산회계 1급, 할 수 있어요!','그림 연습도 잊지 마세요.','캡슐머신에서 운을 시험해봐요!','타이머 25분, 집중해봐요.','바탕화면 아이콘을 눌러 창을 열어보세요.'];
+var phI=0;
+function showBubble(txt){ document.getElementById('tokenBubble').textContent=txt; }
+document.getElementById('tokenBtn').addEventListener('click',function(){
+  phI=(phI+1)%phrases.length; showBubble(phrases[phI]);
+});
+
+/* initial windows — like the reference: music, d-day, game open */
+var isMobile=window.innerWidth<=640;
+openWin('music');
+if(!isMobile){ openWin('dday'); openWin('game'); focusWin('music'); }
+})();
+</script>
+</body>
+</html>
