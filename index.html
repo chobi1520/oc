@@ -173,6 +173,47 @@ textarea.memo{width:100%;min-height:118px;background:#171717;border:1px solid #5
 .profile-box{display:flex;gap:12px;align-items:center}
 .avatar{width:74px;height:74px;flex:none;border:2px solid #161616;background:#f6e3b4;display:grid;place-items:center;font-size:40px}
 
+/* board / blog */
+.chips{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0 4px}
+.chips button{background:#1e1e1e;border:1px solid #555;color:#ccc;padding:6px 11px;font-size:12.5px;min-height:34px}
+.chips button.on{background:var(--green-btn);color:#1c2a12;font-weight:800;border-color:#222}
+.search-row{display:flex;gap:6px}
+.search-row input{flex:1;min-width:0}
+.post-row .meta{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin-bottom:2px}
+.badge{display:inline-block;font-size:10.5px;font-weight:800;padding:1px 7px;border:1px solid #222;line-height:1.5}
+.badge.cat{background:#3d5226;color:#eaf3d8}
+.badge.pin{background:var(--accent);color:#fff}
+.badge.secret{background:#555;color:#eee}
+.badge.type{background:#222;color:var(--accent2);border-color:#555}
+.post-row .ttl-line{font-weight:600}
+.post-tools{display:flex;gap:5px;margin-left:auto;flex:none}
+.post-item{display:flex;align-items:flex-start;border-bottom:1px solid #3d3d3d}
+.post-item .post-row{border-bottom:none;flex:1;min-width:0}
+.pager{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+.pager button{background:#1e1e1e;border:1px solid #555;color:#eee;padding:6px 16px;font-size:12.5px}
+.pager button:disabled{opacity:.35;cursor:default}
+.pager span{font-size:12px;color:var(--muted)}
+.cat-row{display:flex;width:100%;align-items:center;gap:10px;background:#1e1e1e;border:1px solid #4a4a4a;color:#eee;text-align:left;padding:11px 12px;margin-bottom:7px}
+.cat-row:hover{background:#2c2c2c}
+.cat-row .cat-ic{font-size:22px;flex:none}
+.cat-row .cat-info{flex:1;min-width:0}
+.cat-row .cat-info b{display:block;font-size:14px}
+.cat-row .cat-info small{display:block;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cat-row .cat-count{flex:none;background:var(--accent);color:#fff;font-weight:900;font-size:12px;padding:2px 9px;border:1px solid #222}
+.notice-hero{background:linear-gradient(120deg,#f0b269,#e67e22);color:#241503;padding:13px 14px;margin:-12px -12px 10px;border-bottom:2px solid #161616}
+.notice-hero b{font-size:15px}
+.gal-item{cursor:pointer;color:#1c1c1c;font-family:inherit;width:100%}
+.gal-item small{font-weight:700;font-size:11.5px;line-height:1.35;display:block}
+.gal-item:hover{filter:brightness(1.07)}
+.reader-meta{display:flex;gap:5px;flex-wrap:wrap;align-items:center;color:var(--muted);font-size:12px;margin:4px 0 10px}
+.reader-body{white-space:pre-wrap;line-height:1.75;background:#222;border:1px solid #3d3d3d;padding:12px;min-height:120px}
+.reader-nav{display:flex;flex-direction:column;gap:5px;margin-top:10px}
+.reader-nav button{text-align:left;background:#1e1e1e;border:1px solid #4a4a4a;color:#ddd;padding:8px 10px;font-size:12.5px}
+.reader-nav button:hover{background:#2c2c2c}
+.lock-box{border:2px dashed #666;padding:18px 12px;text-align:center}
+.tag-row{display:flex;gap:5px;flex-wrap:wrap;margin-top:10px}
+.tag-row button{background:#222;border:1px solid #555;color:var(--accent2);font-size:12px;padding:5px 10px;min-height:32px}
+
 /* ===== START MENU ===== */
 #startMenu{position:absolute;left:6px;bottom:calc(var(--taskbar-h) + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 6px);width:288px;max-width:calc(100vw - 12px);background:#242424;border:2px solid #121212;box-shadow:5px 5px 0 rgba(0,0,0,.4);display:none;z-index:900}
 #startMenu.open{display:block}
@@ -211,13 +252,16 @@ textarea.memo{width:100%;min-height:118px;background:#171717;border:1px solid #5
 <body>
 <div id="desktop">
 
-  <div class="wall-info"><b>PUDING DESKTOP</b><br><span>WIDGETS&nbsp; 10</span><br><span id="wallDate">DATE&nbsp; ----.--.--</span></div>
+  <div class="wall-info"><b>PUDING DESKTOP</b><br><span>WIDGETS&nbsp; 13</span><br><span id="wallDate">DATE&nbsp; ----.--.--</span></div>
 
   <!-- Desktop icons -->
   <nav class="icons" aria-label="바탕화면 아이콘">
     <button class="dicon" data-open="profile"><span class="ic"><svg viewBox="0 0 40 32"><path d="M2 6a3 3 0 013-3h11l4 5h15a3 3 0 013 3v15a3 3 0 01-3 3H5a3 3 0 01-3-3z" fill="#e67e22" stroke="#8a4a10" stroke-width="1.5"/></svg></span>프로필</button>
+    <button class="dicon" data-open="board"><span class="ic"><svg viewBox="0 0 40 32"><rect x="5" y="4" width="30" height="25" fill="#2b2b2b" stroke="#111" stroke-width="1.5"/><path d="M10 11h20M10 17h20M10 23h13" stroke="#a8c686" stroke-width="2.2"/></svg></span>게시판</button>
+    <button class="dicon" data-open="notice"><span class="ic"><svg viewBox="0 0 40 32"><path d="M6 20V12l20-7v20l-20-5z" fill="#e67e22" stroke="#8a4a10" stroke-width="1.5"/><path d="M10 21l3 7M29 11a5 5 0 010 9" fill="none" stroke="#f39c3c" stroke-width="2"/></svg></span>공지사항</button>
     <button class="dicon" data-open="gallery"><span class="ic"><svg viewBox="0 0 40 32"><path d="M2 6a3 3 0 013-3h11l4 5h15a3 3 0 013 3v15a3 3 0 01-3 3H5a3 3 0 01-3-3z" fill="#e67e22" stroke="#8a4a10" stroke-width="1.5"/></svg></span>갤러리</button>
     <button class="dicon" data-open="posts"><span class="ic"><svg viewBox="0 0 40 32"><rect x="6" y="3" width="28" height="26" fill="#f3e9c8" stroke="#8a4a10" stroke-width="1.5"/><path d="M11 10h18M11 16h18M11 22h11" stroke="#b0893f" stroke-width="2"/></svg></span>전체 글 보기</button>
+    <button class="dicon" data-open="search"><span class="ic"><svg viewBox="0 0 40 32"><circle cx="17" cy="14" r="9" fill="#f5f2e4" stroke="#555" stroke-width="2"/><path d="M24 21l9 8" stroke="#e67e22" stroke-width="4" stroke-linecap="round"/></svg></span>검색</button>
     <button class="dicon" data-open="music"><span class="ic"><svg viewBox="0 0 40 32"><rect x="4" y="4" width="32" height="24" fill="#2b2b2b" stroke="#111"/><circle cx="14" cy="16" r="6" fill="#111" stroke="#666"/><path d="M24 12h9M24 17h9M24 22h6" stroke="#f39c3c" stroke-width="2"/></svg></span>Music Player</button>
     <button class="dicon" data-open="dday"><span class="ic"><svg viewBox="0 0 40 32"><rect x="5" y="5" width="30" height="24" fill="#a8c686" stroke="#3d5226" stroke-width="1.5"/><path d="M14 12c0 6 12 6 12 0" fill="none" stroke="#c0392b" stroke-width="2.4"/></svg></span>D-day</button>
     <button class="dicon" data-open="calendar"><span class="ic"><svg viewBox="0 0 40 32"><rect x="5" y="4" width="30" height="25" fill="#f5f2e4" stroke="#555" stroke-width="1.5"/><rect x="5" y="4" width="30" height="7" fill="#c0392b"/><path d="M10 16h5M17 16h5M24 16h5M10 22h5M17 22h5" stroke="#888" stroke-width="2"/></svg></span>캘린더</button>
@@ -260,24 +304,85 @@ textarea.memo{width:100%;min-height:118px;background:#171717;border:1px solid #5
   <section class="window" id="win-gallery" data-title="갤러리" style="left:130px;top:110px;width:330px">
     <div class="titlebar"><span class="ttl">갤러리</span><span class="wbtns"><button data-act="min" aria-label="최소화">_</button><button data-act="max" aria-label="최대화">▢</button><button data-act="close" class="close" aria-label="닫기">✕</button></span></div>
     <div class="winbody">
-      <div class="gal-grid">
-        <div class="gal-item" style="background:#f6e3b4">🍮<br><small>푸딩</small></div>
-        <div class="gal-item" style="background:#a8c686">🌿<br><small>초록 들판</small></div>
-        <div class="gal-item" style="background:#8fb8d8">🎡<br><small>디즈니랜드 꿈</small></div>
-        <div class="gal-item" style="background:#e8a2b4">⭐<br><small>앙스타</small></div>
-      </div>
-      <p class="muted" style="margin-top:10px">CLIP STUDIO PAINT로 그린 그림들을 모아둘 폴더예요.</p>
+      <div class="gal-grid" id="galGrid"></div>
+      <p class="muted" style="margin-top:10px">그림 글을 모아둔 갤러리예요. 그림을 누르면 그 글이 열려요. 새 그림 글은 전체 글 보기의 글쓰기에서 종류를 “그림”으로 올려보세요.</p>
     </div>
   </section>
 
-  <section class="window" id="win-posts" data-title="전체 글 보기" style="left:150px;top:90px;width:350px">
+  <section class="window" id="win-posts" data-title="전체 글 보기" style="left:150px;top:90px;width:370px">
     <div class="titlebar"><span class="ttl">전체 글 보기</span><span class="wbtns"><button data-act="min" aria-label="최소화">_</button><button data-act="max" aria-label="최대화">▢</button><button data-act="close" class="close" aria-label="닫기">✕</button></span></div>
     <div class="winbody">
-      <button class="post-row">푸딩 데스크톱을 열었습니다<small>2026. 12. 14</small></button>
-      <button class="post-row">전산회계 1급 공부 기록 - 분개 연습<small>2026. 12. 13</small></button>
-      <button class="post-row">2028년 미국 여행 계획 메모<small>2026. 12. 14</small></button>
-      <button class="post-row">오늘의 그림 - 인체 연습 1일차<small>2026. 12. 12</small></button>
+      <div class="search-row">
+        <input class="field" id="postSearchInput" placeholder="제목·내용·태그로 검색" aria-label="글 검색" autocomplete="off">
+        <button class="btn primary" id="postSearchBtn" type="button">검색</button>
+      </div>
+      <div class="chips" id="postChips" aria-label="카테고리"></div>
+      <p class="muted" id="postCount" style="margin:2px 0 4px"></p>
+      <div id="postList"></div>
+      <div class="pager"><button id="postPrev" type="button">이전</button><span id="postPageInfo"></span><button id="postNext" type="button">다음</button></div>
+      <form class="crud-form" id="postForm">
+        <label for="postTitleInput" id="postFormTitle">새 글 쓰기</label>
+        <input class="field" id="postTitleInput" placeholder="글 제목" maxlength="60" autocomplete="off">
+        <div class="rowflex">
+          <select class="field" id="postCatInput" style="flex:1" aria-label="카테고리">
+            <option value="공지">공지</option><option value="공부 기록">공부 기록</option><option value="그림">그림</option><option value="일상" selected>일상</option><option value="게임">게임</option>
+          </select>
+          <select class="field" id="postTypeInput" style="flex:1" aria-label="글 종류">
+            <option value="글" selected>일반 글</option><option value="그림">그림 글</option><option value="음악">음악 글</option>
+          </select>
+        </div>
+        <div class="rowflex">
+          <select class="field" id="postPinInput" style="flex:1" aria-label="고정 여부">
+            <option value="0" selected>일반 글</option><option value="1">상단 고정</option>
+          </select>
+          <select class="field" id="postSecretInput" style="flex:1" aria-label="공개 여부">
+            <option value="0" selected>공개 글</option><option value="1">비밀 글</option>
+          </select>
+        </div>
+        <input class="field" id="postTagInput" placeholder="태그 (쉼표로 구분, 예: 공부, 전산회계)" maxlength="60" autocomplete="off">
+        <textarea class="memo" id="postBodyInput" placeholder="글 내용을 적어보세요…" style="min-height:84px" aria-label="글 내용"></textarea>
+        <div class="form-btns">
+          <button type="submit" class="btn primary" id="postSaveBtn">글 올리기</button>
+          <button type="button" class="btn ghost" id="postCancelBtn" hidden>취소</button>
+        </div>
+        <p class="muted" style="margin:0">목록의 ✎는 수정, ✕는 삭제예요. 고정 글은 목록 맨 위에, 비밀 글은 비밀번호를 넣어야 열려요. 바꾼 내용은 이 탭을 열어둔 동안 유지돼요.</p>
+      </form>
     </div>
+  </section>
+
+  <section class="window" id="win-board" data-title="게시판" style="left:120px;top:130px;width:350px">
+    <div class="titlebar"><span class="ttl">게시판</span><span class="wbtns"><button data-act="min" aria-label="최소화">_</button><button data-act="max" aria-label="최대화">▢</button><button data-act="close" class="close" aria-label="닫기">✕</button></span></div>
+    <div class="winbody">
+      <p class="muted" style="margin-top:0">카테고리를 누르면 그 게시판의 글 목록으로 이동해요.</p>
+      <div id="boardCats"></div>
+      <button class="btn" id="boardAllBtn" type="button" style="width:100%">전체 글 보기 열기</button>
+    </div>
+  </section>
+
+  <section class="window" id="win-notice" data-title="공지사항" style="left:170px;top:70px;width:350px">
+    <div class="titlebar"><span class="ttl">공지사항</span><span class="wbtns"><button data-act="min" aria-label="최소화">_</button><button data-act="max" aria-label="최대화">▢</button><button data-act="close" class="close" aria-label="닫기">✕</button></span></div>
+    <div class="winbody">
+      <div class="notice-hero"><b>📢 공지사항</b><br><span style="font-size:12.5px">푸딩 데스크톱의 안내와 새 소식을 모아두는 곳이에요.</span></div>
+      <div id="noticeList"></div>
+    </div>
+  </section>
+
+  <section class="window" id="win-search" data-title="검색" style="left:190px;top:150px;width:350px">
+    <div class="titlebar"><span class="ttl">검색</span><span class="wbtns"><button data-act="min" aria-label="최소화">_</button><button data-act="max" aria-label="최대화">▢</button><button data-act="close" class="close" aria-label="닫기">✕</button></span></div>
+    <div class="winbody">
+      <div class="search-row">
+        <input class="field" id="bigSearchInput" placeholder="무엇을 찾을까요?" aria-label="검색어" autocomplete="off">
+        <button class="btn primary" id="bigSearchBtn" type="button">검색</button>
+      </div>
+      <div class="tag-row" id="tagRow" aria-label="태그"></div>
+      <p class="muted" id="searchInfo" style="margin:10px 0 2px">제목, 본문, 카테고리, 태그에서 모두 찾아요.</p>
+      <div id="searchResults"></div>
+    </div>
+  </section>
+
+  <section class="window" id="win-reader" data-title="글 읽기" style="left:32%;top:16%;width:380px">
+    <div class="titlebar"><span class="ttl" id="readerBarTitle">글 읽기</span><span class="wbtns"><button data-act="min" aria-label="최소화">_</button><button data-act="max" aria-label="최대화">▢</button><button data-act="close" class="close" aria-label="닫기">✕</button></span></div>
+    <div class="winbody" id="readerBody"></div>
   </section>
 
   <section class="window" id="win-music" data-title="Music Player" style="left:34%;top:34%;width:380px">
@@ -412,6 +517,11 @@ textarea.memo{width:100%;min-height:118px;background:#171717;border:1px solid #5
   <div id="startMenu" role="menu" aria-label="시작 메뉴">
     <div class="sm-head"><span class="av">🍮</span><span>푸딩<br><small style="font-weight:400;font-size:12px">푸딩 데스크톱에 오신 걸 환영해요</small></span></div>
     <ul>
+      <li><button data-open="board">🗂️&nbsp; 게시판</button></li>
+      <li><button data-open="notice">📢&nbsp; 공지사항</button></li>
+      <li><button data-open="gallery">🖼️&nbsp; 갤러리</button></li>
+      <li><button data-open="posts">📄&nbsp; 전체 글 보기</button></li>
+      <li><button data-open="search">🔍&nbsp; 검색</button></li>
       <li><button data-open="music">🎵&nbsp; Music Player</button></li>
       <li><button data-open="dday">🤍&nbsp; D-day</button></li>
       <li><button data-open="calendar">📅&nbsp; 캘린더</button></li>
@@ -907,6 +1017,289 @@ document.getElementById('memoDown').addEventListener('click',function(){
   setTimeout(function(){ URL.revokeObjectURL(a.href); },2000);
 });
 memoSelectedId=memos[0].id; loadMemoEditor(); renderMemos();
+
+/* ===== BLOG: 게시판 · 공지 · 갤러리 · 전체 글 보기 · 검색 ===== */
+var POST_CATS=[
+  {name:'공지',icon:'📢',desc:'안내와 새 소식'},
+  {name:'공부 기록',icon:'📚',desc:'전산회계·JLPT·영어 공부'},
+  {name:'그림',icon:'🎨',desc:'그림 연습과 완성작'},
+  {name:'일상',icon:'🍮',desc:'여행 계획과 소소한 기록'},
+  {name:'게임',icon:'🎮',desc:'앙스타·단간론파·발매 소식'}
+];
+var blogPosts=[
+  {id:1,title:'푸딩 데스크톱을 열었습니다',cat:'공지',type:'글',date:'2026-12-14',pinned:true,secret:false,tags:['공지','데스크톱'],emoji:'🍮',color:'#f6e3b4',body:'푸딩 데스크톱이 문을 열었어요.\n\n바탕화면 아이콘을 누르면 창이 열리고, 시작 메뉴에는 위젯이 들어 있어요. 글은 게시판에서 카테고리별로 볼 수 있고, 검색으로도 찾을 수 있어요.\n\n자주 놀러 와 주세요!'},
+  {id:2,title:'게시판 이용 안내 - 카테고리와 검색',cat:'공지',type:'글',date:'2026-12-14',pinned:true,secret:false,tags:['공지','안내'],emoji:'📢',color:'#f0b269',body:'게시판은 이렇게 이용해 주세요.\n\n- 공지: 꼭 읽어 주세요. 목록 맨 위에 고정돼 있어요.\n- 공부 기록 / 그림 / 일상 / 게임: 카테고리별로 글을 모아뒀어요.\n- 비밀 글: 자물쇠가 붙은 글은 비밀번호를 넣어야 열려요.\n- 검색: 제목, 본문, 태그는 물론 카테고리 이름으로도 찾을 수 있어요.'},
+  {id:3,title:'캡슐머신 위젯이 추가됐어요',cat:'공지',type:'글',date:'2026-12-14',pinned:false,secret:false,tags:['공지','위젯'],emoji:'🪙',color:'#e8a2b4',body:'새 위젯 캡슐머신이 추가됐습니다.\n\n바탕화면의 캡슐머신 아이콘을 눌러 오늘의 운세를 뽑아보세요. 작업표시줄도 함께 최적화했어요.'},
+  {id:4,title:'전산회계 1급 공부 기록 - 분개 연습',cat:'공부 기록',type:'글',date:'2026-12-13',pinned:false,secret:false,tags:['공부','전산회계','분개'],emoji:'📚',color:'#a8c686',body:'오늘은 분개 연습 30문제를 풀었어요.\n\n목표는 2027년 1월 30일 제130회 전산회계 1급 합격. 2020년 교재로 공부 중이라 부가가치세 부분은 최신 기출문제로 기준을 맞추고, 회계원리와 원가회계는 교재 그대로 보고 있어요.'},
+  {id:5,title:'오늘의 그림 - 인체 연습 1일차',cat:'그림',type:'그림',date:'2026-12-12',pinned:false,secret:false,tags:['그림','인체','연습'],emoji:'🎨',color:'#e8a2b4',body:'CLIP STUDIO PAINT로 인체와 투시를 연습했어요.\n\n아직 어깨와 팔 비율이 어색하지만, 매일 20분씩 꾸준히 그리는 게 목표예요. 갤러리에서 그림 글만 모아 볼 수 있어요.'},
+  {id:6,title:'초록 들판과 푸딩 한 접시',cat:'그림',type:'그림',date:'2026-12-11',pinned:false,secret:false,tags:['그림','푸딩'],emoji:'🌿',color:'#a8c686',body:'바탕화면 색감에서 떠올린 초록 들판 그림이에요.\n\n가운데에 카라멜 푸딩 한 접시를 올려두는 게 포인트. 다음에는 구름 그림자를 더 넣어볼 생각이에요.'},
+  {id:7,title:'2028년 미국 여행 계획 메모',cat:'일상',type:'글',date:'2026-12-14',pinned:false,secret:false,tags:['여행','디즈니랜드','뉴욕'],emoji:'🎡',color:'#8fb8d8',body:'2028년에 약 2주 일정으로 미국 여행을 가고 싶어요.\n\n- 캘리포니아 디즈니랜드\n- 뉴욕\n\n날짜는 유연하게 정할 예정이라, 그때까지 영어회화 공부도 조금씩 해두려고요.'},
+  {id:8,title:'비밀글 테스트 - 나만 보는 메모',cat:'일상',type:'글',date:'2026-12-10',pinned:false,secret:true,tags:['비밀','메모'],emoji:'🔒',color:'#b9b9a8',body:'비밀 글이 잘 열리는지 확인하는 메모예요.\n\n비밀번호 힌트는 블로그 주인 이름. 다음에 살 것: 새 스케치북, 푸딩 틀.'},
+  {id:9,title:'장문 글 예시 - 푸딩 데스크톱 사용법',cat:'일상',type:'글',date:'2026-12-09',pinned:false,secret:false,tags:['사용법','데스크톱'],emoji:'📄',color:'#f3e9c8',body:'푸딩 데스크톱 사용법을 길게 정리해 둡니다.\n\n1. 바탕화면 아이콘을 누르면 해당 창이 열려요.\n2. 창의 제목줄을 끌면 원하는 자리로 옮길 수 있어요.\n3. 오른쪽 위 버튼으로 최소화, 최대화, 닫기가 돼요.\n4. 아래 작업표시줄에서 열린 창을 다시 불러올 수 있어요.\n5. 시작 메뉴에는 게시판, 공지, 갤러리, 검색과 위젯이 모두 들어 있어요.\n6. 메모장과 D-day는 직접 추가, 수정, 삭제할 수 있어요.\n7. 토큰을 누르면 응원 한마디를 건네줘요.\n\n긴 글도 이렇게 목록에서 눌러 바로 읽을 수 있어요.'},
+  {id:10,title:'[음악] 공부할 때 듣는 플레이리스트',cat:'일상',type:'음악',date:'2026-12-08',pinned:false,secret:false,tags:['음악','플레이리스트','공부'],emoji:'🎵',color:'#cdb4db',body:'음악 게시글 예시예요.\n\n공부할 때는 Music Player 위젯의 플레이리스트를 틀어둬요. Lo-fi 위주로, 분개 문제를 풀 때 집중이 잘 되는 곡들이에요.'},
+  {id:11,title:'슈퍼단간론파 2x2 발매를 기다리며',cat:'게임',type:'글',date:'2026-12-07',pinned:false,secret:false,tags:['게임','단간론파'],emoji:'🎮',color:'#e07a5f',body:'2027년 1월 14일, 슈퍼단간론파 2x2 발매 예정.\n\nD-day 위젯에도 등록해 뒀어요. 페르소나4 리바이벌은 PC가 2월 18일, 스위치2가 5월 20일이라 그때까지 전산회계 시험부터 끝내는 게 먼저예요.'},
+  {id:12,title:'앙스타 최애 카드 모으기',cat:'게임',type:'그림',date:'2026-12-06',pinned:false,secret:false,tags:['게임','앙스타','그림'],emoji:'⭐',color:'#f6e3b4',body:'좋아하는 캐릭터는 스바루, 마코토, 호쿠토, 마오, 츠카사, 리츠, 이즈미, 아라시, 레오.\n\n관심 캐릭터의 ★5 가챠 일정은 따로 챙겨 보고 있어요. 이 글은 갤러리에도 함께 걸어뒀어요.'}
+];
+var blogNextId=13, postEditingId=null, postPendingDelete=null, readerCurrentId=null;
+var unlockedSecrets={};
+var postFilter={cat:'전체',q:'',page:1};
+var POSTS_PER_PAGE=5;
+function sortedPosts(){
+  return blogPosts.slice().sort(function(a,b){
+    if(!!a.pinned!==!!b.pinned) return a.pinned?-1:1;
+    return a.date<b.date?1:a.date>b.date?-1:b.id-a.id;
+  });
+}
+function postMatches(p,q){
+  if(!q) return true;
+  q=q.toLowerCase();
+  return (p.title+' '+p.body+' '+p.cat+' '+(p.tags||[]).join(' ')).toLowerCase().indexOf(q)>-1;
+}
+function filteredPosts(){
+  return sortedPosts().filter(function(p){
+    return (postFilter.cat==='전체'||p.cat===postFilter.cat) && postMatches(p,postFilter.q);
+  });
+}
+function badge(txt,cls){ var s=document.createElement('span'); s.className='badge '+cls; s.textContent=txt; return s; }
+function makePostRow(p,opts){
+  opts=opts||{};
+  var wrap=document.createElement('div'); wrap.className='post-item';
+  var btn=document.createElement('button'); btn.type='button'; btn.className='post-row';
+  var meta=document.createElement('span'); meta.className='meta';
+  if(p.pinned) meta.appendChild(badge('📌 고정','pin'));
+  meta.appendChild(badge(p.cat,'cat'));
+  if(p.type!=='글') meta.appendChild(badge(p.type,'type'));
+  if(p.secret) meta.appendChild(badge('🔒 비밀글','secret'));
+  var ttl=document.createElement('span'); ttl.className='ttl-line'; ttl.textContent=p.secret&&!unlockedSecrets[p.id]?'비밀글입니다':p.title;
+  var small=document.createElement('small'); small.textContent=p.date.replace(/-/g,'. ')+' · '+(p.tags||[]).map(function(t){return '#'+t;}).join(' ');
+  btn.appendChild(meta); btn.appendChild(ttl); btn.appendChild(small);
+  btn.addEventListener('click',function(){ openPost(p.id); });
+  wrap.appendChild(btn);
+  if(opts.tools){
+    var tools=document.createElement('span'); tools.className='post-tools';
+    var edit=document.createElement('button'); edit.type='button'; edit.className='mini-btn'; edit.textContent='✎'; edit.setAttribute('aria-label',p.title+' 수정');
+    edit.addEventListener('click',function(){ startEditPost(p.id); });
+    var del=document.createElement('button'); del.type='button'; del.setAttribute('aria-label',p.title+' 삭제');
+    if(postPendingDelete===p.id){ del.className='mini-btn confirm'; del.textContent='정말 삭제?'; }
+    else { del.className='mini-btn'; del.textContent='✕'; }
+    del.addEventListener('click',function(){
+      if(postPendingDelete===p.id){
+        blogPosts=blogPosts.filter(function(x){return x.id!==p.id;});
+        postPendingDelete=null;
+        if(postEditingId===p.id) resetPostForm();
+        renderBlogAll();
+      } else { postPendingDelete=p.id; renderPostsList(); }
+    });
+    tools.appendChild(edit); tools.appendChild(del); wrap.appendChild(tools);
+  }
+  return wrap;
+}
+function renderChips(){
+  var box=document.getElementById('postChips'); box.innerHTML='';
+  ['전체'].concat(POST_CATS.map(function(c){return c.name;})).forEach(function(name){
+    var b=document.createElement('button'); b.type='button'; b.textContent=name;
+    if(postFilter.cat===name) b.className='on';
+    b.addEventListener('click',function(){ postFilter.cat=name; postFilter.page=1; renderChips(); renderPostsList(); });
+    box.appendChild(b);
+  });
+}
+function renderPostsList(){
+  var list=filteredPosts();
+  var pages=Math.max(1,Math.ceil(list.length/POSTS_PER_PAGE));
+  if(postFilter.page>pages) postFilter.page=pages;
+  var box=document.getElementById('postList'); box.innerHTML='';
+  document.getElementById('postCount').textContent='총 '+list.length+'개의 글'+(postFilter.q?' · “'+postFilter.q+'” 검색 결과':'')+(postFilter.cat!=='전체'?' · '+postFilter.cat:'');
+  if(!list.length){
+    var e=document.createElement('div'); e.className='empty-note'; e.textContent='글이 없어요. 검색어를 바꾸거나 아래에서 새 글을 써보세요.'; box.appendChild(e);
+  }
+  list.slice((postFilter.page-1)*POSTS_PER_PAGE, postFilter.page*POSTS_PER_PAGE).forEach(function(p){ box.appendChild(makePostRow(p,{tools:true})); });
+  document.getElementById('postPageInfo').textContent=postFilter.page+' 페이지';
+  document.getElementById('postPrev').disabled=postFilter.page<=1;
+  document.getElementById('postNext').disabled=postFilter.page>=pages;
+}
+document.getElementById('postPrev').addEventListener('click',function(){ if(postFilter.page>1){ postFilter.page--; renderPostsList(); } });
+document.getElementById('postNext').addEventListener('click',function(){ postFilter.page++; renderPostsList(); });
+function applyPostSearch(){
+  postFilter.q=document.getElementById('postSearchInput').value.trim(); postFilter.page=1; renderPostsList();
+}
+document.getElementById('postSearchBtn').addEventListener('click',applyPostSearch);
+document.getElementById('postSearchInput').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); applyPostSearch(); } });
+document.getElementById('postSearchInput').addEventListener('input',function(){ if(!this.value.trim()&&postFilter.q){ postFilter.q=''; postFilter.page=1; renderPostsList(); } });
+function resetPostForm(){
+  postEditingId=null;
+  document.getElementById('postTitleInput').value='';
+  document.getElementById('postBodyInput').value='';
+  document.getElementById('postTagInput').value='';
+  document.getElementById('postCatInput').value='일상';
+  document.getElementById('postTypeInput').value='글';
+  document.getElementById('postPinInput').value='0';
+  document.getElementById('postSecretInput').value='0';
+  document.getElementById('postSaveBtn').textContent='글 올리기';
+  document.getElementById('postFormTitle').textContent='새 글 쓰기';
+  document.getElementById('postCancelBtn').hidden=true;
+}
+function startEditPost(id){
+  var p=blogPosts.filter(function(x){return x.id===id;})[0]; if(!p) return;
+  postEditingId=id; postPendingDelete=null;
+  document.getElementById('postTitleInput').value=p.title;
+  document.getElementById('postBodyInput').value=p.body;
+  document.getElementById('postTagInput').value=(p.tags||[]).join(', ');
+  document.getElementById('postCatInput').value=p.cat;
+  document.getElementById('postTypeInput').value=p.type;
+  document.getElementById('postPinInput').value=p.pinned?'1':'0';
+  document.getElementById('postSecretInput').value=p.secret?'1':'0';
+  document.getElementById('postSaveBtn').textContent='수정 저장';
+  document.getElementById('postFormTitle').textContent='글 수정 중';
+  document.getElementById('postCancelBtn').hidden=false;
+  renderPostsList();
+  document.getElementById('postTitleInput').focus();
+}
+document.getElementById('postCancelBtn').addEventListener('click',resetPostForm);
+document.getElementById('postForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  var title=document.getElementById('postTitleInput').value.trim();
+  var body=document.getElementById('postBodyInput').value.trim();
+  if(!title||!body){ showBubble('글 제목과 내용을 모두 적어주세요.'); return; }
+  var now=new Date();
+  var data={ title:title, body:body,
+    cat:document.getElementById('postCatInput').value,
+    type:document.getElementById('postTypeInput').value,
+    pinned:document.getElementById('postPinInput').value==='1',
+    secret:document.getElementById('postSecretInput').value==='1',
+    tags:document.getElementById('postTagInput').value.split(',').map(function(t){return t.trim();}).filter(Boolean) };
+  if(postEditingId!==null){
+    blogPosts.forEach(function(x){ if(x.id===postEditingId){ Object.keys(data).forEach(function(k){ x[k]=data[k]; }); } });
+  } else {
+    data.id=blogNextId++; data.date=now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate());
+    data.emoji=data.type==='그림'?'🎨':data.type==='음악'?'🎵':'📝'; data.color='#f3e9c8';
+    blogPosts.push(data);
+  }
+  postPendingDelete=null; resetPostForm(); renderBlogAll();
+  showBubble('글이 게시판에 올라갔어요.');
+});
+function renderBoard(){
+  var box=document.getElementById('boardCats'); box.innerHTML='';
+  POST_CATS.forEach(function(c){
+    var items=blogPosts.filter(function(p){return p.cat===c.name;});
+    var latest=items.slice().sort(function(a,b){ return a.date<b.date?1:-1; })[0];
+    var row=document.createElement('button'); row.type='button'; row.className='cat-row';
+    var ic=document.createElement('span'); ic.className='cat-ic'; ic.textContent=c.icon;
+    var info=document.createElement('span'); info.className='cat-info';
+    var b=document.createElement('b'); b.textContent=c.name;
+    var s=document.createElement('small'); s.textContent=latest?('최근 글: '+latest.title):c.desc;
+    info.appendChild(b); info.appendChild(s);
+    var cnt=document.createElement('span'); cnt.className='cat-count'; cnt.textContent=items.length+' 글';
+    row.appendChild(ic); row.appendChild(info); row.appendChild(cnt);
+    row.addEventListener('click',function(){
+      postFilter.cat=c.name; postFilter.page=1; renderChips(); renderPostsList(); openWin('posts');
+    });
+    box.appendChild(row);
+  });
+}
+document.getElementById('boardAllBtn').addEventListener('click',function(){
+  postFilter.cat='전체'; postFilter.page=1; renderChips(); renderPostsList(); openWin('posts');
+});
+function renderNotices(){
+  var box=document.getElementById('noticeList'); box.innerHTML='';
+  var items=sortedPosts().filter(function(p){return p.cat==='공지';});
+  if(!items.length){ var e=document.createElement('div'); e.className='empty-note'; e.textContent='아직 공지가 없어요.'; box.appendChild(e); return; }
+  items.forEach(function(p){ box.appendChild(makePostRow(p,{})); });
+}
+function renderGallery(){
+  var box=document.getElementById('galGrid'); box.innerHTML='';
+  var items=sortedPosts().filter(function(p){return p.type==='그림';});
+  if(!items.length){ box.innerHTML=''; var e=document.createElement('div'); e.className='empty-note'; e.textContent='그림 글이 아직 없어요.'; box.appendChild(e); return; }
+  items.forEach(function(p){
+    var b=document.createElement('button'); b.type='button'; b.className='gal-item'; b.style.background=p.color||'#f6e3b4';
+    b.setAttribute('aria-label',p.title+' 열기');
+    var em=document.createElement('span'); em.style.fontSize='34px'; em.textContent=p.emoji||'🖼️';
+    var sm=document.createElement('small'); sm.textContent=p.title;
+    b.appendChild(em); b.appendChild(document.createElement('br')); b.appendChild(sm);
+    b.addEventListener('click',function(){ openPost(p.id); });
+    box.appendChild(b);
+  });
+}
+function renderTags(){
+  var box=document.getElementById('tagRow'); box.innerHTML='';
+  var seen={};
+  blogPosts.forEach(function(p){ (p.tags||[]).forEach(function(t){ seen[t]=1; }); });
+  Object.keys(seen).slice(0,10).forEach(function(t){
+    var b=document.createElement('button'); b.type='button'; b.textContent='#'+t;
+    b.addEventListener('click',function(){ document.getElementById('bigSearchInput').value=t; runBigSearch(); });
+    box.appendChild(b);
+  });
+}
+function runBigSearch(){
+  var q=document.getElementById('bigSearchInput').value.trim();
+  var box=document.getElementById('searchResults'); box.innerHTML='';
+  var results=sortedPosts().filter(function(p){ return postMatches(p,q); });
+  document.getElementById('searchInfo').textContent=q?('“'+q+'” 검색 결과 '+results.length+'개'):'전체 글 '+results.length+'개예요.';
+  if(!results.length){ var e=document.createElement('div'); e.className='empty-note'; e.textContent='찾는 글이 없어요. 다른 단어로 검색해 보세요.'; box.appendChild(e); return; }
+  results.forEach(function(p){ box.appendChild(makePostRow(p,{})); });
+}
+document.getElementById('bigSearchBtn').addEventListener('click',runBigSearch);
+document.getElementById('bigSearchInput').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); runBigSearch(); } });
+function openPost(id){
+  var p=blogPosts.filter(function(x){return x.id===id;})[0]; if(!p) return;
+  readerCurrentId=id;
+  document.getElementById('readerBarTitle').textContent='글 읽기';
+  var box=document.getElementById('readerBody'); box.innerHTML='';
+  var h=document.createElement('h3'); h.style.margin='2px 0 0'; h.textContent=(p.secret&&!unlockedSecrets[p.id])?'🔒 비밀글입니다':p.title;
+  box.appendChild(h);
+  var meta=document.createElement('div'); meta.className='reader-meta';
+  if(p.pinned) meta.appendChild(badge('📌 고정','pin'));
+  meta.appendChild(badge(p.cat,'cat'));
+  if(p.type!=='글') meta.appendChild(badge(p.type,'type'));
+  var dt=document.createElement('span'); dt.textContent=p.date.replace(/-/g,'. '); meta.appendChild(dt);
+  (p.tags||[]).forEach(function(t){ var s=document.createElement('span'); s.textContent='#'+t; meta.appendChild(s); });
+  box.appendChild(meta);
+  if(p.secret&&!unlockedSecrets[p.id]){
+    var lock=document.createElement('div'); lock.className='lock-box';
+    var lp=document.createElement('p'); lp.style.margin='0 0 10px'; lp.textContent='비밀 글이에요. 비밀번호를 입력하면 열려요. (힌트: 이 블로그 주인의 이름)';
+    var row=document.createElement('div'); row.className='search-row';
+    var inp=document.createElement('input'); inp.className='field'; inp.type='password'; inp.placeholder='비밀번호'; inp.setAttribute('aria-label','비밀글 비밀번호');
+    var ub=document.createElement('button'); ub.type='button'; ub.className='btn primary'; ub.textContent='열기';
+    var msg=document.createElement('p'); msg.className='muted'; msg.style.margin='8px 0 0';
+    function tryUnlock(){
+      if(inp.value.trim()==='푸딩'){ unlockedSecrets[p.id]=true; openPost(p.id); renderBlogAll(); }
+      else { msg.textContent='비밀번호가 달라요. 힌트를 다시 확인해 보세요.'; }
+    }
+    ub.addEventListener('click',tryUnlock);
+    inp.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); tryUnlock(); } });
+    row.appendChild(inp); row.appendChild(ub);
+    lock.appendChild(lp); lock.appendChild(row); lock.appendChild(msg);
+    box.appendChild(lock);
+  } else {
+    if(p.type==='그림'){
+      var art=document.createElement('div'); art.className='gal-item'; art.style.background=p.color||'#f6e3b4'; art.style.marginBottom='10px'; art.style.cursor='default';
+      art.innerHTML=''; var em=document.createElement('span'); em.style.fontSize='52px'; em.textContent=p.emoji||'🖼️'; art.appendChild(em);
+      box.appendChild(art);
+    }
+    var body=document.createElement('div'); body.className='reader-body'; body.textContent=p.body;
+    box.appendChild(body);
+    if(p.type==='음악'){
+      var mb=document.createElement('button'); mb.type='button'; mb.className='btn'; mb.style.marginTop='10px'; mb.textContent='🎵 Music Player 열기';
+      mb.addEventListener('click',function(){ openWin('music'); });
+      box.appendChild(mb);
+    }
+  }
+  var ordered=sortedPosts();
+  var idx=-1; ordered.forEach(function(x,i){ if(x.id===p.id) idx=i; });
+  var nav=document.createElement('div'); nav.className='reader-nav';
+  if(idx>0){ var prev=ordered[idx-1]; var pb=document.createElement('button'); pb.type='button'; pb.textContent='▲ 이전 글 · '+prev.title; pb.addEventListener('click',function(){ openPost(prev.id); }); nav.appendChild(pb); }
+  if(idx>=0&&idx<ordered.length-1){ var next=ordered[idx+1]; var nb=document.createElement('button'); nb.type='button'; nb.textContent='▼ 다음 글 · '+next.title; nb.addEventListener('click',function(){ openPost(next.id); }); nav.appendChild(nb); }
+  var back=document.createElement('button'); back.type='button'; back.textContent='≡ 목록으로 (전체 글 보기)';
+  back.addEventListener('click',function(){ openWin('posts'); });
+  nav.appendChild(back);
+  box.appendChild(nav);
+  openWin('reader');
+}
+function renderBlogAll(){
+  renderChips(); renderPostsList(); renderBoard(); renderNotices(); renderGallery(); renderTags();
+  if(document.getElementById('bigSearchInput').value.trim()) runBigSearch();
+}
+renderBlogAll();
+runBigSearch();
 
 /* token */
 var phrases=['토큰을 눌러보세요!','오늘도 공부 화이팅!','푸딩 하나 먹고 시작할까요?','전산회계 1급, 할 수 있어요!','그림 연습도 잊지 마세요.','캡슐머신에서 운을 시험해봐요!','타이머 25분, 집중해봐요.','바탕화면 아이콘을 눌러 창을 열어보세요.'];
