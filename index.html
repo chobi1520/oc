@@ -50,7 +50,6 @@ input,textarea,select{font-family:inherit}
 
 /* toasts */
 .toast{position:absolute;background:var(--accent);color:#fff;border:2px solid #222;padding:7px 12px;font-size:12.5px;font-weight:700;box-shadow:3px 3px 0 rgba(0,0,0,.35);z-index:5;max-width:min(420px,86vw)}
-.toast.t1{top:118px;right:18px}
 .toast.t2{bottom:calc(var(--taskbar-h) + 26px);left:50%;transform:translateX(-50%);white-space:nowrap}
 .toast.hide{display:none}
 .toast button{background:none;border:none;color:#fff;font-weight:900;margin-left:8px;min-height:28px;min-width:28px;padding:0}
@@ -74,7 +73,7 @@ input,textarea,select{font-family:inherit}
 .wbtns button{width:36px;height:28px;min-height:28px;background:var(--panel2);border:2px solid var(--line);box-shadow:inset 1px 1px 0 rgba(255,255,255,.14);color:var(--ink);font-size:12px;line-height:1;padding:0}
 .wbtns button:hover{background:#4a4d45}
 .wbtns button.close:hover{background:#b03a2e}
-.winbody{padding:12px;font-size:13.5px;line-height:1.6;color:#e8e8e0;max-height:56vh;overflow:auto}
+.winbody{padding:12px;font-size:13.5px;line-height:1.6;color:#e8e8e0;max-height:58vh;overflow:auto}
 .winbody h3{margin:2px 0 8px;font-size:15px}
 .winbody p{margin:0 0 8px}
 .muted{color:var(--muted);font-size:12.5px}
@@ -94,6 +93,11 @@ input[type=range]{accent-color:var(--accent2);flex:1;min-height:36px}
 .playlist li .q-del{flex:none;width:38px;background:none;border:none;color:#888;font-size:15px}
 .playlist li .q-del:hover{color:#fff}
 .playlist li .q-kind{font-size:10.5px;font-weight:800;color:#1c2a12;background:var(--green-btn);padding:1px 6px;margin-right:6px;border:1px solid #222;white-space:nowrap}
+.pl-tracks-box{background:#1b1d19;border:1px solid #444;padding:8px;margin-top:8px;max-height:175px;overflow:auto}
+.pl-tracks-head{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--accent2);font-weight:700;margin-bottom:6px}
+.pl-track-btn{display:block;width:100%;text-align:left;background:#242621;border:1px solid #3c3f37;color:#e5e5dd;padding:6px 8px;margin-bottom:4px;font-size:12px;min-height:30px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl-track-btn:hover{background:#32362d}
+.pl-track-btn.on{border-color:var(--accent2);color:var(--accent2);font-weight:700}
 .yt-wrap{position:relative;width:100%;aspect-ratio:16/9;background:#000;border:2px solid #161616;margin-bottom:10px}
 .yt-wrap iframe,.yt-wrap>div{position:absolute;inset:0;width:100%;height:100%}
 .yt-empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#bbb;font-size:12.5px;padding:14px;line-height:1.6}
@@ -172,7 +176,12 @@ button.cal-ev:hover{background:#2c2c2c}
 
 /* gallery / posts */
 .gal-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.gal-item{aspect-ratio:1.2;border:2px solid #161616;display:grid;place-items:center;font-size:34px;text-align:center;padding:6px}
+.gal-item{aspect-ratio:1.2;border:2px solid #161616;display:grid;place-items:center;font-size:28px;text-align:center;padding:0;overflow:hidden;position:relative;cursor:pointer;width:100%}
+.gal-item img{width:100%;height:100%;object-fit:cover;display:block}
+.gal-item .gal-cap{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.68);color:#fff;font-size:11px;font-weight:700;padding:3px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gal-item:hover{filter:brightness(1.07)}
+.gal-cell{display:flex;flex-direction:column;gap:4px;min-width:0}
+
 .post-row{display:block;width:100%;text-align:left;background:none;border:none;border-bottom:1px solid #3d3d3d;color:#eee;padding:11px 4px;font-size:13.5px}
 .post-row small{display:block;color:var(--muted);margin-top:2px}
 textarea.memo{width:100%;min-height:118px;background:#171717;border:1px solid #555;color:#eee;padding:10px;border-radius:3px;resize:vertical;line-height:1.6}
@@ -250,14 +259,10 @@ input[type=file].field{padding:6px;font-size:12px}
 .cat-row .cat-info b{display:block;font-size:14px}
 .cat-row .cat-info small{display:block;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cat-row .cat-count{flex:none;background:var(--accent);color:#fff;font-weight:900;font-size:12px;padding:2px 9px;border:1px solid #222}
-.notice-hero{background:linear-gradient(120deg,#f0b269,#e67e22);color:#241503;padding:13px 14px;margin:-12px -12px 10px;border-bottom:2px solid #161616}
-.notice-hero b{font-size:15px}
-.gal-cell{display:flex;flex-direction:column;gap:4px;min-width:0}
-.gal-item{cursor:pointer;color:#1c1c1c;font-family:inherit;width:100%}
-.gal-item small{font-weight:700;font-size:11.5px;line-height:1.35;display:block}
-.gal-item:hover{filter:brightness(1.07)}
-.reader-meta{display:flex;gap:5px;flex-wrap:wrap;align-items:center;color:var(--muted);font-size:12px;margin:4px 0 10px}
+.board-notice-box{background:#222018;border:1px solid #7c5828;padding:8px 10px;margin-bottom:10px}
+.board-notice-box h4{margin:0 0 6px;font-size:13px;color:var(--accent2)}
 .reader-body{white-space:pre-wrap;line-height:1.75;background:#222;border:1px solid #3d3d3d;padding:12px;min-height:120px}
+.reader-art{width:100%;max-height:360px;object-fit:contain;border:2px solid #161616;background:#141414;margin-bottom:10px;display:block}
 .lock-box{border:2px dashed #666;padding:18px 12px;text-align:center}
 .tag-row{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
 .tag-row button{background:#222;border:1px solid #555;color:var(--accent2);font-size:12px;padding:4px 9px;min-height:30px}
@@ -309,7 +314,6 @@ input[type=file].field{padding:6px;font-size:12px}
   .window{left:8px!important;right:8px;width:auto}
   .winbody{max-height:58vh}
   #token{left:auto;right:12px;bottom:calc(var(--taskbar-h) + 14px);transform:scale(.82);transform-origin:bottom right}
-  .toast.t1{display:none}
   .wall-info{display:none}
 }
 </style>
@@ -318,15 +322,13 @@ input[type=file].field{padding:6px;font-size:12px}
 <body>
 <div id="desktop">
 
-  <div class="wall-info"><b id="wallCouple">캐릭터 A × 캐릭터 B</b><br><span>OUR ORIGINAL COUPLE</span><br><span id="wallDate">DATE&nbsp; ----.--.--</span></div>
+  <div class="wall-info"><b id="wallCouple">캐릭터 1 × 캐릭터 2</b><br><span>OUR ORIGINAL COUPLE</span><br><span id="wallDate">DATE&nbsp; ----.--.--</span></div>
 
-  <!-- Desktop icons (캡슐머신 제거, 글 보기·검색 통합) -->
+  <!-- 2) 공지사항 바탕화면 아이콘 제거 -->
   <nav class="icons" aria-label="바탕화면 아이콘">
     <button type="button" class="dicon" data-open="couple"><span class="ic"><svg viewBox="0 0 40 32"><path d="M20 27S5 19.5 5 11.8C5 7.9 8 5 11.6 5c3 0 6.4 2.2 8.4 5 2-2.8 5.4-5 8.4-5C32 5 35 7.9 35 11.8 35 19.5 20 27 20 27z" fill="#e8a2b4" stroke="#8a4458" stroke-width="1.5"/></svg></span>커플 소개</button>
-    <button type="button" class="dicon" data-open="char1"><span class="ic"><svg viewBox="0 0 40 32"><circle cx="20" cy="11" r="6.5" fill="#e8a2b4" stroke="#8a4458" stroke-width="1.5"/><path d="M7 29c1.4-7 6.4-10 13-10s11.6 3 13 10" fill="#e8a2b4" stroke="#8a4458" stroke-width="1.5"/></svg></span><span class="dlabel" data-label-for="a">캐릭터 A</span></button>
-    <button type="button" class="dicon" data-open="char2"><span class="ic"><svg viewBox="0 0 40 32"><circle cx="20" cy="11" r="6.5" fill="#8fb8d8" stroke="#3d5a78" stroke-width="1.5"/><path d="M7 29c1.4-7 6.4-10 13-10s11.6 3 13 10" fill="#8fb8d8" stroke="#3d5a78" stroke-width="1.5"/></svg></span><span class="dlabel" data-label-for="b">캐릭터 B</span></button>
+    <button type="button" class="dicon" data-open="characters"><span class="ic"><svg viewBox="0 0 40 32"><circle cx="15" cy="11" r="5.5" fill="#e8a2b4" stroke="#8a4458" stroke-width="1.5"/><circle cx="25" cy="12" r="5.5" fill="#8fb8d8" stroke="#3d5a78" stroke-width="1.5"/><path d="M5 29c1.2-6 5.2-9 10-9s8.8 3 10 9" fill="#e8a2b4" stroke="#8a4458" stroke-width="1.5"/><path d="M16 29c1-5.5 4.8-8.5 9-8.5s8 3 9 8.5" fill="#8fb8d8" stroke="#3d5a78" stroke-width="1.5"/></svg></span>캐릭터</button>
     <button type="button" class="dicon" data-open="board"><span class="ic"><svg viewBox="0 0 40 32"><rect x="5" y="4" width="30" height="25" fill="#2b2b2b" stroke="#111" stroke-width="1.5"/><path d="M10 11h20M10 17h20M10 23h13" stroke="#a8c686" stroke-width="2.2"/></svg></span>게시판</button>
-    <button type="button" class="dicon" data-open="notice"><span class="ic"><svg viewBox="0 0 40 32"><path d="M6 20V12l20-7v20l-20-5z" fill="#e67e22" stroke="#8a4a10" stroke-width="1.5"/><path d="M10 21l3 7M29 11a5 5 0 010 9" fill="none" stroke="#f39c3c" stroke-width="2"/></svg></span>공지사항</button>
     <button type="button" class="dicon" data-open="gallery"><span class="ic"><svg viewBox="0 0 40 32"><path d="M2 6a3 3 0 013-3h11l4 5h15a3 3 0 013 3v15a3 3 0 01-3 3H5a3 3 0 01-3-3z" fill="#e67e22" stroke="#8a4a10" stroke-width="1.5"/></svg></span>갤러리</button>
     <button type="button" class="dicon" data-open="posts"><span class="ic"><svg viewBox="0 0 40 32"><rect x="6" y="3" width="28" height="26" fill="#f3e9c8" stroke="#8a4a10" stroke-width="1.5"/><circle cx="25" cy="20" r="5" fill="#fff" stroke="#e67e22" stroke-width="2"/><path d="M29 24l5 5" stroke="#e67e22" stroke-width="2.5" stroke-linecap="round"/></svg></span>글 보기·검색</button>
     <button type="button" class="dicon" data-open="music"><span class="ic"><svg viewBox="0 0 40 32"><rect x="4" y="4" width="32" height="24" fill="#2b2b2b" stroke="#111"/><circle cx="14" cy="16" r="6" fill="#111" stroke="#666"/><path d="M24 12h9M24 17h9M24 22h6" stroke="#f39c3c" stroke-width="2"/></svg></span>Music Player</button>
@@ -360,12 +362,18 @@ input[type=file].field{padding:6px;font-size:12px}
   </div>
 
   <!-- ============ WINDOWS ============ -->
-  <section class="window" id="win-couple" data-title="커플 소개" style="left:24%;top:9%;width:400px">
-    <div class="titlebar"><span class="ttl">커플 소개 · 우리 둘의 이야기</span><span class="wbtns"><button type="button" data-act="min" aria-label="최소화">_</button><button type="button" data-act="max" aria-label="최대화">▢</button><button type="button" data-act="close" class="close" aria-label="닫기">✕</button></span></div>
+  <section class="window" id="win-couple" data-title="커플 소개" style="left:22%;top:8%;width:420px">
+    <div class="titlebar"><span class="ttl">커플 소개 · 여러 커플 이야기</span><span class="wbtns"><button type="button" data-act="min" aria-label="최소화">_</button><button type="button" data-act="max" aria-label="최대화">▢</button><button type="button" data-act="close" class="close" aria-label="닫기">✕</button></span></div>
     <div class="winbody">
+      <div class="rowflex" style="margin-bottom:8px">
+        <select class="field" id="coupleSelect" style="flex:1" aria-label="커플 선택"></select>
+        <button class="btn" type="button" id="coupleNewBtn">+ 새 커플</button>
+        <button class="btn danger" type="button" id="coupleDelBtn">삭제</button>
+      </div>
+
       <div class="couple-hero">
         <div class="couple-pair"><span class="couple-face" id="coupleFaceA"></span><span class="couple-heart">💗</span><span class="couple-face" id="coupleFaceB"></span></div>
-        <div class="cname" id="coupleName">캐릭터 A × 캐릭터 B</div>
+        <div class="cname" id="coupleName">캐릭터 1 × 캐릭터 2</div>
         <div class="cdays" id="coupleDays">두 사람의 이야기를 적어보세요</div>
       </div>
       <dl class="spec" style="margin-top:0">
@@ -374,13 +382,18 @@ input[type=file].field{padding:6px;font-size:12px}
       </dl>
       <div class="char-profile" id="coupleStory">두 사람이 어떻게 만났고, 어떤 시간을 함께 보내는지 — 커플의 이야기를 여기에 전시해요.</div>
       <div class="rowflex" style="margin-top:10px">
-        <button class="btn" type="button" data-open="char1">🌸 <span data-label-for="a">캐릭터 A</span> 프로필</button>
-        <button class="btn" type="button" data-open="char2">🌙 <span data-label-for="b">캐릭터 B</span> 프로필</button>
-        <button class="btn" type="button" data-open="gallery">둘의 갤러리</button>
+        <button class="btn" type="button" data-open="characters">👥 전체 캐릭터 관리</button>
+        <button class="btn" type="button" data-open="gallery">🖼️ 갤러리</button>
       </div>
+
       <form class="crud-form" id="coupleForm">
-        <label>커플 정보 고치기</label>
-        <input class="field" id="coupleNameInput" placeholder="커플 이름 (예: 하루 × 유키)" maxlength="40" autocomplete="off" aria-label="커플 이름">
+        <label id="coupleFormTitle">선택 커플 편집 (캐릭터 두 명 선택)</label>
+        <div class="rowflex">
+          <select class="field" id="coupleCharAInput" style="flex:1" aria-label="첫 번째 캐릭터"></select>
+          <span style="font-weight:900;color:var(--accent2)">×</span>
+          <select class="field" id="coupleCharBInput" style="flex:1" aria-label="두 번째 캐릭터"></select>
+        </div>
+        <input class="field" id="coupleNameInput" placeholder="커플 별칭 (비워두면 '캐릭터1 × 캐릭터2' 자동 표기)" maxlength="40" autocomplete="off" aria-label="커플 별칭">
         <div class="rowflex"><span class="muted" style="flex:none">함께한 시작일</span><input class="field" id="coupleSinceInput" type="date" style="flex:1" aria-label="함께한 시작일"></div>
         <input class="field" id="coupleRelationInput" placeholder="관계" maxlength="60" autocomplete="off" aria-label="관계">
         <input class="field" id="coupleQuoteInput" placeholder="한 줄 소개" maxlength="80" autocomplete="off" aria-label="한 줄 소개">
@@ -390,117 +403,105 @@ input[type=file].field{padding:6px;font-size:12px}
     </div>
   </section>
 
-  <section class="window" id="win-char1" data-title="캐릭터 A" style="left:90px;top:60px;width:360px">
-    <div class="titlebar"><span class="ttl" data-label-for="a">캐릭터 A</span><span class="wbtns"><button type="button" data-act="min" aria-label="최소화">_</button><button type="button" data-act="max" aria-label="최대화">▢</button><button type="button" data-act="close" class="close" aria-label="닫기">✕</button></span></div>
+  <section class="window" id="win-characters" data-title="캐릭터" style="left:80px;top:60px;width:390px">
+    <div class="titlebar"><span class="ttl">캐릭터 · 다수 캐릭터 관리</span><span class="wbtns"><button type="button" data-act="min" aria-label="최소화">_</button><button type="button" data-act="max" aria-label="최대화">▢</button><button type="button" data-act="close" class="close" aria-label="닫기">✕</button></span></div>
     <div class="winbody">
-      <div class="char-img" id="charImg1"></div>
-      <p class="char-name" data-label-for="a">캐릭터 A</p>
-      <span class="char-role" id="charRole1"></span>
+      <div class="rowflex" style="margin-bottom:8px">
+        <select class="field" id="charSelect" style="flex:1" aria-label="캐릭터 선택"></select>
+        <button class="btn" type="button" id="charAddBtn">+ 새 캐릭터</button>
+        <button class="btn danger" type="button" id="charDelBtn">삭제</button>
+      </div>
+
+      <div class="char-img" id="charImgPreview"></div>
+      <p class="char-name" id="charDispName">캐릭터 1</p>
+      <span class="char-role" id="charDispRole"></span>
       <dl class="spec">
-        <div><dt>나이</dt><dd id="charAge1">—</dd></div>
-        <div><dt>키</dt><dd id="charHeight1">—</dd></div>
-        <div><dt>성격</dt><dd id="charPers1">—</dd></div>
-        <div><dt>좋아하는 것</dt><dd id="charLikes1">—</dd></div>
-        <div><dt>상대와의 관계</dt><dd id="charRel1">—</dd></div>
+        <div><dt>나이</dt><dd id="charDispAge">—</dd></div>
+        <div><dt>키</dt><dd id="charDispHeight">—</dd></div>
+        <div><dt>성격</dt><dd id="charDispPers">—</dd></div>
+        <div><dt>좋아하는 것</dt><dd id="charDispLikes">—</dd></div>
+        <div><dt>관계 메모</dt><dd id="charDispRel">—</dd></div>
       </dl>
-      <div class="char-profile" id="charProfile1">아직 설정이 비어 있어요.</div>
-      <form class="crud-form" data-char-form="0">
-        <label>캐릭터 고치기</label>
-        <input class="field" data-f="name" placeholder="이름" maxlength="30" autocomplete="off" aria-label="이름">
-        <input class="field" data-f="role" placeholder="한 줄 소개" maxlength="60" autocomplete="off" aria-label="한 줄 소개">
+      <div class="char-profile" id="charDispProfile">아직 설정이 비어 있어요.</div>
+
+      <form class="crud-form" id="charEditorForm">
+        <label>캐릭터 설정 고치기</label>
+        <input class="field" id="charNameInput" placeholder="이름" maxlength="30" autocomplete="off" aria-label="이름">
+        <input class="field" id="charRoleInput" placeholder="한 줄 소개" maxlength="60" autocomplete="off" aria-label="한 줄 소개">
         <div class="rowflex">
-          <input class="field" data-f="age" placeholder="나이" maxlength="20" style="flex:1" aria-label="나이">
-          <input class="field" data-f="height" placeholder="키" maxlength="20" style="flex:1" aria-label="키">
+          <input class="field" id="charAgeInput" placeholder="나이" maxlength="20" style="flex:1" aria-label="나이">
+          <input class="field" id="charHeightInput" placeholder="키" maxlength="20" style="flex:1" aria-label="키">
         </div>
-        <input class="field" data-f="personality" placeholder="성격" maxlength="80" autocomplete="off" aria-label="성격">
-        <input class="field" data-f="likes" placeholder="좋아하는 것" maxlength="80" autocomplete="off" aria-label="좋아하는 것">
-        <input class="field" data-f="relation" placeholder="상대와의 관계" maxlength="80" autocomplete="off" aria-label="상대와의 관계">
-        <textarea class="memo" data-f="profile" placeholder="자세한 설정" style="min-height:80px" aria-label="자세한 설정"></textarea>
+        <input class="field" id="charPersInput" placeholder="성격" maxlength="80" autocomplete="off" aria-label="성격">
+        <input class="field" id="charLikesInput" placeholder="좋아하는 것" maxlength="80" autocomplete="off" aria-label="좋아하는 것">
+        <input class="field" id="charRelInput" placeholder="관계 메모" maxlength="80" autocomplete="off" aria-label="관계 메모">
+        <textarea class="memo" id="charProfileInput" placeholder="자세한 설정" style="min-height:76px" aria-label="자세한 설정"></textarea>
         <div class="rowflex">
-          <span class="muted" style="flex:none">대표 이모지</span><input class="field" data-f="emoji" maxlength="4" style="width:70px;flex:none;text-align:center" aria-label="대표 이모지">
-          <span class="muted" style="flex:none">테마색</span><input class="field" data-f="color" type="color" style="width:70px;flex:none" aria-label="테마색">
+          <span class="muted" style="flex:none">이모지</span><input class="field" id="charEmojiInput" maxlength="4" style="width:68px;flex:none;text-align:center" aria-label="대표 이모지">
+          <span class="muted" style="flex:none">테마색</span><input class="field" id="charColorInput" type="color" style="width:68px;flex:none" aria-label="테마색">
         </div>
-        <label>캐릭터 이미지</label>
-        <input class="field" data-f="imgfile" type="file" accept="image/*" aria-label="캐릭터 이미지 파일">
-        <p class="yt-status" data-char-img-status aria-live="polite" style="margin:0"></p>
+        <label>캐릭터 이미지 (업로드 시 imgbb 자동 저장 및 미리보기)</label>
+        <input class="field" id="charImgFileInput" type="file" accept="image/*" aria-label="캐릭터 이미지 파일">
+        <p class="yt-status" id="charImgStatus" aria-live="polite" style="margin:0"></p>
         <div class="form-btns">
-          <button type="submit" class="btn primary" data-char-save>저장</button>
-          <button type="button" class="btn ghost" data-clear-img="0">이미지 지우기</button>
+          <button type="submit" class="btn primary" id="charSaveBtn">캐릭터 저장</button>
+          <button type="button" class="btn ghost" id="charClearImgBtn">이미지 지우기</button>
         </div>
       </form>
     </div>
   </section>
 
-  <section class="window" id="win-char2" data-title="캐릭터 B" style="left:480px;top:60px;width:360px">
-    <div class="titlebar"><span class="ttl" data-label-for="b">캐릭터 B</span><span class="wbtns"><button type="button" data-act="min" aria-label="최소화">_</button><button type="button" data-act="max" aria-label="최대화">▢</button><button type="button" data-act="close" class="close" aria-label="닫기">✕</button></span></div>
-    <div class="winbody">
-      <div class="char-img" id="charImg2"></div>
-      <p class="char-name" data-label-for="b">캐릭터 B</p>
-      <span class="char-role" id="charRole2"></span>
-      <dl class="spec">
-        <div><dt>나이</dt><dd id="charAge2">—</dd></div>
-        <div><dt>키</dt><dd id="charHeight2">—</dd></div>
-        <div><dt>성격</dt><dd id="charPers2">—</dd></div>
-        <div><dt>좋아하는 것</dt><dd id="charLikes2">—</dd></div>
-        <div><dt>상대와의 관계</dt><dd id="charRel2">—</dd></div>
-      </dl>
-      <div class="char-profile" id="charProfile2">아직 설정이 비어 있어요.</div>
-      <form class="crud-form" data-char-form="1">
-        <label>캐릭터 고치기</label>
-        <input class="field" data-f="name" placeholder="이름" maxlength="30" autocomplete="off" aria-label="이름">
-        <input class="field" data-f="role" placeholder="한 줄 소개" maxlength="60" autocomplete="off" aria-label="한 줄 소개">
-        <div class="rowflex">
-          <input class="field" data-f="age" placeholder="나이" maxlength="20" style="flex:1" aria-label="나이">
-          <input class="field" data-f="height" placeholder="키" maxlength="20" style="flex:1" aria-label="키">
-        </div>
-        <input class="field" data-f="personality" placeholder="성격" maxlength="80" autocomplete="off" aria-label="성격">
-        <input class="field" data-f="likes" placeholder="좋아하는 것" maxlength="80" autocomplete="off" aria-label="좋아하는 것">
-        <input class="field" data-f="relation" placeholder="상대와의 관계" maxlength="80" autocomplete="off" aria-label="상대와의 관계">
-        <textarea class="memo" data-f="profile" placeholder="자세한 설정" style="min-height:80px" aria-label="자세한 설정"></textarea>
-        <div class="rowflex">
-          <span class="muted" style="flex:none">대표 이모지</span><input class="field" data-f="emoji" maxlength="4" style="width:70px;flex:none;text-align:center" aria-label="대표 이모지">
-          <span class="muted" style="flex:none">테마색</span><input class="field" data-f="color" type="color" style="width:70px;flex:none" aria-label="테마색">
-        </div>
-        <label>캐릭터 이미지</label>
-        <input class="field" data-f="imgfile" type="file" accept="image/*" aria-label="캐릭터 이미지 파일">
-        <p class="yt-status" data-char-img-status aria-live="polite" style="margin:0"></p>
-        <div class="form-btns">
-          <button type="submit" class="btn primary" data-char-save>저장</button>
-          <button type="button" class="btn ghost" data-clear-img="1">이미지 지우기</button>
-        </div>
-      </form>
-    </div>
-  </section>
-
-  <section class="window" id="win-gallery" data-title="갤러리" style="left:130px;top:110px;width:330px">
+  <!-- 1) 갤러리: 카테고리 수정 가능, 미리보기 패널 제거, 대표이모지 제거, 배경색+투명도 지원, 클릭 시 상세 글 보기 이동 -->
+  <section class="window" id="win-gallery" data-title="갤러리" style="left:120px;top:105px;width:365px">
     <div class="titlebar"><span class="ttl">갤러리</span><span class="wbtns"><button type="button" data-act="min" aria-label="최소화">_</button><button type="button" data-act="max" aria-label="최대화">▢</button><button type="button" data-act="close" class="close" aria-label="닫기">✕</button></span></div>
     <div class="winbody">
-      <div class="couple-banner"><span class="cf" id="galFaceA"></span><span style="color:#e8a2b4;font-weight:900">×</span><span class="cf" id="galFaceB"></span><span><b id="galCoupleTitle">캐릭터 A × 캐릭터 B 갤러리</b><br><span class="muted">두 사람이 함께 있는 그림만 모아 전시해요</span></span></div>
-      <div class="gal-grid" id="galGrid"></div>
+      <div class="couple-banner"><span class="cf" id="galFaceA"></span><span style="color:#e8a2b4;font-weight:900">×</span><span class="cf" id="galFaceB"></span><span><b id="galCoupleTitle">갤러리 아카이브</b><br><span class="muted">카테고리 이름을 수정하고 그림을 누르면 상세 글 보기로 열려요</span></span></div>
+
+      <!-- 카테고리 이름 수정 바 -->
+      <div class="crud-form" style="margin-top:0;margin-bottom:8px">
+        <label for="galRenameOldSelect">갤러리 카테고리 이름 수정</label>
+        <div class="rowflex">
+          <select class="field" id="galRenameOldSelect" style="flex:1" aria-label="수정할 카테고리"></select>
+          <input class="field" id="galRenameNewInput" placeholder="새 카테고리 이름" maxlength="40" style="flex:1" autocomplete="off" aria-label="새 카테고리 이름">
+          <button type="button" class="btn" id="galRenameBtn">이름 변경</button>
+        </div>
+      </div>
+
+      <!-- 카테고리별 아코디언 그룹 컨테이너 -->
+      <div id="galCategoryGroups"></div>
+
+      <!-- 새 그림 올리기 (대표이모지 제거, 배경색 + 투명도 슬라이더) -->
       <form class="crud-form" id="galForm">
         <label for="galTitleInput" id="galFormTitle">새 그림 올리기</label>
+        <input class="field" id="galCatInput" placeholder="카테고리 (예: 갤러리/BICOO, 갤러리/YUDI)" value="갤러리/BICOO" maxlength="40" autocomplete="off" aria-label="갤러리 카테고리">
         <input class="field" id="galTitleInput" placeholder="그림 제목" maxlength="60" autocomplete="off">
+        <label for="galImgFileInput">그림 이미지 업로드 (imgbb 서버 자동 업로드)</label>
+        <input class="field" id="galImgFileInput" type="file" accept="image/*" aria-label="갤러리 그림 이미지 파일">
+        <input class="field" id="galImgUrlInput" placeholder="또는 이미지 URL 직접 입력 (선택)" autocomplete="off">
         <input class="field" id="galTagInput" placeholder="태그 (쉼표로 구분)" maxlength="60" autocomplete="off">
         <div class="rowflex">
-          <span class="muted" style="flex:none">대표 이모지</span><input class="field" id="galEmojiInput" maxlength="4" value="🎨" style="width:70px;flex:none;text-align:center" aria-label="대표 이모지">
-          <span class="muted" style="flex:none">배경색</span><input class="field" id="galColorInput" type="color" value="#f6e3b4" style="width:70px;flex:none" aria-label="배경색">
+          <span class="muted" style="flex:none">배경색</span>
+          <input class="field" id="galColorInput" type="color" value="#f6e3b4" style="width:60px;flex:none" aria-label="배경색">
+          <span class="muted" style="flex:none">투명도</span>
+          <input type="range" id="galAlphaInput" min="0" max="100" value="100" aria-label="배경 투명도">
+          <span class="muted" id="galAlphaVal" style="flex:none;min-width:38px;text-align:right">100%</span>
         </div>
-        <textarea class="memo" id="galBodyInput" placeholder="그림 설명을 적어보세요…" style="min-height:84px" aria-label="그림 설명"></textarea>
+        <textarea class="memo" id="galBodyInput" placeholder="그림 설명을 적어보세요…" style="min-height:76px" aria-label="그림 설명"></textarea>
+        <p class="yt-status" id="galUploadStatus" style="margin:0"></p>
         <div class="form-btns">
           <button type="submit" class="btn primary" id="galSaveBtn">그림 올리기</button>
-          <button type="button" class="btn ghost" id="galCancelBtn" hidden>취소</button>
         </div>
       </form>
     </div>
   </section>
 
-  <!-- 통합 메뉴: 글 보기 · 검색 -->
+  <!-- 글 보기 · 검색 -->
   <section class="window" id="win-posts" data-title="글 보기 · 검색" style="left:150px;top:90px;width:375px">
     <div class="titlebar"><span class="ttl">글 보기 · 검색</span><span class="wbtns"><button type="button" data-act="min" aria-label="최소화">_</button><button type="button" data-act="max" aria-label="최대화">▢</button><button type="button" data-act="close" class="close" aria-label="닫기">✕</button></span></div>
     <div class="winbody">
-      <div class="couple-banner"><span class="cf" id="postFaceA"></span><span style="color:#e8a2b4;font-weight:900">×</span><span class="cf" id="postFaceB"></span><span><b id="postCoupleTitle">캐릭터 A × 캐릭터 B의 기록</b><br><span class="muted">글 목록 보기, 키워드·태그 검색, 새 글 쓰기</span></span></div>
+      <div class="couple-banner"><span class="cf" id="postFaceA"></span><span style="color:#e8a2b4;font-weight:900">×</span><span class="cf" id="postFaceB"></span><span><b id="postCoupleTitle">커플의 기록</b><br><span class="muted">게시글 제목·본문·태그 및 메모장 내용 통합 검색</span></span></div>
       <div class="search-row">
-        <input class="field" id="postSearchInput" placeholder="제목·내용·카테고리·태그 검색" aria-label="글 검색" autocomplete="off">
+        <input class="field" id="postSearchInput" placeholder="게시글·메모장 제목/내용/태그 검색" aria-label="글 및 메모 검색" autocomplete="off">
         <button class="btn primary" id="postSearchBtn" type="button">검색</button>
         <button class="btn ghost" id="postSearchResetBtn" type="button">초기화</button>
       </div>
@@ -509,6 +510,22 @@ input[type=file].field{padding:6px;font-size:12px}
       <p class="muted" id="postCount" style="margin:4px 0"></p>
       <div id="postList"></div>
       <div class="pager"><button id="postPrev" type="button">이전</button><span id="postPageInfo"></span><button id="postNext" type="button">다음</button></div>
+    </div>
+  </section>
+
+  <!-- 게시판 메뉴 (상단에 공지사항 배치 + 하단에 글쓰기 폼 배치) -->
+  <section class="window" id="win-board" data-title="게시판" style="left:120px;top:110px;width:375px">
+    <div class="titlebar"><span class="ttl">게시판</span><span class="wbtns"><button type="button" data-act="min" aria-label="최소화">_</button><button type="button" data-act="max" aria-label="최대화">▢</button><button type="button" data-act="close" class="close" aria-label="닫기">✕</button></span></div>
+    <div class="winbody">
+      <div class="board-notice-box">
+        <h4>📢 공지사항</h4>
+        <div id="boardNoticeList"></div>
+      </div>
+
+      <p class="muted" style="margin-top:0">카테고리를 누르면 글 보기·검색 창이 해당 카테고리로 열려요.</p>
+      <div id="boardCats"></div>
+      <button class="btn" id="boardAllBtn" type="button" style="width:100%">글 보기·검색 열기</button>
+
       <form class="crud-form" id="postForm">
         <label for="postTitleInput" id="postFormTitle">새 글 쓰기</label>
         <input class="field" id="postTitleInput" placeholder="글 제목" maxlength="60" autocomplete="off">
@@ -541,29 +558,13 @@ input[type=file].field{padding:6px;font-size:12px}
     </div>
   </section>
 
-  <section class="window" id="win-board" data-title="게시판" style="left:120px;top:130px;width:350px">
-    <div class="titlebar"><span class="ttl">게시판</span><span class="wbtns"><button type="button" data-act="min" aria-label="최소화">_</button><button type="button" data-act="max" aria-label="최대화">▢</button><button type="button" data-act="close" class="close" aria-label="닫기">✕</button></span></div>
-    <div class="winbody">
-      <p class="muted" style="margin-top:0">카테고리를 누르면 글 보기·검색 창이 해당 카테고리로 열려요.</p>
-      <div id="boardCats"></div>
-      <button class="btn" id="boardAllBtn" type="button" style="width:100%">글 보기·검색 열기</button>
-    </div>
-  </section>
-
-  <section class="window" id="win-notice" data-title="공지사항" style="left:170px;top:70px;width:350px">
-    <div class="titlebar"><span class="ttl">공지사항</span><span class="wbtns"><button type="button" data-act="min" aria-label="최소화">_</button><button type="button" data-act="max" aria-label="최대화">▢</button><button type="button" data-act="close" class="close" aria-label="닫기">✕</button></span></div>
-    <div class="winbody">
-      <div class="notice-hero"><b>📢 공지사항</b><br><span style="font-size:12.5px">푸딩 데스크톱의 안내와 새 소식을 모아두는 곳이에요.</span></div>
-      <div id="noticeList"></div>
-    </div>
-  </section>
-
-  <section class="window" id="win-reader" data-title="글 읽기" style="left:32%;top:16%;width:380px">
+  <section class="window" id="win-reader" data-title="글 읽기" style="left:32%;top:16%;width:390px">
     <div class="titlebar"><span class="ttl" id="readerBarTitle">글 읽기</span><span class="wbtns"><button type="button" data-act="min" aria-label="최소화">_</button><button type="button" data-act="max" aria-label="최대화">▢</button><button type="button" data-act="close" class="close" aria-label="닫기">✕</button></span></div>
     <div class="winbody" id="readerBody"></div>
   </section>
 
-  <section class="window" id="win-music" data-title="Music Player" style="left:34%;top:22%;width:400px">
+  <!-- 3) Music Player -->
+  <section class="window" id="win-music" data-title="Music Player" style="left:34%;top:20%;width:415px">
     <div class="titlebar"><span class="ttl">Music Player</span><span class="wbtns"><button type="button" data-act="min" aria-label="최소화">_</button><button type="button" data-act="max" aria-label="최대화">▢</button><button type="button" data-act="close" class="close" aria-label="닫기">✕</button></span></div>
     <div class="winbody">
       <div class="yt-wrap" id="ytWrap">
@@ -587,12 +588,22 @@ input[type=file].field{padding:6px;font-size:12px}
         <input class="field" id="ytUrlInput" placeholder="유튜브 링크 붙여넣기 (영상 또는 재생목록)" aria-label="유튜브 링크" autocomplete="off" inputmode="url">
         <button class="btn primary" id="ytAddBtn" type="button">추가</button>
       </div>
-      <p class="yt-status" id="ytStatus">영상 링크와 재생목록 링크(list=)를 모두 넣을 수 있어요.</p>
+      <p class="yt-status" id="ytStatus">영상 링크와 재생목록 링크(list=)를 모두 넣을 수 있어요. 비공개 영상은 자동으로 건너뜁니다.</p>
+
+      <div class="pl-tracks-box" id="plTracksBox" hidden>
+        <div class="pl-tracks-head">
+          <span id="plTracksTitle">재생목록 수록 영상</span>
+          <span id="plTracksCount">0곡</span>
+        </div>
+        <div id="plTracksList"></div>
+      </div>
+
       <ul class="playlist" id="playlist"></ul>
-      <p class="muted" style="margin-top:8px"><span class="sync-dot" id="musicSyncDot"></span><span id="musicSyncText">로그인 안 됨 — 재생목록은 이 기기에서만 보여요.</span> <button class="btn ghost" id="musicSyncOpen" type="button" style="padding:2px 8px;min-height:30px;font-size:12px">연동 설정</button></p>
+      <p class="muted" style="margin-top:8px"><span class="sync-dot" id="musicSyncDot"></span><span id="musicSyncText">로그인 안 됨 — 로그인 후 동기화를 이용할 수 있어요.</span> <button class="btn ghost" id="musicSyncOpen" type="button" style="padding:2px 8px;min-height:30px;font-size:12px">연동 설정</button></p>
     </div>
   </section>
 
+  <!-- 4) 배경 설정: 로그인 사용자별 개별 동기화 -->
   <section class="window" id="win-theme" data-title="배경 설정" style="left:28%;top:15%;width:360px">
     <div class="titlebar"><span class="ttl">배경화면 · 테마 설정</span><span class="wbtns"><button type="button" data-act="min" aria-label="최소화">_</button><button type="button" data-act="max" aria-label="최대화">▢</button><button type="button" data-act="close" class="close" aria-label="닫기">✕</button></span></div>
     <div class="winbody">
@@ -614,22 +625,23 @@ input[type=file].field{padding:6px;font-size:12px}
           <input type="checkbox" id="themePatternCheck" checked> 도트/격자 배경 패턴 사용
         </label>
       </div>
-      <label style="font-size:12px;color:var(--muted);font-weight:700;display:block;margin-top:8px">배경 이미지 URL 또는 파일</label>
+      <label style="font-size:12px;color:var(--muted);font-weight:700;display:block;margin-top:8px">배경 이미지 URL 또는 파일 (파일 선택 시 imgbb 자동 업로드)</label>
       <input class="field" id="themeBgUrl" placeholder="https://... 배경 이미지 주소" style="margin-top:4px" aria-label="배경 이미지 URL">
       <input class="field" id="themeBgFile" type="file" accept="image/*" style="margin-top:6px" aria-label="배경 이미지 파일">
       <div class="form-btns" style="margin-top:10px">
         <button type="button" class="btn primary" id="themeApplyBtn">배경 적용</button>
         <button type="button" class="btn ghost" id="themeResetBtn">기본값 복원</button>
       </div>
-      <p class="yt-status" id="themeStatus">설정은 이 브라우저 및 로그인 시 동기화 데이터에 저장돼요.</p>
+      <p class="yt-status" id="themeStatus">로그인한 계정별로 배경 설정이 각각 동기화돼요.</p>
     </div>
   </section>
 
+  <!-- 4) 계정 · 동기화: 로그인 사용자 전용 동기화 -->
   <section class="window" id="win-sync" data-title="계정 · 동기화" style="left:26%;top:18%;width:370px">
     <div class="titlebar"><span class="ttl">계정 · 로그인</span><span class="wbtns"><button type="button" data-act="min" aria-label="최소화">_</button><button type="button" data-act="max" aria-label="최대화">▢</button><button type="button" data-act="close" class="close" aria-label="닫기">✕</button></span></div>
     <div class="winbody">
       <div class="sync-box"><b><span class="sync-dot" id="syncDot"></span><span id="syncState">로그인 안 됨</span></b>
-      <p class="muted" id="syncDetail" style="margin:6px 0 0">아이디와 비밀번호로 로그인하면 설정·글·재생목록이 저장 공간에 동기화됩니다. 아이디 <b>puding</b> 으로 로그인하면 비밀 코드 수정 메뉴가 열립니다.</p>
+      <p class="muted" id="syncDetail" style="margin:6px 0 0">로그인한 사용자만 동기화 기능을 사용할 수 있어요. 배경 설정은 로그인한 계정별로 각자 저장·동기화됩니다.</p>
       <p class="muted" id="sbUserInfo" style="margin:6px 0 0"></p></div>
       <label for="sbId" style="font-size:12px;color:var(--muted);font-weight:700">아이디</label>
       <input class="field" id="sbId" type="text" placeholder="아이디 (예: puding)" autocomplete="username" autocapitalize="none" spellcheck="false" style="margin:6px 0" aria-label="아이디">
@@ -645,7 +657,7 @@ input[type=file].field{padding:6px;font-size:12px}
     </div>
   </section>
 
-  <!-- puding 비밀 코드 수정: 메뉴별 HTML/CSS/JS 코드 수정 + 전체 HTML 수정 및 index.html 업로드 -->
+  <!-- puding 비밀 코드 수정 -->
   <section class="window" id="win-secret-code" data-title="푸딩 비밀 코드 수정" style="left:14%;top:8%;width:500px">
     <div class="titlebar"><span class="ttl">🗝️ PUDDING SECRET · 메뉴별 코드 & 전체 HTML</span><span class="wbtns"><button type="button" data-act="min" aria-label="최소화">_</button><button type="button" data-act="max" aria-label="최대화">▢</button><button type="button" data-act="close" class="close" aria-label="닫기">✕</button></span></div>
     <div class="winbody">
@@ -657,34 +669,30 @@ input[type=file].field{padding:6px;font-size:12px}
         <button type="button" data-codetab="globalcss">전역 CSS/JS</button>
       </div>
 
-      <!-- 탭 1: 메뉴별 코드 수정 (HTML 구조 + CSS + JS) -->
       <div data-codepane="menucode" class="crud-form" style="margin-top:0">
         <label for="ownerMenuSelect">수정할 메뉴 선택</label>
         <select class="field" id="ownerMenuSelect" aria-label="수정할 메뉴 선택"></select>
 
         <label for="ownerMenuHtmlInput">메뉴 내부 HTML 코드 (`.winbody` 내용)</label>
-        <textarea class="code-box" id="ownerMenuHtmlInput" spellcheck="false" placeholder="선택한 메뉴 창 내부 HTML이 표시됩니다."></textarea>
+        <textarea class="code-box" id="ownerMenuHtmlInput" spellcheck="false"></textarea>
 
         <label for="ownerMenuCssInput">메뉴 전용 CSS 코드 (자동으로 해당 창 내부에만 적용)</label>
-        <textarea class="code-box" style="min-height:95px" id="ownerMenuCssInput" spellcheck="false" placeholder="예: .winbody { background: #1e241b; }"></textarea>
+        <textarea class="code-box" style="min-height:95px" id="ownerMenuCssInput" spellcheck="false"></textarea>
 
         <label for="ownerMenuJsInput">메뉴 전용 JS 코드 (창을 열 때 / 실행 버튼 클릭 시 동작)</label>
-        <textarea class="code-box" style="min-height:95px" id="ownerMenuJsInput" spellcheck="false" placeholder="예: showBubble('메뉴가 열렸어요!');"></textarea>
+        <textarea class="code-box" style="min-height:95px" id="ownerMenuJsInput" spellcheck="false"></textarea>
 
         <div class="form-btns">
-          <button type="button" class="btn primary" id="ownerApplyMenuCodeBtn">메뉴 코드 적용 및 저장</button>
+          <button type="button" class="btn primary" id="ownerApplyMenuCodeBtn">메뉴 코드 적용 및 동기화</button>
           <button type="button" class="btn" id="ownerReloadMenuCodeBtn">현재 메뉴 코드 불러오기</button>
           <button type="button" class="btn ghost" id="ownerOpenTargetMenuBtn">해당 메뉴 열기</button>
           <button type="button" class="btn danger" id="ownerResetMenuCodeBtn">메뉴 코드 초기화</button>
         </div>
       </div>
 
-      <!-- 탭 2: 전체 HTML 코드 수정 + index.html 파일 업로드 -->
       <div data-codepane="fullhtml" class="crud-form" style="margin-top:0" hidden>
         <label for="ownerUploadHtmlFile">로컬 HTML 파일(`index.html`) 바로 불러오기 / 업로드</label>
         <input class="field" id="ownerUploadHtmlFile" type="file" accept=".html,.htm,text/html" aria-label="index.html 파일 업로드">
-        <p class="muted" style="margin:0">파일을 선택하면 아래 에디터에 내용이 로드됩니다. 바로 적용하거나 수정 후 저장할 수 있습니다.</p>
-
         <label for="ownerFullHtmlInput">전체 HTML 소스코드 (&lt;!doctype html&gt; ~ &lt;/html&gt;)</label>
         <textarea class="code-box html-box" id="ownerFullHtmlInput" spellcheck="false"></textarea>
         <div class="form-btns">
@@ -694,14 +702,13 @@ input[type=file].field{padding:6px;font-size:12px}
         </div>
       </div>
 
-      <!-- 탭 3: 전역 CSS/JS -->
       <div data-codepane="globalcss" class="crud-form" style="margin-top:0" hidden>
         <label for="ownerCssInput">전역 커스텀 CSS</label>
-        <textarea class="code-box" id="ownerCssInput" placeholder="예: #token .bubble { background: #c95b2b; }"></textarea>
+        <textarea class="code-box" id="ownerCssInput"></textarea>
         <label for="ownerJsInput">전역 커스텀 JS</label>
-        <textarea class="code-box" id="ownerJsInput" placeholder="예: showBubble('전역 스크립트 실행됨!');"></textarea>
+        <textarea class="code-box" id="ownerJsInput"></textarea>
         <div class="form-btns">
-          <button type="button" class="btn primary" id="ownerApplyCodeBtn">전역 CSS/JS 적용 및 저장</button>
+          <button type="button" class="btn primary" id="ownerApplyCodeBtn">전역 CSS/JS 적용 및 동기화</button>
           <button type="button" class="btn" id="ownerRunJsBtn">전역 JS만 실행</button>
           <button type="button" class="btn danger" id="ownerResetCodeBtn">전역 코드 초기화</button>
         </div>
@@ -807,7 +814,7 @@ input[type=file].field{padding:6px;font-size:12px}
     </div>
   </section>
 
-  <!-- 2-Tier Start menu -->
+  <!-- 2-Tier Start menu (공지사항 메뉴 제거) -->
   <div id="startMenu" role="menu" aria-label="시작 메뉴">
     <div class="sm-side"><span>PUDDING OS · DESKTOP</span></div>
     <div class="sm-main">
@@ -848,6 +855,39 @@ input[type=file].field{padding:6px;font-size:12px}
 <script>
 window.addEventListener('DOMContentLoaded',function(){
 "use strict";
+
+/* ===== imgbb Image Upload Helper ===== */
+var IMGBB_API_KEY='92bfa550d1f90081661770c6ebd4f100';
+function uploadToImgbb(file){
+  return new Promise(function(resolve,reject){
+    if(!file){ reject(new Error('파일이 선택되지 않았습니다.')); return; }
+    var fd=new FormData();
+    fd.append('key',IMGBB_API_KEY);
+    fd.append('image',file);
+    fetch('https://api.imgbb.com/1/upload',{method:'POST',body:fd})
+      .then(function(r){ return r.json(); })
+      .then(function(res){
+        if(res && res.success && res.data && (res.data.display_url || res.data.url)){
+          resolve(res.data.display_url || res.data.url);
+        } else {
+          var errMsg=(res && res.error && res.error.message)?res.error.message:'imgbb 업로드 실패';
+          reject(new Error(errMsg));
+        }
+      })
+      .catch(function(err){ reject(err||new Error('네트워크 오류로 업로드에 실패했습니다.')); });
+  });
+}
+
+function hexToRgba(hex,alphaPct){
+  var clean=(hex||'#f6e3b4').replace('#','');
+  if(clean.length===3) clean=clean[0]+clean[0]+clean[1]+clean[1]+clean[2]+clean[2];
+  var num=parseInt(clean,16);
+  if(isNaN(num)) num=0xf6e3b4;
+  var r=(num>>16)&255, g=(num>>8)&255, b=num&255;
+  var a=Math.max(0,Math.min(100,+alphaPct||0))/100;
+  return 'rgba('+r+','+g+','+b+','+a.toFixed(2)+')';
+}
+
 var zTop=20;
 var wins={};
 document.querySelectorAll('.window').forEach(function(w){
@@ -972,18 +1012,16 @@ Object.keys(wins).forEach(function(key){
   });
 });
 
-/* 2-Tier Start Menu (캡슐머신 제거) */
+/* 2-Tier Start Menu (공지사항 메뉴 제거) */
 var startBtn=document.getElementById('startBtn'), startMenu=document.getElementById('startMenu'), smSub=document.getElementById('smSub');
 var activeSmCat='oc';
 function smItemsFor(cat){
   if(cat==='oc') return [
     {key:'couple',icon:'💗',label:'커플 소개'},
-    {key:'char1',icon:'🌸',label:(typeof characters!=='undefined'?characters[0].name:'캐릭터 A')},
-    {key:'char2',icon:'🌙',label:(typeof characters!=='undefined'?characters[1].name:'캐릭터 B')}
+    {key:'characters',icon:'👥',label:'캐릭터'}
   ];
   if(cat==='board') return [
-    {key:'board',icon:'🗂️',label:'게시판'},
-    {key:'notice',icon:'📢',label:'공지사항'},
+    {key:'board',icon:'🗂️',label:'게시판 (공지·글쓰기)'},
     {key:'gallery',icon:'🖼️',label:'갤러리'},
     {key:'posts',icon:'📄🔍',label:'글 보기 · 검색'}
   ];
@@ -1084,7 +1122,7 @@ document.addEventListener('click',function(e){
   if(!ctxMenu.contains(e.target)) ctxMenu.classList.remove('open');
 });
 
-/* Theme & Wallpaper settings */
+/* 4) Theme & Wallpaper settings (per logged-in user sync) */
 var THEME_PRESETS={
   pudding:{wall:'#5f7052',wall2:'#55684a',panel:'#2e2e2e',panel2:'#3a3d38',titleA:'#88a45c',titleB:'#6d8a46',accent:'#dd7d1e',accent2:'#eda33c',pattern:true,bgUrl:''},
   win95:{wall:'#008080',wall2:'#006666',panel:'#2b2d30',panel2:'#3c4045',titleA:'#000080',titleB:'#1084d0',accent:'#c0392b',accent2:'#f1c40f',pattern:false,bgUrl:''},
@@ -1092,7 +1130,8 @@ var THEME_PRESETS={
   night:{wall:'#1a1c2c',wall2:'#121420',panel:'#222536',panel2:'#2e3248',titleA:'#3a4f8a',titleB:'#293866',accent:'#e07a5f',accent2:'#f2cc8f',pattern:true,bgUrl:''}
 };
 var themeState={wall:'#5f7052',wall2:'#55684a',panel:'#2e2e2e',panel2:'#3a3d38',titleA:'#88a45c',titleB:'#6d8a46',accent:'#dd7d1e',accent2:'#eda33c',pattern:true,bgUrl:''};
-try{ var savedTheme=localStorage.getItem('puding_theme_v1'); if(savedTheme) themeState=Object.assign(themeState,JSON.parse(savedTheme)); }catch(e){}
+var userThemes={}; /* { [username]: themeState } */
+
 function applyTheme(){
   var r=document.documentElement.style;
   r.setProperty('--wall',themeState.wall);
@@ -1120,21 +1159,41 @@ function applyTheme(){
   document.getElementById('themeTitleColor').value=/^#[0-9a-fA-F]{6}$/.test(themeState.titleA)?themeState.titleA:'#88a45c';
   document.getElementById('themePatternCheck').checked=!!themeState.pattern;
   document.getElementById('themeBgUrl').value=themeState.bgUrl||'';
-  try{ localStorage.setItem('puding_theme_v1',JSON.stringify(themeState)); }catch(e){}
 }
+
+function saveCurrentUserThemeAndSync(){
+  var uname=(typeof currentUsername==='function')?currentUsername():'';
+  if(uname){
+    if(!userThemes || typeof userThemes!=='object') userThemes={};
+    userThemes[uname]=Object.assign({},themeState);
+    if(typeof sbUser!=='undefined' && sbUser) sbPush(true);
+  }
+}
+
 document.querySelectorAll('[data-preset]').forEach(function(b){
   b.addEventListener('click',function(){
     var p=THEME_PRESETS[b.dataset.preset]; if(!p) return;
     themeState=Object.assign({},p);
     applyTheme();
+    saveCurrentUserThemeAndSync();
     document.getElementById('themeStatus').textContent=b.textContent+' 프리셋을 적용했어요.';
   });
 });
 document.getElementById('themeBgFile').addEventListener('change',function(){
   var f=this.files&&this.files[0]; if(!f) return;
-  var rd=new FileReader();
-  rd.onload=function(){ themeState.bgUrl=rd.result; applyTheme(); document.getElementById('themeStatus').textContent='배경 이미지를 불러왔어요.'; };
-  rd.readAsDataURL(f);
+  var st=document.getElementById('themeStatus');
+  st.textContent='imgbb 서버에 배경 이미지를 업로드하는 중…';
+  st.className='yt-status';
+  uploadToImgbb(f).then(function(url){
+    themeState.bgUrl=url;
+    applyTheme();
+    saveCurrentUserThemeAndSync();
+    st.textContent='imgbb 업로드 완료! 배경 주소를 자동으로 적용했어요.';
+    showBubble('배경 이미지가 imgbb에 올라갔어요!');
+  }).catch(function(err){
+    st.textContent='업로드 실패: '+(err.message||err);
+    st.className='yt-status err';
+  });
 });
 document.getElementById('themeApplyBtn').addEventListener('click',function(){
   themeState.wall=document.getElementById('themeWallColor').value;
@@ -1142,20 +1201,19 @@ document.getElementById('themeApplyBtn').addEventListener('click',function(){
   themeState.pattern=document.getElementById('themePatternCheck').checked;
   themeState.bgUrl=document.getElementById('themeBgUrl').value.trim();
   applyTheme();
+  saveCurrentUserThemeAndSync();
   document.getElementById('themeStatus').textContent='배경 설정을 적용했어요.';
   showBubble('바탕화면 설정을 적용했어요.');
 });
 document.getElementById('themeResetBtn').addEventListener('click',function(){
   themeState=Object.assign({},THEME_PRESETS.pudding);
   applyTheme();
+  saveCurrentUserThemeAndSync();
   document.getElementById('themeStatus').textContent='기본 푸딩 테마로 복원했어요.';
 });
 applyTheme();
 
-/* puding Secret Code Editor: 메뉴별 HTML/CSS/JS 코드 수정 + index.html 업로드 */
-try{ var savedCode=localStorage.getItem('puding_owner_code_v3'); if(savedCode) ownerCode=Object.assign(ownerCode,JSON.parse(savedCode)); }catch(e){}
-if(!ownerCode.menus || typeof ownerCode.menus!=='object') ownerCode.menus={};
-
+/* puding Secret Code Editor */
 var defaultMenuBodies={};
 Object.keys(wins).forEach(function(k){
   var wb=wins[k].querySelector('.winbody');
@@ -1168,9 +1226,6 @@ function setCodeStatus(msg,isErr){
   el.textContent=msg||'';
   el.className='yt-status'+(isErr?' err':'');
 }
-function saveOwnerCodeLocal(){
-  try{ localStorage.setItem('puding_owner_code_v3',JSON.stringify(ownerCode)); }catch(e){}
-}
 function applyOwnerCss(){
   var el=document.getElementById('customOwnerCss');
   if(el) el.textContent=ownerCode.css||'';
@@ -1178,7 +1233,6 @@ function applyOwnerCss(){
   var ji=document.getElementById('ownerJsInput');
   if(ci && document.activeElement!==ci) ci.value=ownerCode.css||'';
   if(ji && document.activeElement!==ji) ji.value=ownerCode.js||'';
-  saveOwnerCodeLocal();
 }
 function populateMenuCodeSelector(){
   var sel=document.getElementById('ownerMenuSelect');
@@ -1199,7 +1253,7 @@ function loadSelectedMenuCode(){
   var sel=document.getElementById('ownerMenuSelect');
   if(!sel) return;
   var k=sel.value;
-  var saved=ownerCode.menus[k]||{};
+  var saved=(ownerCode.menus && ownerCode.menus[k])||{};
   var wb=wins[k]?wins[k].querySelector('.winbody'):null;
   document.getElementById('ownerMenuHtmlInput').value=saved.html||(wb?wb.innerHTML:'');
   document.getElementById('ownerMenuCssInput').value=saved.css||'';
@@ -1230,15 +1284,15 @@ document.getElementById('ownerMenuSelect').addEventListener('change',loadSelecte
 document.getElementById('ownerApplyMenuCodeBtn').addEventListener('click',function(){
   if(!isOwner()){ setCodeStatus('puding 계정으로 로그인해야 저장할 수 있어요.',true); return; }
   var k=document.getElementById('ownerMenuSelect').value;
+  if(!ownerCode.menus) ownerCode.menus={};
   ownerCode.menus[k]={
     html:document.getElementById('ownerMenuHtmlInput').value,
     css:document.getElementById('ownerMenuCssInput').value,
     js:document.getElementById('ownerMenuJsInput').value
   };
   applyMenuOverrides(k);
-  saveOwnerCodeLocal();
   if(typeof sbUser!=='undefined' && sbUser) sbPush(false);
-  setCodeStatus('['+k+'] 메뉴의 HTML/CSS/JS 코드를 적용하고 저장했어요.');
+  setCodeStatus('['+k+'] 메뉴의 HTML/CSS/JS 코드를 적용하고 동기화했어요.');
 });
 document.getElementById('ownerReloadMenuCodeBtn').addEventListener('click',function(){
   loadSelectedMenuCode();
@@ -1250,18 +1304,16 @@ document.getElementById('ownerOpenTargetMenuBtn').addEventListener('click',funct
 document.getElementById('ownerResetMenuCodeBtn').addEventListener('click',function(){
   if(!isOwner()) return;
   var k=document.getElementById('ownerMenuSelect').value;
-  delete ownerCode.menus[k];
+  if(ownerCode.menus) delete ownerCode.menus[k];
   var wb=wins[k]?wins[k].querySelector('.winbody'):null;
   if(wb && defaultMenuBodies[k]) wb.innerHTML=defaultMenuBodies[k];
   var stEl=document.getElementById('menu-custom-style-'+k);
   if(stEl) stEl.remove();
   loadSelectedMenuCode();
-  saveOwnerCodeLocal();
   if(typeof sbUser!=='undefined' && sbUser) sbPush(true);
   setCodeStatus('['+k+'] 메뉴 코드를 기본 상태로 초기화했어요.');
 });
 
-/* index.html 파일 업로드 및 전체 HTML 수정 */
 document.getElementById('ownerUploadHtmlFile').addEventListener('change',function(){
   var f=this.files&&this.files[0]; if(!f) return;
   var rd=new FileReader();
@@ -1309,7 +1361,7 @@ document.getElementById('ownerApplyCodeBtn').addEventListener('click',function()
     catch(err){ setCodeStatus('전역 JS 오류: '+(err&&err.message?err.message:err),true); return; }
   }
   if(typeof sbUser!=='undefined' && sbUser) sbPush(false);
-  setCodeStatus('전역 CSS/JS를 적용하고 저장했어요.');
+  setCodeStatus('전역 CSS/JS를 적용하고 동기화했어요.');
 });
 document.getElementById('ownerRunJsBtn').addEventListener('click',function(){
   if(!isOwner()) return;
@@ -1330,7 +1382,6 @@ document.getElementById('ownerResetCodeBtn').addEventListener('click',function()
 
 populateMenuCodeSelector();
 applyOwnerCss();
-Object.keys(ownerCode.menus).forEach(applyMenuOverrides);
 
 /* toasts & close all */
 document.querySelectorAll('[data-close-toast]').forEach(function(b){
@@ -1502,9 +1553,10 @@ function calEventsFor(iso){
     if(item.date===iso) ev.ddayExact.push(item);
     else if(item.type==='since'){ var dd=calDiffDays(item.date,iso); if(dd!==null&&dd>0) ev.periods.push({name:item.name,start:item.date,days:dd+1}); }
   });
-  if(typeof couple!=='undefined'&&couple&&couple.since){
-    if(couple.since===iso) ev.coupleExact=true;
-    else { var cd=calDiffDays(couple.since,iso); if(cd!==null&&cd>0) ev.couplePeriod={start:couple.since,days:cd+1}; }
+  var cp=(typeof currentCouple==='function')?currentCouple():null;
+  if(cp&&cp.since){
+    if(cp.since===iso) ev.coupleExact=true;
+    else { var cd=calDiffDays(cp.since,iso); if(cd!==null&&cd>0) ev.couplePeriod={start:cp.since,days:cd+1}; }
   }
   if(typeof blogPosts!=='undefined'&&Array.isArray(blogPosts)){
     blogPosts.forEach(function(p){ if(p&&p.date===iso&&(p.place||'board')==='board') ev.posts.push(p); });
@@ -1565,10 +1617,12 @@ document.getElementById('calPrev').addEventListener('click',function(){ calCur.s
 document.getElementById('calNext').addEventListener('click',function(){ calCur.setMonth(calCur.getMonth()+1); renderCal(); });
 renderCal();
 
-/* Music Player */
+/* 3) Music Player — 비공개 영상 자동 건너뛰기 + 수록 영상 목록 표시 + embed 재생목록 안정화 */
 function fmt(s){ s=Math.max(0,Math.floor(+s||0)); return Math.floor(s/60)+':'+pad(s%60); }
 var ytQueue=[], ytUid=1, ytIndex=-1, ytPlayer=null, ytReady=false, ytPlaying=false, ytIsPlaylistCtx=false;
 var ytStatusEl=document.getElementById('ytStatus'), ytUseFallback=false, ytFallbackEl=null;
+var ytPlVideoIds=[], ytPlTitles={}, ytSkipCount=0, ytCurrentListId='';
+
 function ytSetStatus(msg,err){ ytStatusEl.textContent=msg; ytStatusEl.className='yt-status'+(err?' err':''); }
 function parseYouTubeUrl(raw){
   raw=(raw||'').trim(); if(!raw) return null;
@@ -1585,6 +1639,68 @@ function parseYouTubeUrl(raw){
   if(vid && /^[A-Za-z0-9_-]{11}$/.test(vid)) return {kind:'video',videoId:vid,listId:null};
   return null;
 }
+
+function fetchVideoTitle(vid){
+  if(!vid || ytPlTitles[vid]) return;
+  ytPlTitles[vid]='제목 확인 중 ('+vid+')';
+  fetch('https://www.youtube.com/oembed?url='+encodeURIComponent('https://www.youtube.com/watch?v='+vid)+'&format=json')
+    .then(function(r){ if(!r.ok) throw 0; return r.json(); })
+    .then(function(j){
+      if(j && j.title){ ytPlTitles[vid]=j.title; }
+      else { ytPlTitles[vid]='비공개/제한된 영상 ('+vid+')'; }
+      renderPlaylistTracks();
+    })
+    .catch(function(){
+      ytPlTitles[vid]='비공개/삭제된 영상 ('+vid+')';
+      renderPlaylistTracks();
+    });
+}
+
+function renderPlaylistTracks(){
+  var box=document.getElementById('plTracksBox');
+  var listEl=document.getElementById('plTracksList');
+  var cntEl=document.getElementById('plTracksCount');
+  if(!box || !listEl) return;
+  if(!ytIsPlaylistCtx){
+    box.hidden=true;
+    return;
+  }
+  box.hidden=false;
+  if(!ytPlVideoIds.length){
+    cntEl.textContent='불러오는 중…';
+    listEl.innerHTML='<div class="muted" style="padding:4px">재생목록 영상 목록을 불러오는 중이에요. (비공개 재생목록이거나 비어 있으면 목록이 비어 있을 수 있어요)</div>';
+    return;
+  }
+  cntEl.textContent=ytPlVideoIds.length+'곡';
+  var curPlIdx=(ytPlayer && ytPlayer.getPlaylistIndex)?ytPlayer.getPlaylistIndex():-1;
+  listEl.innerHTML='';
+  ytPlVideoIds.forEach(function(vid,idx){
+    fetchVideoTitle(vid);
+    var btn=document.createElement('button');
+    btn.type='button';
+    btn.className='pl-track-btn'+(idx===curPlIdx?' on':'');
+    btn.textContent=(idx+1)+'. '+(ytPlTitles[vid]||vid);
+    btn.addEventListener('click',function(){
+      if(ytReady && ytPlayer && ytPlayer.playVideoAt){
+        ytSkipCount=0;
+        ytPlayer.playVideoAt(idx);
+      }
+    });
+    listEl.appendChild(btn);
+  });
+}
+
+function syncPlaylistTracksFromPlayer(){
+  if(!ytReady || !ytPlayer || !ytPlayer.getPlaylist) return;
+  try{
+    var ids=ytPlayer.getPlaylist();
+    if(Array.isArray(ids) && ids.length){
+      ytPlVideoIds=ids;
+      renderPlaylistTracks();
+    }
+  }catch(e){}
+}
+
 function renderMusicQueue(){
   var plEl=document.getElementById('playlist'); plEl.innerHTML='';
   if(!ytQueue.length){
@@ -1600,23 +1716,41 @@ function renderMusicQueue(){
     var del=document.createElement('button'); del.type='button'; del.className='q-del'; del.textContent='✕';
     del.addEventListener('click',function(){
       ytQueue.splice(i,1);
-      if(ytIndex===i){ ytIndex=-1; if(ytFallbackEl) ytFallbackEl.removeAttribute('src'); ytPlaying=false; document.getElementById('playBtn').textContent='▶'; }
-      else if(ytIndex>i) ytIndex--;
+      if(ytIndex===i){
+        ytIndex=-1; ytIsPlaylistCtx=false; ytPlVideoIds=[]; renderPlaylistTracks();
+        if(ytFallbackEl) ytFallbackEl.removeAttribute('src');
+        ytPlaying=false; document.getElementById('playBtn').textContent='▶';
+      } else if(ytIndex>i) ytIndex--;
       renderMusicQueue();
     });
     li.appendChild(b); li.appendChild(del); plEl.appendChild(li);
   });
 }
+
 function playQueueItem(i,autoplay){
   if(i<0||i>=ytQueue.length) return;
-  ytIndex=i; var item=ytQueue[i];
+  ytIndex=i; ytSkipCount=0;
+  var item=ytQueue[i];
   document.getElementById('trackName').textContent=item.title||'유튜브 영상';
   renderMusicQueue();
   var e=document.getElementById('ytEmpty'); if(e) e.style.display='none';
+
   if(ytReady && ytPlayer && !ytUseFallback){
     try{
-      if(item.kind==='playlist'){ ytIsPlaylistCtx=true; ytPlayer.loadPlaylist({listType:'playlist',list:item.listId}); }
-      else { ytIsPlaylistCtx=false; ytPlayer.loadVideoById(item.videoId); }
+      if(item.kind==='playlist'){
+        ytIsPlaylistCtx=true;
+        ytCurrentListId=item.listId;
+        ytPlVideoIds=[];
+        renderPlaylistTracks();
+        ytPlayer.loadPlaylist({listType:'playlist',list:item.listId,index:0});
+        [900,2000,3800].forEach(function(ms){ setTimeout(syncPlaylistTracksFromPlayer,ms); });
+      } else {
+        ytIsPlaylistCtx=false;
+        ytCurrentListId='';
+        ytPlVideoIds=[];
+        renderPlaylistTracks();
+        ytPlayer.loadVideoById(item.videoId);
+      }
       return;
     }catch(err){}
   }
@@ -1633,33 +1767,120 @@ function playQueueItem(i,autoplay){
     :('https://www.youtube-nocookie.com/embed/'+encodeURIComponent(item.videoId)+q);
   ytPlaying=!!autoplay; document.getElementById('playBtn').textContent=autoplay?'⏸':'▶';
 }
+
+function skipUnavailableVideo(errCode){
+  ytSkipCount++;
+  var maxSkip=ytIsPlaylistCtx?Math.max(ytPlVideoIds.length,20):ytQueue.length;
+  if(ytSkipCount>maxSkip){
+    ytSkipCount=0;
+    ytPlaying=false;
+    document.getElementById('playBtn').textContent='▶';
+    ytSetStatus('재생 가능한 공개 영상이 없거나 재생목록이 비공개 상태예요. (오류 '+errCode+')',true);
+    return;
+  }
+  ytSetStatus('비공개 또는 재생 불가 영상(오류 '+errCode+')을 건너뛰고 다음 곡을 재생합니다…',true);
+  if(ytIsPlaylistCtx && ytPlayer && ytPlayer.nextVideo){
+    try{
+      var curIdx=ytPlayer.getPlaylistIndex?ytPlayer.getPlaylistIndex():-1;
+      if(curIdx>=0 && ytPlVideoIds[curIdx]){
+        ytPlTitles[ytPlVideoIds[curIdx]]='[비공개/재생불가]';
+        renderPlaylistTracks();
+      }
+      ytPlayer.nextVideo();
+      return;
+    }catch(e){}
+  }
+  if(ytIndex<ytQueue.length-1) playQueueItem(ytIndex+1,true);
+}
+
 window.onYouTubeIframeAPIReady=function(){
   if(ytPlayer) return;
   ytPlayer=new YT.Player('ytPlayer',{
     width:'100%',height:'100%',playerVars:{playsinline:1,rel:0},
     events:{
-      onReady:function(){ ytReady=true; ytSetStatus('플레이어가 준비됐어요.'); },
+      onReady:function(){
+        ytReady=true;
+        ytSetStatus('플레이어가 준비됐어요.');
+        if(ytIndex>=0) playQueueItem(ytIndex,true);
+      },
       onStateChange:function(ev){
-        if(ev.data===1){ ytPlaying=true; document.getElementById('playBtn').textContent='⏸'; }
-        else if(ev.data===2){ ytPlaying=false; document.getElementById('playBtn').textContent='▶'; }
+        if(ev.data===1){
+          ytPlaying=true; ytSkipCount=0;
+          document.getElementById('playBtn').textContent='⏸';
+          try{
+            var d=ytPlayer.getVideoData();
+            if(d && d.title){
+              document.getElementById('trackName').textContent=d.title;
+              if(d.video_id) ytPlTitles[d.video_id]=d.title;
+              if(!ytIsPlaylistCtx && ytIndex>=0 && ytQueue[ytIndex]){
+                ytQueue[ytIndex].title=d.title;
+                renderMusicQueue();
+              }
+            }
+          }catch(e){}
+          if(ytIsPlaylistCtx){
+            syncPlaylistTracksFromPlayer();
+            renderPlaylistTracks();
+          }
+        } else if(ev.data===2){
+          ytPlaying=false; document.getElementById('playBtn').textContent='▶';
+        } else if((ev.data===5 || ev.data===3) && ytIsPlaylistCtx){
+          syncPlaylistTracksFromPlayer();
+        }
+      },
+      onError:function(ev){
+        skipUnavailableVideo(ev.data);
       }
     }
   });
 };
 (function(){ var t=document.createElement('script'); t.src='https://www.youtube.com/iframe_api'; t.async=true; document.head.appendChild(t); })();
+
+setInterval(function(){
+  if(!ytReady||!ytPlayer||!ytPlayer.getCurrentTime) return;
+  try{
+    var cur=ytPlayer.getCurrentTime()||0, dur=ytPlayer.getDuration()||0;
+    document.getElementById('progBar').style.width=(dur?cur/dur*100:0)+'%';
+    document.getElementById('curT').textContent=fmt(cur);
+    document.getElementById('durT').textContent=fmt(dur);
+    if(ytIsPlaylistCtx && !ytPlVideoIds.length) syncPlaylistTracksFromPlayer();
+  }catch(e){}
+},700);
+
+document.getElementById('progWrap').addEventListener('click',function(e){
+  if(!ytReady||!ytPlayer) return;
+  var r=this.getBoundingClientRect(); if(!r.width) return;
+  var dur=0; try{ dur=ytPlayer.getDuration()||0; }catch(err){}
+  if(dur) ytPlayer.seekTo(dur*(e.clientX-r.left)/r.width,true);
+});
 document.getElementById('playBtn').addEventListener('click',function(){
   if(ytIndex<0){ if(ytQueue.length) playQueueItem(0,true); else ytSetStatus('먼저 유튜브 링크를 추가해 주세요.',true); return; }
   if(ytReady&&ytPlayer&&!ytUseFallback){ if(ytPlaying) ytPlayer.pauseVideo(); else ytPlayer.playVideo(); }
 });
-document.getElementById('nextBtn').addEventListener('click',function(){ if(ytIndex<ytQueue.length-1) playQueueItem(ytIndex+1,true); });
-document.getElementById('prevBtn').addEventListener('click',function(){ if(ytIndex>0) playQueueItem(ytIndex-1,true); });
+document.getElementById('nextBtn').addEventListener('click',function(){
+  if(ytIsPlaylistCtx && ytPlayer && ytPlayer.nextVideo){ ytPlayer.nextVideo(); return; }
+  if(ytIndex<ytQueue.length-1) playQueueItem(ytIndex+1,true);
+});
+document.getElementById('prevBtn').addEventListener('click',function(){
+  if(ytIsPlaylistCtx && ytPlayer && ytPlayer.previousVideo){ ytPlayer.previousVideo(); return; }
+  if(ytIndex>0) playQueueItem(ytIndex-1,true);
+});
 document.getElementById('vol').addEventListener('input',function(){ if(ytReady&&ytPlayer) try{ ytPlayer.setVolume(+this.value); }catch(e){} });
+
 function addYouTubeUrl(){
   var inp=document.getElementById('ytUrlInput'), raw=inp.value.trim(), parsed=parseYouTubeUrl(raw);
   if(!parsed){ ytSetStatus('유튜브 링크를 확인해 주세요.',true); return; }
   var item={uid:ytUid++,kind:parsed.kind,videoId:parsed.videoId,listId:parsed.listId,title:parsed.kind==='playlist'?'유튜브 재생목록':'유튜브 영상',url:raw};
   ytQueue.push(item); inp.value='';
-  renderMusicQueue(); playQueueItem(ytQueue.length-1,true);
+  var oembedTarget=parsed.kind==='playlist'
+    ?('https://www.youtube.com/playlist?list='+parsed.listId)
+    :('https://www.youtube.com/watch?v='+parsed.videoId);
+  fetch('https://www.youtube.com/oembed?url='+encodeURIComponent(oembedTarget)+'&format=json')
+    .then(function(r){ return r.ok?r.json():null; })
+    .then(function(j){ if(j&&j.title){ item.title=j.title; renderMusicQueue(); if(ytQueue[ytIndex]===item) document.getElementById('trackName').textContent=j.title; } })
+    .catch(function(){});
+  renderMusicQueue();
+  playQueueItem(ytQueue.length-1,true);
 }
 document.getElementById('ytAddBtn').addEventListener('click',addYouTubeUrl);
 document.getElementById('ytUrlInput').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); addYouTubeUrl(); } });
@@ -1727,7 +1948,7 @@ function renderMemos(){
       if(memoPendingDelete===m.id){
         memos=memos.filter(function(x){return x.id!==m.id;}); memoPendingDelete=null;
         if(memoSelectedId===m.id){ memoSelectedId=memos.length?memos[0].id:null; loadMemoEditor(); }
-        renderMemos(); memoStatus('메모를 삭제했어요.');
+        renderMemos(); renderPostsList(); memoStatus('메모를 삭제했어요.');
       } else { memoPendingDelete=m.id; renderMemos(); }
     });
     wrap.appendChild(open); wrap.appendChild(del); box.appendChild(wrap);
@@ -1746,7 +1967,7 @@ document.getElementById('memoSaveBtn').addEventListener('click',function(){
   var body=document.getElementById('memoText').value;
   if(memoSelectedId!==null) memos.forEach(function(x){ if(x.id===memoSelectedId){ x.title=title; x.body=body; } });
   else { var nm={id:memoNextId++,title:title,body:body}; memos.unshift(nm); memoSelectedId=nm.id; }
-  memoPendingDelete=null; renderMemos(); memoStatus('저장했어요.');
+  memoPendingDelete=null; renderMemos(); renderPostsList(); memoStatus('저장했어요.');
 });
 document.getElementById('memoDown').addEventListener('click',function(){
   var title=document.getElementById('memoTitleInput').value.trim()||'puding-memo';
@@ -1755,99 +1976,226 @@ document.getElementById('memoDown').addEventListener('click',function(){
 });
 loadMemoEditor(); renderMemos();
 
-/* Characters & Couple */
+/* Multi-Characters + Multi-Couples */
 var characters=[
-  {name:'캐릭터 A',role:'',age:'',height:'',personality:'',likes:'',relation:'',profile:'',emoji:'🌸',color:'#e8a2b4',img:''},
-  {name:'캐릭터 B',role:'',age:'',height:'',personality:'',likes:'',relation:'',profile:'',emoji:'🌙',color:'#8fb8d8',img:''}
+  {id:'c1',name:'캐릭터 1',role:'',age:'',height:'',personality:'',likes:'',relation:'',profile:'',emoji:'🌸',color:'#e8a2b4',img:''},
+  {id:'c2',name:'캐릭터 2',role:'',age:'',height:'',personality:'',likes:'',relation:'',profile:'',emoji:'🌙',color:'#8fb8d8',img:''}
 ];
-var couple={name:'',since:'',relation:'',quote:'',story:''};
-function coupleTitle(){ return couple.name || (characters[0].name+' × '+characters[1].name); }
-function substNames(txt){ return String(txt==null?'':txt).split('캐릭터 A').join(characters[0].name).split('캐릭터 B').join(characters[1].name); }
+var selectedCharId='c1';
+var charNextNum=3;
+
+var couples=[
+  {id:'cp1',charAId:'c1',charBId:'c2',name:'',since:'',relation:'',quote:'',story:''}
+];
+var selectedCoupleId='cp1';
+var coupleNextNum=2;
+
+function findCharById(id){
+  for(var i=0;i<characters.length;i++){ if(characters[i].id===id) return characters[i]; }
+  return characters[0]||{id:'',name:'캐릭터',emoji:'🙂',color:'#444',img:''};
+}
+function currentCouple(){
+  for(var i=0;i<couples.length;i++){ if(couples[i].id===selectedCoupleId) return couples[i]; }
+  return couples[0];
+}
+function coupleDisplayTitle(cp){
+  if(!cp) return '커플 소개';
+  if(cp.name && cp.name.trim()) return cp.name.trim();
+  var a=findCharById(cp.charAId), b=findCharById(cp.charBId);
+  return (a.name||'캐릭터 1')+' × '+(b.name||'캐릭터 2');
+}
+function substNames(txt){
+  var out=String(txt==null?'':txt);
+  if(characters[0]) out=out.split('캐릭터 A').join(characters[0].name).split('캐릭터 1').join(characters[0].name);
+  if(characters[1]) out=out.split('캐릭터 B').join(characters[1].name).split('캐릭터 2').join(characters[1].name);
+  return out;
+}
 function faceHTML(el,c){
   if(!el) return;
-  el.innerHTML=''; el.style.background=c.color||'#444';
-  if(c.img){ var im=document.createElement('img'); im.src=c.img; im.alt=c.name; el.appendChild(im); }
-  else el.textContent=c.emoji||'🙂';
+  el.innerHTML=''; el.style.background=(c&&c.color)||'#444';
+  if(c&&c.img){ var im=document.createElement('img'); im.src=c.img; im.alt=c.name||''; el.appendChild(im); }
+  else el.textContent=(c&&c.emoji)||'🙂';
 }
-function fillCharForm(idx){
-  var form=document.querySelector('[data-char-form="'+idx+'"]'); if(!form) return;
-  form.querySelectorAll('[data-f]').forEach(function(inp){ if(inp.dataset.f!=='imgfile') inp.value=characters[idx][inp.dataset.f]||''; });
+
+function renderCharactersAndCouples(){
+  var cSel=document.getElementById('charSelect');
+  if(cSel){
+    cSel.innerHTML='';
+    characters.forEach(function(c){
+      var opt=document.createElement('option'); opt.value=c.id; opt.textContent=c.name;
+      if(c.id===selectedCharId) opt.selected=true;
+      cSel.appendChild(opt);
+    });
+  }
+  var curC=findCharById(selectedCharId);
+  if(curC){
+    faceHTML(document.getElementById('charImgPreview'),curC);
+    document.getElementById('charDispName').textContent=curC.name;
+    document.getElementById('charDispRole').textContent=curC.role||'';
+    document.getElementById('charDispAge').textContent=curC.age||'—';
+    document.getElementById('charDispHeight').textContent=curC.height||'—';
+    document.getElementById('charDispPers').textContent=curC.personality||'—';
+    document.getElementById('charDispLikes').textContent=curC.likes||'—';
+    document.getElementById('charDispRel').textContent=curC.relation||'—';
+    document.getElementById('charDispProfile').textContent=curC.profile||'아직 설정이 비어 있어요.';
+    document.getElementById('charNameInput').value=curC.name||'';
+    document.getElementById('charRoleInput').value=curC.role||'';
+    document.getElementById('charAgeInput').value=curC.age||'';
+    document.getElementById('charHeightInput').value=curC.height||'';
+    document.getElementById('charPersInput').value=curC.personality||'';
+    document.getElementById('charLikesInput').value=curC.likes||'';
+    document.getElementById('charRelInput').value=curC.relation||'';
+    document.getElementById('charProfileInput').value=curC.profile||'';
+    document.getElementById('charEmojiInput').value=curC.emoji||'🌸';
+    document.getElementById('charColorInput').value=/^#[0-9a-fA-F]{6}$/.test(curC.color||'')?curC.color:'#e8a2b4';
+  }
+
+  var cpSel=document.getElementById('coupleSelect');
+  if(cpSel){
+    cpSel.innerHTML='';
+    couples.forEach(function(cp){
+      var opt=document.createElement('option'); opt.value=cp.id; opt.textContent=coupleDisplayTitle(cp);
+      if(cp.id===selectedCoupleId) opt.selected=true;
+      cpSel.appendChild(opt);
+    });
+  }
+  var selA=document.getElementById('coupleCharAInput');
+  var selB=document.getElementById('coupleCharBInput');
+  var curCp=currentCouple();
+  if(selA && selB && curCp){
+    selA.innerHTML=''; selB.innerHTML='';
+    characters.forEach(function(c){
+      var oA=document.createElement('option'); oA.value=c.id; oA.textContent=c.name;
+      if(c.id===curCp.charAId) oA.selected=true;
+      selA.appendChild(oA);
+      var oB=document.createElement('option'); oB.value=c.id; oB.textContent=c.name;
+      if(c.id===curCp.charBId) oB.selected=true;
+      selB.appendChild(oB);
+    });
+  }
+
+  if(curCp){
+    var cA=findCharById(curCp.charAId), cB=findCharById(curCp.charBId);
+    var titleTxt=coupleDisplayTitle(curCp);
+    faceHTML(document.getElementById('coupleFaceA'),cA);
+    faceHTML(document.getElementById('coupleFaceB'),cB);
+    faceHTML(document.getElementById('galFaceA'),cA);
+    faceHTML(document.getElementById('galFaceB'),cB);
+    faceHTML(document.getElementById('postFaceA'),cA);
+    faceHTML(document.getElementById('postFaceB'),cB);
+    document.getElementById('coupleName').textContent=titleTxt;
+    document.getElementById('wallCouple').textContent=titleTxt;
+    document.getElementById('galCoupleTitle').textContent=titleTxt+' 갤러리';
+    document.getElementById('postCoupleTitle').textContent=titleTxt+'의 기록';
+    var daysTxt='두 사람의 이야기를 적어보세요';
+    if(curCp.since){
+      var d0=new Date(curCp.since+'T00:00:00'), now=new Date(); now.setHours(0,0,0,0);
+      var days=Math.floor((now-d0)/86400000)+1;
+      if(days>0) daysTxt=curCp.since.replace(/-/g,'. ')+' 부터 함께한 지 '+days+'일째';
+    }
+    document.getElementById('coupleDays').textContent=daysTxt;
+    document.getElementById('coupleRelation').textContent=curCp.relation||'아직 정해지지 않았어요.';
+    document.getElementById('coupleQuote').textContent=curCp.quote||'서로에게 어떤 존재인지 한 줄로 적어보세요.';
+    document.getElementById('coupleStory').textContent=curCp.story||'두 사람이 어떻게 만났고, 어떤 시간을 함께 보내는지 — 커플의 이야기를 여기에 전시해요.';
+    document.getElementById('coupleNameInput').value=curCp.name||'';
+    document.getElementById('coupleSinceInput').value=curCp.since||'';
+    document.getElementById('coupleRelationInput').value=curCp.relation||'';
+    document.getElementById('coupleQuoteInput').value=curCp.quote||'';
+    document.getElementById('coupleStoryInput').value=curCp.story||'';
+  }
 }
-function renderCharacters(){
-  [0,1].forEach(function(idx){
-    var c=characters[idx], n=idx+1;
-    faceHTML(document.getElementById('charImg'+n),c);
-    document.getElementById('charRole'+n).textContent=c.role||'';
-    document.getElementById('charAge'+n).textContent=c.age||'—';
-    document.getElementById('charHeight'+n).textContent=c.height||'—';
-    document.getElementById('charPers'+n).textContent=c.personality||'—';
-    document.getElementById('charLikes'+n).textContent=c.likes||'—';
-    document.getElementById('charRel'+n).textContent=c.relation||'—';
-    document.getElementById('charProfile'+n).textContent=c.profile||'아직 설정이 비어 있어요.';
-    var win=document.getElementById('win-char'+n);
-    if(win){ win.dataset.title=c.name; var tb=taskBtn('char'+n); if(tb) tb.textContent=c.name; }
-    fillCharForm(idx);
-  });
-  document.querySelectorAll('[data-label-for]').forEach(function(el){ el.textContent=characters[el.dataset.labelFor==='a'?0:1].name; });
-  document.getElementById('wallCouple').textContent=coupleTitle();
-  faceHTML(document.getElementById('coupleFaceA'),characters[0]);
-  faceHTML(document.getElementById('coupleFaceB'),characters[1]);
-  faceHTML(document.getElementById('galFaceA'),characters[0]);
-  faceHTML(document.getElementById('galFaceB'),characters[1]);
-  faceHTML(document.getElementById('postFaceA'),characters[0]);
-  faceHTML(document.getElementById('postFaceB'),characters[1]);
-  document.getElementById('coupleName').textContent=coupleTitle();
-  document.getElementById('coupleRelation').textContent=couple.relation||'아직 정해지지 않았어요.';
-  document.getElementById('coupleQuote').textContent=couple.quote||'서로에게 어떤 존재인지 한 줄로 적어보세요.';
-  document.getElementById('coupleStory').textContent=couple.story||'두 사람의 이야기를 여기에 전시해요.';
-  document.getElementById('galCoupleTitle').textContent=coupleTitle()+' 갤러리';
-  document.getElementById('postCoupleTitle').textContent=coupleTitle()+'의 기록';
-  document.getElementById('coupleNameInput').value=couple.name||'';
-  document.getElementById('coupleSinceInput').value=couple.since||'';
-  document.getElementById('coupleRelationInput').value=couple.relation||'';
-  document.getElementById('coupleQuoteInput').value=couple.quote||'';
-  document.getElementById('coupleStoryInput').value=couple.story||'';
-}
-document.querySelectorAll('[data-char-form]').forEach(function(form){
-  form.addEventListener('submit',function(e){
-    e.preventDefault();
-    var idx=+form.dataset.charForm, c=characters[idx];
-    form.querySelectorAll('[data-f]').forEach(function(inp){ if(inp.dataset.f!=='imgfile') c[inp.dataset.f]=inp.value.trim(); });
-    if(!c.name) c.name=idx===0?'캐릭터 A':'캐릭터 B';
-    var fileInp=form.querySelector('[data-f="imgfile"]');
-    if(fileInp && fileInp.files && fileInp.files[0]){
-      var rd=new FileReader();
-      rd.onload=function(){ c.img=rd.result; fileInp.value=''; renderCharacters(); renderBlogAll(); showBubble(c.name+' 프로필과 이미지를 저장했어요.'); };
-      rd.readAsDataURL(fileInp.files[0]);
-    } else { renderCharacters(); renderBlogAll(); showBubble(c.name+' 프로필을 저장했어요.'); }
-  });
+
+document.getElementById('charSelect').addEventListener('change',function(){ selectedCharId=this.value; renderCharactersAndCouples(); });
+document.getElementById('charAddBtn').addEventListener('click',function(){
+  var nid='c'+(charNextNum++);
+  characters.push({id:nid,name:'새 캐릭터 '+(charNextNum-1),role:'',age:'',height:'',personality:'',likes:'',relation:'',profile:'',emoji:'✨',color:'#a8c686',img:''});
+  selectedCharId=nid; renderCharactersAndCouples(); showBubble('새 캐릭터를 추가했어요.');
 });
-document.querySelectorAll('[data-clear-img]').forEach(function(b){
-  b.addEventListener('click',function(){ characters[+b.dataset.clearImg].img=''; renderCharacters(); showBubble('캐릭터 이미지를 지웠어요.'); });
+document.getElementById('charDelBtn').addEventListener('click',function(){
+  if(characters.length<=2){ showBubble('최소 2명의 캐릭터는 남겨두어야 해요.'); return; }
+  characters=characters.filter(function(c){ return c.id!==selectedCharId; });
+  selectedCharId=characters[0].id; renderCharactersAndCouples(); showBubble('선택한 캐릭터를 삭제했어요.');
+});
+document.getElementById('charEditorForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  var c=findCharById(selectedCharId); if(!c) return;
+  c.name=document.getElementById('charNameInput').value.trim()||'이름 없는 캐릭터';
+  c.role=document.getElementById('charRoleInput').value.trim();
+  c.age=document.getElementById('charAgeInput').value.trim();
+  c.height=document.getElementById('charHeightInput').value.trim();
+  c.personality=document.getElementById('charPersInput').value.trim();
+  c.likes=document.getElementById('charLikesInput').value.trim();
+  c.relation=document.getElementById('charRelInput').value.trim();
+  c.profile=document.getElementById('charProfileInput').value.trim();
+  c.emoji=document.getElementById('charEmojiInput').value.trim()||'🙂';
+  c.color=document.getElementById('charColorInput').value||'#e8a2b4';
+
+  var fileInp=document.getElementById('charImgFileInput');
+  var stEl=document.getElementById('charImgStatus');
+  var saveBtn=document.getElementById('charSaveBtn');
+  if(fileInp && fileInp.files && fileInp.files[0]){
+    if(saveBtn){ saveBtn.disabled=true; saveBtn.textContent='imgbb 업로드 중…'; }
+    if(stEl){ stEl.textContent='imgbb 서버로 이미지를 업로드하는 중…'; stEl.className='yt-status'; }
+    uploadToImgbb(fileInp.files[0]).then(function(url){
+      c.img=url; fileInp.value='';
+      if(saveBtn){ saveBtn.disabled=false; saveBtn.textContent='캐릭터 저장'; }
+      renderCharactersAndCouples(); renderBlogAll();
+      if(stEl){ stEl.textContent='imgbb 업로드 완료 및 미리보기 반영!'; stEl.className='yt-status'; }
+      showBubble(c.name+' 이미지가 imgbb에 저장됐어요!');
+    }).catch(function(err){
+      if(saveBtn){ saveBtn.disabled=false; saveBtn.textContent='캐릭터 저장'; }
+      if(stEl){ stEl.textContent='업로드 실패: '+(err.message||err); stEl.className='yt-status err'; }
+    });
+  } else {
+    renderCharactersAndCouples(); renderBlogAll();
+    if(stEl){ stEl.textContent='캐릭터 정보를 저장했어요.'; stEl.className='yt-status'; }
+    showBubble(c.name+' 정보를 저장했어요.');
+  }
+});
+document.getElementById('charClearImgBtn').addEventListener('click',function(){
+  var c=findCharById(selectedCharId); if(!c) return;
+  c.img=''; renderCharactersAndCouples(); showBubble('캐릭터 이미지를 지웠어요.');
+});
+
+document.getElementById('coupleSelect').addEventListener('change',function(){ selectedCoupleId=this.value; renderCharactersAndCouples(); });
+document.getElementById('coupleNewBtn').addEventListener('click',function(){
+  var nid='cp'+(coupleNextNum++);
+  var aId=characters[0]?characters[0].id:'c1';
+  var bId=characters[1]?characters[1].id:aId;
+  couples.push({id:nid,charAId:aId,charBId:bId,name:'',since:'',relation:'',quote:'',story:''});
+  selectedCoupleId=nid; renderCharactersAndCouples(); showBubble('새 커플 슬롯을 추가했어요.');
+});
+document.getElementById('coupleDelBtn').addEventListener('click',function(){
+  if(couples.length<=1){ showBubble('최소 1개의 커플은 남겨두어야 해요.'); return; }
+  couples=couples.filter(function(cp){ return cp.id!==selectedCoupleId; });
+  selectedCoupleId=couples[0].id; renderCharactersAndCouples(); showBubble('선택한 커플을 삭제했어요.');
 });
 document.getElementById('coupleForm').addEventListener('submit',function(e){
   e.preventDefault();
-  couple.name=document.getElementById('coupleNameInput').value.trim();
-  couple.since=document.getElementById('coupleSinceInput').value;
-  couple.relation=document.getElementById('coupleRelationInput').value.trim();
-  couple.quote=document.getElementById('coupleQuoteInput').value.trim();
-  couple.story=document.getElementById('coupleStoryInput').value.trim();
-  renderCharacters(); showBubble('커플 정보를 저장했어요.');
+  var cp=currentCouple(); if(!cp) return;
+  cp.charAId=document.getElementById('coupleCharAInput').value;
+  cp.charBId=document.getElementById('coupleCharBInput').value;
+  cp.name=document.getElementById('coupleNameInput').value.trim();
+  cp.since=document.getElementById('coupleSinceInput').value;
+  cp.relation=document.getElementById('coupleRelationInput').value.trim();
+  cp.quote=document.getElementById('coupleQuoteInput').value.trim();
+  cp.story=document.getElementById('coupleStoryInput').value.trim();
+  renderCharactersAndCouples(); showBubble('커플 정보를 저장했어요.');
 });
-renderCharacters();
+renderCharactersAndCouples();
 
-/* Blog / Posts + Search Unified */
+/* Blog / Posts + Memo Unified Search + Board Top Notice & Write */
 var POST_CATS=[
   {name:'공지',icon:'📢',desc:'안내와 새 소식'},
   {name:'커플',icon:'💗',desc:'두 사람의 이야기와 에피소드'},
-  {name:'캐릭터',icon:'🌸',desc:'캐릭터 A·캐릭터 B 설정 정리'},
+  {name:'캐릭터',icon:'🌸',desc:'캐릭터 설정 정리'},
   {name:'일상',icon:'🍮',desc:'소소한 기록'}
 ];
 var blogPosts=[
-  {id:1,place:'board',title:'캐릭터 A × 캐릭터 B — 우리 커플을 소개합니다',cat:'커플',type:'글',date:'2026-12-14',pinned:true,secret:false,tags:['커플','소개'],emoji:'💗',color:'#e8a2b4',body:'이곳은 자작캐릭터 커플, 캐릭터 A와 캐릭터 B를 전시하는 공간이에요.'},
-  {id:2,place:'board',title:'게시판 이용 안내',cat:'공지',type:'글',date:'2026-12-14',pinned:true,secret:false,tags:['공지'],emoji:'📢',color:'#f0b269',body:'카테고리와 검색을 통해 글을 찾아볼 수 있어요.'},
-  {id:6,place:'gallery',title:'벚꽃 아래 두 사람',cat:'그림',type:'그림',date:'2026-12-12',pinned:false,secret:false,tags:['그림','커플'],emoji:'🌸',color:'#e8a2b4',body:'벚꽃이 흩날리는 길에서 나란히 걷는 두 사람.'},
-  {id:10,place:'board',title:'둘만의 비밀 메모',cat:'일상',type:'글',date:'2026-12-10',pinned:false,secret:true,tags:['비밀'],emoji:'🔒',color:'#b9b9a8',body:'비밀번호 힌트는 블로그 주인 이름(푸딩)이에요.'}
+  {id:1,place:'board',title:'우리 커플을 소개합니다',cat:'커플',type:'글',date:'2026-12-14',pinned:true,secret:false,tags:['커플','소개'],color:'#e8a2b4',body:'이곳은 자작캐릭터 커플 이야기를 전시하는 공간이에요.'},
+  {id:2,place:'board',title:'게시판 이용 안내',cat:'공지',type:'글',date:'2026-12-14',pinned:true,secret:false,tags:['공지'],color:'#f0b269',body:'카테고리와 검색을 통해 글을 찾아볼 수 있어요.'},
+  {id:6,place:'gallery',title:'벚꽃 아래 두 사람',cat:'그림',galCat:'갤러리/BICOO',type:'그림',date:'2026-12-12',pinned:false,secret:false,tags:['그림','커플'],color:'#e8a2b4',alpha:100,img:'',body:'벚꽃이 흩날리는 길에서 나란히 걷는 두 사람.'},
+  {id:10,place:'board',title:'둘만의 비밀 메모',cat:'일상',type:'글',date:'2026-12-10',pinned:false,secret:true,tags:['비밀'],color:'#b9b9a8',body:'비밀번호 힌트는 블로그 주인 이름(푸딩)이에요.'}
 ];
 var blogNextId=13, unlockedSecrets={};
 var postFilter={cat:'전체',q:'',page:1}, POSTS_PER_PAGE=5;
@@ -1861,8 +2209,26 @@ function sortedPosts(){
 }
 function sortedBoardPosts(){ return sortedPosts().filter(isBoardPost); }
 function sortedGalleryPosts(){ return sortedPosts().filter(isGalleryPost); }
-function postMatches(p,q){ return !q || substNames(p.title+' '+p.body+' '+p.cat+' '+(p.tags||[]).join(' ')).toLowerCase().indexOf(q.toLowerCase())>-1; }
+function postMatches(p,q){ return !q || substNames(p.title+' '+p.body+' '+p.cat+' '+(p.galCat||'')+' '+(p.tags||[]).join(' ')).toLowerCase().indexOf(q.toLowerCase())>-1; }
 function badge(txt,cls){ var s=document.createElement('span'); s.className='badge '+cls; s.textContent=txt; return s; }
+
+function makeMemoSearchRow(m){
+  var wrap=document.createElement('div'); wrap.className='post-item';
+  var btn=document.createElement('button'); btn.type='button'; btn.className='post-row';
+  var meta=document.createElement('span'); meta.className='meta';
+  meta.appendChild(badge('📝 메모장','type'));
+  var ttl=document.createElement('span'); ttl.className='ttl-line'; ttl.textContent=m.title||'제목 없는 메모';
+  var preview=(m.body||'').replace(/\s+/g,' ').trim();
+  if(preview.length>45) preview=preview.slice(0,45)+'…';
+  var small=document.createElement('small'); small.textContent=preview||'내용 없음';
+  btn.appendChild(meta); btn.appendChild(ttl); btn.appendChild(small);
+  btn.addEventListener('click',function(){
+    memoSelectedId=m.id; memoPendingDelete=null; loadMemoEditor(); renderMemos(); openWin('memo');
+  });
+  wrap.appendChild(btn);
+  return wrap;
+}
+
 function makePostRow(p,opts){
   opts=opts||{};
   var wrap=document.createElement('div'); wrap.className='post-item';
@@ -1885,9 +2251,10 @@ function makePostRow(p,opts){
   }
   return wrap;
 }
+
 function renderChips(){
   var box=document.getElementById('postChips'); box.innerHTML='';
-  ['전체'].concat(POST_CATS.map(function(c){return c.name;})).forEach(function(name){
+  ['전체'].concat(POST_CATS.map(function(c){return c.name;})).concat(['메모장']).forEach(function(name){
     var b=document.createElement('button'); b.type='button'; b.textContent=name;
     if(postFilter.cat===name) b.className='on';
     b.addEventListener('click',function(){ postFilter.cat=name; postFilter.page=1; renderChips(); renderPostsList(); });
@@ -1899,40 +2266,44 @@ function renderTags(){
   var seen={}; sortedBoardPosts().forEach(function(p){ (p.tags||[]).forEach(function(t){ seen[t]=1; }); });
   Object.keys(seen).forEach(function(t){
     var b=document.createElement('button'); b.type='button'; b.textContent='#'+t;
-    b.addEventListener('click',function(){
-      document.getElementById('postSearchInput').value=t;
-      postFilter.q=t; postFilter.page=1; renderPostsList();
-    });
+    b.addEventListener('click',function(){ document.getElementById('postSearchInput').value=t; postFilter.q=t; postFilter.page=1; renderPostsList(); });
     box.appendChild(b);
   });
 }
+
 function renderPostsList(){
-  var list=sortedBoardPosts().filter(function(p){ return (postFilter.cat==='전체'||p.cat===postFilter.cat) && postMatches(p,postFilter.q); });
-  var pages=Math.max(1,Math.ceil(list.length/POSTS_PER_PAGE));
+  var q=(postFilter.q||'').trim().toLowerCase();
+  var combined=[];
+  if(postFilter.cat!=='메모장'){
+    sortedBoardPosts().forEach(function(p){
+      if((postFilter.cat==='전체'||p.cat===postFilter.cat) && postMatches(p,q)) combined.push({kind:'post',data:p});
+    });
+  }
+  if(postFilter.cat==='전체' || postFilter.cat==='메모장'){
+    (memos||[]).forEach(function(m){
+      var hay=((m.title||'')+' '+(m.body||'')).toLowerCase();
+      if(!q || hay.indexOf(q)>-1) combined.push({kind:'memo',data:m});
+    });
+  }
+  var pages=Math.max(1,Math.ceil(combined.length/POSTS_PER_PAGE));
   if(postFilter.page>pages) postFilter.page=pages;
   var box=document.getElementById('postList'); box.innerHTML='';
-  document.getElementById('postCount').textContent='총 '+list.length+'개의 글'+(postFilter.q?' · “'+postFilter.q+'” 검색 중':'')+(postFilter.cat!=='전체'?' · '+postFilter.cat:'');
-  if(!list.length){
-    var e=document.createElement('div'); e.className='empty-note'; e.textContent='조건에 맞는 글이 없어요.'; box.appendChild(e);
-  }
-  list.slice((postFilter.page-1)*POSTS_PER_PAGE, postFilter.page*POSTS_PER_PAGE).forEach(function(p){ box.appendChild(makePostRow(p,{tools:true})); });
+  document.getElementById('postCount').textContent='총 '+combined.length+'건 (게시글+메모)'+(postFilter.q?' · “'+postFilter.q+'” 검색 중':'')+(postFilter.cat!=='전체'?' · '+postFilter.cat:'');
+  if(!combined.length){ var e=document.createElement('div'); e.className='empty-note'; e.textContent='조건에 맞는 글이나 메모가 없어요.'; box.appendChild(e); }
+  combined.slice((postFilter.page-1)*POSTS_PER_PAGE, postFilter.page*POSTS_PER_PAGE).forEach(function(entry){
+    if(entry.kind==='memo') box.appendChild(makeMemoSearchRow(entry.data));
+    else box.appendChild(makePostRow(entry.data,{tools:true}));
+  });
   document.getElementById('postPageInfo').textContent=postFilter.page+' / '+pages;
   document.getElementById('postPrev').disabled=postFilter.page<=1;
   document.getElementById('postNext').disabled=postFilter.page>=pages;
 }
 document.getElementById('postPrev').addEventListener('click',function(){ if(postFilter.page>1){ postFilter.page--; renderPostsList(); } });
 document.getElementById('postNext').addEventListener('click',function(){ postFilter.page++; renderPostsList(); });
-document.getElementById('postSearchBtn').addEventListener('click',function(){
-  postFilter.q=document.getElementById('postSearchInput').value.trim(); postFilter.page=1; renderPostsList();
-});
-document.getElementById('postSearchInput').addEventListener('keydown',function(e){
-  if(e.key==='Enter'){ e.preventDefault(); postFilter.q=this.value.trim(); postFilter.page=1; renderPostsList(); }
-});
-document.getElementById('postSearchResetBtn').addEventListener('click',function(){
-  document.getElementById('postSearchInput').value='';
-  postFilter.q=''; postFilter.cat='전체'; postFilter.page=1;
-  renderChips(); renderPostsList();
-});
+document.getElementById('postSearchBtn').addEventListener('click',function(){ postFilter.q=document.getElementById('postSearchInput').value.trim(); postFilter.page=1; renderPostsList(); });
+document.getElementById('postSearchInput').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); postFilter.q=this.value.trim(); postFilter.page=1; renderPostsList(); } });
+document.getElementById('postSearchResetBtn').addEventListener('click',function(){ document.getElementById('postSearchInput').value=''; postFilter.q=''; postFilter.cat='전체'; postFilter.page=1; renderChips(); renderPostsList(); });
+
 document.getElementById('postForm').addEventListener('submit',function(e){
   e.preventDefault();
   var title=document.getElementById('postTitleInput').value.trim(), body=document.getElementById('postBodyInput').value.trim();
@@ -1948,6 +2319,7 @@ document.getElementById('postForm').addEventListener('submit',function(e){
   document.getElementById('postTitleInput').value=''; document.getElementById('postBodyInput').value=''; document.getElementById('postTagInput').value='';
   renderBlogAll(); showBubble('글이 게시판에 올라갔어요.');
 });
+
 function renderBoard(){
   var box=document.getElementById('boardCats'); box.innerHTML='';
   POST_CATS.forEach(function(c){
@@ -1959,34 +2331,166 @@ function renderBoard(){
   });
 }
 document.getElementById('boardAllBtn').addEventListener('click',function(){ postFilter.cat='전체'; postFilter.page=1; renderChips(); renderPostsList(); openWin('posts'); });
+
 function renderNotices(){
-  var box=document.getElementById('noticeList'); box.innerHTML='';
-  sortedBoardPosts().filter(function(p){return p.cat==='공지';}).forEach(function(p){ box.appendChild(makePostRow(p,{})); });
+  var items=sortedBoardPosts().filter(function(p){return p.cat==='공지';});
+  var box=document.getElementById('boardNoticeList');
+  if(!box) return;
+  box.innerHTML='';
+  if(!items.length){ box.innerHTML='<div class="muted">등록된 공지사항이 없어요.</div>'; return; }
+  items.forEach(function(p){ box.appendChild(makePostRow(p,{})); });
 }
-function renderGallery(){
-  var box=document.getElementById('galGrid'); box.innerHTML='';
+
+/* 1) 갤러리: 카테고리 수정 가능, 미리보기 제거, 대표이모지 제거, 투명도 배경색, 클릭 시 상세 글 보기 */
+var galOpenCats={'갤러리/BICOO':true,'갤러리/YUDI':true};
+document.getElementById('galAlphaInput').addEventListener('input',function(){
+  document.getElementById('galAlphaVal').textContent=this.value+'%';
+});
+document.getElementById('galRenameBtn').addEventListener('click',function(){
+  var oldCat=document.getElementById('galRenameOldSelect').value;
+  var newCat=document.getElementById('galRenameNewInput').value.trim();
+  if(!oldCat || !newCat){ showBubble('변경할 카테고리 이름을 입력해 주세요.'); return; }
   sortedGalleryPosts().forEach(function(p){
-    var cell=document.createElement('div'); cell.className='gal-cell';
-    var b=document.createElement('button'); b.type='button'; b.className='gal-item'; b.style.background=p.color||'#f6e3b4';
-    b.innerHTML='<span style="font-size:34px">'+(p.emoji||'🖼️')+'</span><br><small>'+substNames(p.title)+'</small>';
-    b.addEventListener('click',function(){ openPost(p.id); });
-    cell.appendChild(b); box.appendChild(cell);
+    var cur=(p.galCat||'갤러리/BICOO').trim();
+    if(cur===oldCat) p.galCat=newCat;
+  });
+  galOpenCats[newCat]=true;
+  if(oldCat!==newCat) delete galOpenCats[oldCat];
+  document.getElementById('galRenameNewInput').value='';
+  renderGallery();
+  showBubble('카테고리를 "'+newCat+'"(으)로 변경했어요.');
+});
+
+function renderGallery(){
+  var groupsEl=document.getElementById('galCategoryGroups');
+  var renameSel=document.getElementById('galRenameOldSelect');
+  if(!groupsEl) return;
+  groupsEl.innerHTML='';
+  var items=sortedGalleryPosts();
+
+  var catOrder=[]; var byCat={};
+  ['갤러리/BICOO','갤러리/YUDI'].forEach(function(dc){ catOrder.push(dc); byCat[dc]=[]; });
+  items.forEach(function(p){
+    var gCat=(p.galCat || (p.cat && p.cat!=='그림' ? p.cat : '갤러리/BICOO')).trim() || '갤러리/BICOO';
+    if(!byCat[gCat]){ byCat[gCat]=[]; catOrder.push(gCat); }
+    byCat[gCat].push(p);
+  });
+
+  if(renameSel){
+    var prev=renameSel.value;
+    renameSel.innerHTML='';
+    catOrder.forEach(function(gc){
+      var opt=document.createElement('option'); opt.value=gc; opt.textContent=gc;
+      if(gc===prev) opt.selected=true;
+      renameSel.appendChild(opt);
+    });
+  }
+
+  if(!items.length){
+    groupsEl.innerHTML='<div class="empty-note">등록된 갤러리 그림이 없어요.</div>';
+    return;
+  }
+
+  catOrder.forEach(function(gCat){
+    var list=byCat[gCat];
+    if(!list || !list.length) return;
+    if(typeof galOpenCats[gCat]==='undefined') galOpenCats[gCat]=true;
+    var isOpen=!!galOpenCats[gCat];
+
+    var wrap=document.createElement('div');
+    wrap.style.cssText='border:1px solid #454840;background:#20221d;margin-bottom:8px';
+
+    var head=document.createElement('div');
+    head.style.cssText='display:flex;align-items:center;justify-content:space-between;background:#2a2d27;padding:6px 8px;border-bottom:'+(isOpen?'1px solid #454840':'none');
+    var tBtn=document.createElement('button');
+    tBtn.type='button';
+    tBtn.style.cssText='background:none;border:none;color:var(--ink);font-weight:800;font-size:12.5px;text-align:left;flex:1;min-height:28px;padding:0';
+    tBtn.textContent=(isOpen?'▾ ':'▸ ')+gCat+' ('+list.length+')';
+    tBtn.addEventListener('click',function(){ galOpenCats[gCat]=!galOpenCats[gCat]; renderGallery(); });
+
+    var rfBtn=document.createElement('button');
+    rfBtn.type='button'; rfBtn.className='mini-btn';
+    rfBtn.style.cssText='width:28px;min-height:28px;font-size:13px';
+    rfBtn.title='카테고리 새로고침'; rfBtn.textContent='↻';
+    rfBtn.addEventListener('click',function(){ renderGallery(); showBubble(gCat+' 새로고침 완료'); });
+
+    head.appendChild(tBtn); head.appendChild(rfBtn);
+    wrap.appendChild(head);
+
+    if(isOpen){
+      var grid=document.createElement('div');
+      grid.className='gal-grid';
+      grid.style.padding='8px';
+      list.forEach(function(p){
+        var cell=document.createElement('div'); cell.className='gal-cell';
+        var b=document.createElement('button'); b.type='button'; b.className='gal-item';
+        var alpha=(typeof p.alpha==='number')?p.alpha:100;
+        b.style.background=hexToRgba(p.color||'#f6e3b4',alpha);
+        if(p.img){
+          var im=document.createElement('img'); im.src=p.img; im.alt=substNames(p.title);
+          b.appendChild(im);
+        } else {
+          var ph=document.createElement('span'); ph.textContent='🖼️';
+          b.appendChild(ph);
+        }
+        var cap=document.createElement('span'); cap.className='gal-cap'; cap.textContent=substNames(p.title);
+        b.appendChild(cap);
+        /* 클릭 시 상세 글 보기 창으로 이동 */
+        b.addEventListener('click',function(){ openPost(p.id); });
+        cell.appendChild(b); grid.appendChild(cell);
+      });
+      wrap.appendChild(grid);
+    }
+    groupsEl.appendChild(wrap);
   });
 }
+
 document.getElementById('galForm').addEventListener('submit',function(e){
   e.preventDefault();
   var title=document.getElementById('galTitleInput').value.trim(), body=document.getElementById('galBodyInput').value.trim();
+  var gCat=(document.getElementById('galCatInput').value||'갤러리/BICOO').trim()||'갤러리/BICOO';
+  var alpha=+(document.getElementById('galAlphaInput').value||100);
+  var color=document.getElementById('galColorInput').value||'#f6e3b4';
   if(!title||!body){ showBubble('그림 제목과 설명을 적어주세요.'); return; }
-  var now=new Date();
-  blogPosts.push({
-    id:blogNextId++,place:'gallery',cat:'그림',type:'그림',title:title,body:body,pinned:false,secret:false,
-    emoji:document.getElementById('galEmojiInput').value.trim()||'🎨',
-    color:document.getElementById('galColorInput').value||'#f6e3b4',
-    date:now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate()),tags:[]
-  });
-  document.getElementById('galTitleInput').value=''; document.getElementById('galBodyInput').value='';
-  renderBlogAll(); showBubble('갤러리에 그림을 올렸어요.');
+  var fileInp=document.getElementById('galImgFileInput');
+  var manualUrl=document.getElementById('galImgUrlInput').value.trim();
+  var stEl=document.getElementById('galUploadStatus');
+  var saveBtn=document.getElementById('galSaveBtn');
+
+  function finishGallerySave(imgUrl){
+    var now=new Date();
+    blogPosts.push({
+      id:blogNextId++,place:'gallery',cat:'그림',galCat:gCat,type:'그림',title:title,body:body,pinned:false,secret:false,
+      img:imgUrl||'',color:color,alpha:alpha,
+      date:now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate()),
+      tags:document.getElementById('galTagInput').value.split(',').map(function(t){return t.trim();}).filter(Boolean)
+    });
+    galOpenCats[gCat]=true;
+    document.getElementById('galTitleInput').value='';
+    document.getElementById('galBodyInput').value='';
+    document.getElementById('galImgUrlInput').value='';
+    document.getElementById('galTagInput').value='';
+    if(fileInp) fileInp.value='';
+    if(saveBtn){ saveBtn.disabled=false; saveBtn.textContent='그림 올리기'; }
+    renderBlogAll();
+    showBubble('갤러리 ['+gCat+']에 그림을 올렸어요.');
+  }
+
+  if(fileInp && fileInp.files && fileInp.files[0]){
+    if(saveBtn){ saveBtn.disabled=true; saveBtn.textContent='imgbb 업로드 중…'; }
+    if(stEl){ stEl.textContent='imgbb 서버로 그림을 업로드하는 중…'; stEl.className='yt-status'; }
+    uploadToImgbb(fileInp.files[0]).then(function(url){
+      if(stEl){ stEl.textContent='imgbb 업로드 완료!'; stEl.className='yt-status'; }
+      finishGallerySave(url);
+    }).catch(function(err){
+      if(saveBtn){ saveBtn.disabled=false; saveBtn.textContent='그림 올리기'; }
+      if(stEl){ stEl.textContent='업로드 실패: '+(err.message||err); stEl.className='yt-status err'; }
+    });
+  } else {
+    finishGallerySave(manualUrl);
+  }
 });
+
 function openPost(id){
   var p=blogPosts.filter(function(x){return x.id===id;})[0]; if(!p) return;
   var box=document.getElementById('readerBody'); box.innerHTML='';
@@ -2000,6 +2504,10 @@ function openPost(id){
     ub.addEventListener('click',function(){ if(inp.value.trim()==='푸딩'){ unlockedSecrets[p.id]=true; openPost(p.id); renderBlogAll(); } });
     lock.appendChild(inp); lock.appendChild(ub); box.appendChild(lock);
   } else {
+    if(p.img){
+      var im=document.createElement('img'); im.className='reader-art'; im.src=p.img; im.alt=substNames(p.title);
+      box.appendChild(im);
+    }
     var body=document.createElement('div'); body.className='reader-body'; body.textContent=substNames(p.body); box.appendChild(body);
   }
   openWin('reader');
@@ -2007,7 +2515,7 @@ function openPost(id){
 function renderBlogAll(){ renderChips(); renderPostsList(); renderBoard(); renderNotices(); renderGallery(); renderTags(); renderCal(); }
 renderBlogAll();
 
-/* ===== Supabase Auth + Owner Secret Menu ===== */
+/* ===== 4) Supabase Auth: 로그인 사용자 전용 동기화 + 사용자별 개별 배경 설정 ===== */
 var SB_URL='https://olcwtysrnosgkilvwxii.supabase.co';
 var SB_KEY='sb_publishable_9pNiHlo3l31uoOjKiFkvTA_qFrPZFm_';
 var sbClient=null, sbUser=null, sbApplying=false, sbLoading=false, sbLastJson='', sbPushTimer=null;
@@ -2041,35 +2549,54 @@ function sbMsg(txt,err){ var el=document.getElementById('sbMsg'); if(el){ el.tex
 function setSyncUI(state,detail){
   var dot=document.getElementById('syncDot'), st=document.getElementById('syncState'), dt=document.getElementById('syncDetail');
   var mdot=document.getElementById('musicSyncDot'), mtxt=document.getElementById('musicSyncText');
+  var syncNowBtn=document.getElementById('sbSyncNowBtn');
   if(dot) dot.className='sync-dot'+(state==='on'?' on':state==='busy'?' busy':'');
   if(mdot) mdot.className='sync-dot'+(state==='on'?' on':state==='busy'?' busy':'');
   if(st) st.textContent=state==='on'?'로그인됨':state==='busy'?'동기화 중…':'로그인 안 됨';
   if(detail){ if(dt) dt.textContent=detail; if(mtxt) mtxt.textContent=detail; }
+  if(syncNowBtn) syncNowBtn.disabled=!sbUser;
   var ui=document.getElementById('sbUserInfo');
-  if(ui) ui.textContent=sbUser?('로그인 아이디: '+currentUsername()+(isOwner()?' (소유자 · 비밀 코드 수정 가능)':' (친구 계정)')):'';
+  if(ui) ui.textContent=sbUser?('로그인 아이디: '+currentUsername()+(isOwner()?' (소유자 · 비밀 코드 수정 가능)':' (로그인 계정 · 배경 개별 동기화)')):'로그인한 사용자만 동기화 기능을 사용할 수 있어요.';
   var lo=document.getElementById('sbLogoutBtn'); if(lo) lo.style.display=sbUser?'':'none';
   var li=document.getElementById('sbLoginBtn'); if(li) li.style.display=sbUser?'none':'';
   var su=document.getElementById('sbSignupBtn'); if(su) su.style.display=sbUser?'none':'';
   updateOwnerPrivileges();
 }
+
 function collectData(){
-  return { app:'puding-desktop', v:6, updatedAt:Date.now(),
-    characters:characters, couple:couple, ytQueue:ytQueue, memos:memos, ddays:ddays, blogPosts:blogPosts, todos:todos,
-    themeState:themeState, ownerCode:ownerCode };
+  var uname=currentUsername();
+  if(uname){
+    if(!userThemes || typeof userThemes!=='object') userThemes={};
+    userThemes[uname]=Object.assign({},themeState);
+  }
+  return {
+    app:'puding-desktop', v:9, updatedAt:Date.now(),
+    characters:characters, couples:couples, selectedCoupleId:selectedCoupleId,
+    ytQueue:ytQueue, memos:memos, ddays:ddays, blogPosts:blogPosts, todos:todos,
+    userThemes:userThemes, ownerCode:ownerCode
+  };
 }
 function dataFingerprint(){ var d=collectData(); d.updatedAt=0; return JSON.stringify(d); }
 function applyData(d){
   if(!d) return;
   sbApplying=true;
   try{
-    if(Array.isArray(d.characters)&&d.characters.length===2) characters=d.characters;
-    if(d.couple) couple=d.couple;
+    if(Array.isArray(d.characters)&&d.characters.length) characters=d.characters;
+    if(Array.isArray(d.couples)&&d.couples.length) couples=d.couples;
+    if(d.selectedCoupleId) selectedCoupleId=d.selectedCoupleId;
     if(Array.isArray(d.ytQueue)){ ytQueue=d.ytQueue; ytIndex=-1; }
     if(Array.isArray(d.memos)){ memos=d.memos; memoSelectedId=memos.length?memos[0].id:null; }
     if(Array.isArray(d.ddays)) ddays=d.ddays;
     if(Array.isArray(d.blogPosts)&&d.blogPosts.length) blogPosts=d.blogPosts;
     if(Array.isArray(d.todos)) todos=d.todos;
-    if(d.themeState){ themeState=Object.assign(themeState,d.themeState); applyTheme(); }
+    if(d.userThemes && typeof d.userThemes==='object'){
+      userThemes=Object.assign({},d.userThemes);
+    }
+    var uname=currentUsername();
+    if(uname && userThemes[uname]){
+      themeState=Object.assign({},THEME_PRESETS.pudding,userThemes[uname]);
+      applyTheme();
+    }
     if(d.ownerCode){
       ownerCode=Object.assign({css:'',js:'',menus:{}},d.ownerCode);
       if(!ownerCode.menus||typeof ownerCode.menus!=='object') ownerCode.menus={};
@@ -2077,13 +2604,17 @@ function applyData(d){
       Object.keys(ownerCode.menus).forEach(applyMenuOverrides);
       loadSelectedMenuCode();
     }
-    renderCharacters(); renderMusicQueue(); renderMemos(); loadMemoEditor(); renderDdays(); renderTodos(); renderBlogAll();
+    renderCharactersAndCouples(); renderMusicQueue(); renderMemos(); loadMemoEditor(); renderDdays(); renderTodos(); renderBlogAll();
   }catch(e){}
   sbApplying=false;
   sbLastJson=dataFingerprint();
 }
+
 function sbPush(silent){
-  if(!sbClient||!sbUser||sbLoading) return Promise.resolve(false);
+  if(!sbClient||!sbUser||sbLoading){
+    if(!silent) sbMsg('로그인한 사용자만 동기화 기능을 사용할 수 있어요.',true);
+    return Promise.resolve(false);
+  }
   var payload=collectData();
   if(!silent) setSyncUI('busy','저장하는 중…');
   return sbClient.from('site_data').update({ data:payload, updated_at:new Date().toISOString() }).eq('id',1)
@@ -2097,7 +2628,10 @@ function sbPush(silent){
     .catch(function(err){ setSyncUI('on','저장 실패'); sbMsg((err&&err.message)||'저장에 실패했어요.',true); return false; });
 }
 function sbLoad(){
-  if(!sbClient||!sbUser) return Promise.resolve(false);
+  if(!sbClient||!sbUser){
+    sbMsg('로그인한 사용자만 동기화 기능을 사용할 수 있어요.',true);
+    return Promise.resolve(false);
+  }
   sbLoading=true; setSyncUI('busy','불러오는 중…');
   return sbClient.from('site_data').select('data').eq('id',1).single()
     .then(function(res){
@@ -2140,10 +2674,19 @@ document.getElementById('sbSignupBtn').addEventListener('click',function(){
     if(res.data&&res.data.user) sbAfterLogin(res.data.user);
   });
 });
-document.getElementById('sbSyncNowBtn').addEventListener('click',function(){ if(!sbUser){ sbMsg('먼저 로그인해 주세요.',true); return; } sbPush(false); });
+document.getElementById('sbSyncNowBtn').addEventListener('click',function(){
+  if(!sbUser){ sbMsg('로그인한 사용자만 동기화 기능을 사용할 수 있어요.',true); return; }
+  sbPush(false);
+});
 document.getElementById('sbLogoutBtn').addEventListener('click',function(){
   if(!sbClient) return;
-  sbClient.auth.signOut().then(function(){ sbUser=null; setSyncUI('off','로그아웃했어요.'); sbMsg('로그아웃했어요.'); });
+  sbClient.auth.signOut().then(function(){
+    sbUser=null;
+    themeState=Object.assign({},THEME_PRESETS.pudding);
+    applyTheme();
+    setSyncUI('off','로그아웃했어요. 로그인한 사용자만 동기화를 사용할 수 있어요.');
+    sbMsg('로그아웃했어요.');
+  });
 });
 document.getElementById('musicSyncOpen').addEventListener('click',function(){ openWin('sync'); });
 
@@ -2153,7 +2696,7 @@ function initSupabase(){
   sbClient.auth.getSession().then(function(res){
     var s=res.data&&res.data.session;
     if(s&&s.user) sbAfterLogin(s.user);
-    else setSyncUI('off','로그인하면 설정과 글이 동기화됩니다.');
+    else setSyncUI('off','로그인 안 됨 — 로그인한 사용자만 동기화할 수 있어요.');
   });
   return true;
 }
@@ -2171,7 +2714,7 @@ setInterval(function(){
 },3000);
 
 /* token */
-var phrases=['토큰을 눌러보세요!','글 보기·검색 창에서 목록과 검색을 함께 쓸 수 있어요.','우클릭으로 배경 설정과 창 정렬을 열 수 있어요.','puding 계정으로 로그인하면 비밀 코드 메뉴가 열려요!'];
+var phrases=['토큰을 눌러보세요!','갤러리 그림을 누르면 상세 글 보기로 열려요.','재생목록 링크를 넣으면 수록 영상 목록과 함께 재생돼요!','로그인한 계정별로 배경 설정이 각각 저장됩니다.'];
 var phI=0;
 function showBubble(txt){ document.getElementById('tokenBubble').textContent=txt; }
 document.getElementById('tokenBtn').addEventListener('click',function(){ phI=(phI+1)%phrases.length; showBubble(phrases[phI]); });
