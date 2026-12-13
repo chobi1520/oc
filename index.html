@@ -266,6 +266,8 @@ input[type=file].field{padding:6px;font-size:12px}
 .cat-row .cat-count{flex:none;background:var(--accent);color:#fff;font-weight:900;font-size:12px;padding:2px 9px;border:1px solid #222}
 .notice-hero{background:linear-gradient(120deg,#f0b269,#e67e22);color:#241503;padding:13px 14px;margin:-12px -12px 10px;border-bottom:2px solid #161616}
 .notice-hero b{font-size:15px}
+.gal-cell{display:flex;flex-direction:column;gap:4px;min-width:0}
+.gal-cell .gal-tools{display:flex;gap:4px;justify-content:flex-end;align-items:center}
 .gal-item{cursor:pointer;color:#1c1c1c;font-family:inherit;width:100%}
 .gal-item small{font-weight:700;font-size:11.5px;line-height:1.35;display:block}
 .gal-item:hover{filter:brightness(1.07)}
@@ -323,7 +325,6 @@ input[type=file].field{padding:6px;font-size:12px}
     <button class="dicon" data-open="couple"><span class="ic"><svg viewBox="0 0 40 32"><path d="M20 27S5 19.5 5 11.8C5 7.9 8 5 11.6 5c3 0 6.4 2.2 8.4 5 2-2.8 5.4-5 8.4-5C32 5 35 7.9 35 11.8 35 19.5 20 27 20 27z" fill="#e8a2b4" stroke="#8a4458" stroke-width="1.5"/></svg></span>커플 소개</button>
     <button class="dicon" data-open="char1"><span class="ic"><svg viewBox="0 0 40 32"><circle cx="20" cy="11" r="6.5" fill="#e8a2b4" stroke="#8a4458" stroke-width="1.5"/><path d="M7 29c1.4-7 6.4-10 13-10s11.6 3 13 10" fill="#e8a2b4" stroke="#8a4458" stroke-width="1.5"/></svg></span><span class="dlabel" data-label-for="a">캐릭터 A</span></button>
     <button class="dicon" data-open="char2"><span class="ic"><svg viewBox="0 0 40 32"><circle cx="20" cy="11" r="6.5" fill="#8fb8d8" stroke="#3d5a78" stroke-width="1.5"/><path d="M7 29c1.4-7 6.4-10 13-10s11.6 3 13 10" fill="#8fb8d8" stroke="#3d5a78" stroke-width="1.5"/></svg></span><span class="dlabel" data-label-for="b">캐릭터 B</span></button>
-    <button class="dicon" data-open="profile"><span class="ic"><svg viewBox="0 0 40 32"><path d="M2 6a3 3 0 013-3h11l4 5h15a3 3 0 013 3v15a3 3 0 01-3 3H5a3 3 0 01-3-3z" fill="#e67e22" stroke="#8a4a10" stroke-width="1.5"/></svg></span>프로필</button>
     <button class="dicon" data-open="board"><span class="ic"><svg viewBox="0 0 40 32"><rect x="5" y="4" width="30" height="25" fill="#2b2b2b" stroke="#111" stroke-width="1.5"/><path d="M10 11h20M10 17h20M10 23h13" stroke="#a8c686" stroke-width="2.2"/></svg></span>게시판</button>
     <button class="dicon" data-open="notice"><span class="ic"><svg viewBox="0 0 40 32"><path d="M6 20V12l20-7v20l-20-5z" fill="#e67e22" stroke="#8a4a10" stroke-width="1.5"/><path d="M10 21l3 7M29 11a5 5 0 010 9" fill="none" stroke="#f39c3c" stroke-width="2"/></svg></span>공지사항</button>
     <button class="dicon" data-open="gallery"><span class="ic"><svg viewBox="0 0 40 32"><path d="M2 6a3 3 0 013-3h11l4 5h15a3 3 0 013 3v15a3 3 0 01-3 3H5a3 3 0 01-3-3z" fill="#e67e22" stroke="#8a4a10" stroke-width="1.5"/></svg></span>갤러리</button>
@@ -477,21 +478,27 @@ input[type=file].field{padding:6px;font-size:12px}
     </div>
   </section>
 
-  <section class="window" id="win-profile" data-title="프로필" style="left:110px;top:70px;width:330px">
-    <div class="titlebar"><span class="ttl">프로필</span><span class="wbtns"><button data-act="min" aria-label="최소화">_</button><button data-act="max" aria-label="최대화">▢</button><button data-act="close" class="close" aria-label="닫기">✕</button></span></div>
-    <div class="winbody">
-      <div class="profile-box"><div class="avatar">🍮</div><div><h3 style="margin:0">푸딩</h3><p class="muted" style="margin:2px 0 0">그림 그리고, 게임하고,<br>회계 공부하는 중</p></div></div>
-      <p style="margin-top:12px">목표는 2027년 1월 30일 전산회계 1급 합격. 좋아하는 건 앙상블스타즈와 단간론파, 그리고 맛있는 푸딩.</p>
-      <p class="muted">이곳은 푸딩의 새 바탕화면입니다. 아이콘을 눌러 창을 열어보세요.</p>
-    </div>
-  </section>
-
   <section class="window" id="win-gallery" data-title="갤러리" style="left:130px;top:110px;width:330px">
     <div class="titlebar"><span class="ttl">갤러리</span><span class="wbtns"><button data-act="min" aria-label="최소화">_</button><button data-act="max" aria-label="최대화">▢</button><button data-act="close" class="close" aria-label="닫기">✕</button></span></div>
     <div class="winbody">
       <div class="couple-banner"><span class="cf" id="galFaceA"></span><span style="color:#e8a2b4;font-weight:900">×</span><span class="cf" id="galFaceB"></span><span><b id="galCoupleTitle">캐릭터 A × 캐릭터 B 갤러리</b><br><span class="muted">두 사람이 함께 있는 그림만 모아 전시해요</span></span></div>
       <div class="gal-grid" id="galGrid"></div>
-      <p class="muted" style="margin-top:10px">그림을 누르면 그 글이 열려요. 새 그림은 전체 글 보기에서 종류를 “그림”으로 올려보세요. 캐릭터 그림 자체는 각 캐릭터 프로필 창에서 바꿀 수 있어요.</p>
+      <p class="muted" style="margin-top:10px">그림을 누르면 그 그림 글이 열려요. 갤러리 글은 갤러리 안에서만 보이고, 게시판·전체 글 보기에는 나타나지 않아요. 게시판 글도 갤러리에 나타나지 않아요.</p>
+      <form class="crud-form" id="galForm">
+        <label for="galTitleInput" id="galFormTitle">새 그림 올리기</label>
+        <input class="field" id="galTitleInput" placeholder="그림 제목" maxlength="60" autocomplete="off">
+        <input class="field" id="galTagInput" placeholder="태그 (쉼표로 구분, 예: 커플, 봄)" maxlength="60" autocomplete="off">
+        <div class="rowflex">
+          <span class="muted" style="flex:none">대표 이모지</span><input class="field" id="galEmojiInput" maxlength="4" value="🎨" style="width:70px;flex:none;text-align:center" aria-label="대표 이모지">
+          <span class="muted" style="flex:none">배경색</span><input class="field" id="galColorInput" type="color" value="#f6e3b4" style="width:70px;flex:none" aria-label="배경색">
+        </div>
+        <textarea class="memo" id="galBodyInput" placeholder="그림 설명을 적어보세요…" style="min-height:84px" aria-label="그림 설명"></textarea>
+        <div class="form-btns">
+          <button type="submit" class="btn primary" id="galSaveBtn">그림 올리기</button>
+          <button type="button" class="btn ghost" id="galCancelBtn" hidden>취소</button>
+        </div>
+        <p class="muted" style="margin:0">그림 아래 ✎는 수정, ✕는 삭제예요. 캐릭터 그림 자체는 각 캐릭터 프로필 창에서 바꿀 수 있어요.</p>
+      </form>
     </div>
   </section>
 
@@ -512,10 +519,10 @@ input[type=file].field{padding:6px;font-size:12px}
         <input class="field" id="postTitleInput" placeholder="글 제목" maxlength="60" autocomplete="off">
         <div class="rowflex">
           <select class="field" id="postCatInput" style="flex:1" aria-label="카테고리">
-            <option value="공지">공지</option><option value="커플">커플</option><option value="캐릭터">캐릭터</option><option value="그림">그림</option><option value="일상" selected>일상</option>
+            <option value="공지">공지</option><option value="커플">커플</option><option value="캐릭터">캐릭터</option><option value="일상" selected>일상</option>
           </select>
           <select class="field" id="postTypeInput" style="flex:1" aria-label="글 종류">
-            <option value="글" selected>일반 글</option><option value="그림">그림 글</option><option value="음악">음악 글</option>
+            <option value="글" selected>일반 글</option><option value="음악">음악 글</option>
           </select>
         </div>
         <div class="rowflex">
@@ -540,7 +547,7 @@ input[type=file].field{padding:6px;font-size:12px}
   <section class="window" id="win-board" data-title="게시판" style="left:120px;top:130px;width:350px">
     <div class="titlebar"><span class="ttl">게시판</span><span class="wbtns"><button data-act="min" aria-label="최소화">_</button><button data-act="max" aria-label="최대화">▢</button><button data-act="close" class="close" aria-label="닫기">✕</button></span></div>
     <div class="winbody">
-      <p class="muted" style="margin-top:0">카테고리를 누르면 그 게시판의 글 목록으로 이동해요.</p>
+      <p class="muted" style="margin-top:0">카테고리를 누르면 그 게시판의 글 목록으로 이동해요. 갤러리 그림은 여기에 나오지 않고, 갤러리 창에서만 볼 수 있어요.</p>
       <div id="boardCats"></div>
       <button class="btn" id="boardAllBtn" type="button" style="width:100%">전체 글 보기 열기</button>
     </div>
@@ -755,7 +762,6 @@ input[type=file].field{padding:6px;font-size:12px}
       <li><button data-open="capsule">🪙&nbsp; 캡슐머신</button></li>
       <li><button data-open="game">🎮&nbsp; 푸딩 잡기 게임</button></li>
       <li><button data-open="memo">📝&nbsp; 메모장</button></li>
-      <li><button data-open="profile">👤&nbsp; 프로필</button></li>
       <li><button data-open="sync">🔄&nbsp; GitHub 연동</button></li>
     </ul>
     <div class="sm-foot">모든 창은 제목줄을 끌어서 옮길 수 있어요.</div>
@@ -1075,7 +1081,7 @@ function calEventsFor(iso){
     if(cp.since===iso) ev.coupleExact=true;
     else { var cd=calDiffDays(cp.since,iso); if(cd!==null&&cd>0) ev.couplePeriod={start:cp.since,days:cd+1}; }
   }
-  calSafeArr(typeof blogPosts!=='undefined'?blogPosts:null).forEach(function(p){ if(p&&p.date===iso) ev.posts.push(p); });
+  calSafeArr(typeof blogPosts!=='undefined'?blogPosts:null).forEach(function(p){ if(!p||p.date!==iso) return; var pl=p.place||((p.type==='그림'||p.cat==='그림')?'gallery':'board'); if(pl==='board') ev.posts.push(p); });
   return ev;
 }
 function calHasMarks(ev){ return ev.ddayExact.length||ev.posts.length||ev.coupleExact; }
@@ -1679,22 +1685,29 @@ var POST_CATS=[
   {name:'공지',icon:'📢',desc:'안내와 새 소식'},
   {name:'커플',icon:'💗',desc:'두 사람의 이야기와 에피소드'},
   {name:'캐릭터',icon:'🌸',desc:'캐릭터 A·캐릭터 B 설정 정리'},
-  {name:'그림',icon:'🎨',desc:'두 사람이 함께 있는 그림'},
   {name:'일상',icon:'🍮',desc:'소소한 기록'}
 ];
+/* 갤러리(place:'gallery')와 게시판(place:'board')은 서로의 글을 보지 않는다.
+   예전 저장 데이터처럼 place가 없는 글은 종류·카테고리가 그림이면 갤러리로 본다. */
+function postPlace(p){ return p.place || ((p.type==='그림'||p.cat==='그림')?'gallery':'board'); }
+function isGalleryPost(p){ return postPlace(p)==='gallery'; }
+function isBoardPost(p){ return postPlace(p)==='board'; }
+function normalizePostPlaces(){ blogPosts.forEach(function(p){ if(!p.place) p.place=postPlace(p); }); }
+function sortedBoardPosts(){ return sortedPosts().filter(isBoardPost); }
+function sortedGalleryPosts(){ return sortedPosts().filter(isGalleryPost); }
 var blogPosts=[
-  {id:1,title:'캐릭터 A × 캐릭터 B — 우리 커플을 소개합니다',cat:'커플',type:'글',date:'2026-12-14',pinned:true,secret:false,tags:['커플','소개'],emoji:'💗',color:'#e8a2b4',body:'이곳은 자작캐릭터 커플, 캐릭터 A와 캐릭터 B를 전시하는 공간이에요.\n\n캐릭터 이름과 설정은 각 캐릭터 프로필 창에서 언제든 바꿀 수 있고, 두 사람의 관계와 이야기는 커플 소개 창에 정리해 뒀어요. 이름을 바꾸면 이 글의 표기도 함께 바뀝니다.'},
-  {id:2,title:'게시판 이용 안내 - 카테고리와 검색',cat:'공지',type:'글',date:'2026-12-14',pinned:true,secret:false,tags:['공지','안내'],emoji:'📢',color:'#f0b269',body:'게시판은 이렇게 이용해 주세요.\n\n- 커플: 두 사람의 에피소드와 관계 이야기\n- 캐릭터: 캐릭터 A·캐릭터 B의 설정 정리\n- 그림: 두 사람이 함께 있는 그림 (갤러리에도 걸려요)\n- 비밀 글: 자물쇠가 붙은 글은 비밀번호를 넣어야 열려요.\n- 검색: 제목, 본문, 태그, 카테고리로 찾을 수 있어요.'},
-  {id:3,title:'캐릭터 A 프로필 — 설정 정리',cat:'캐릭터',type:'글',date:'2026-12-13',pinned:false,secret:false,tags:['캐릭터','설정','캐릭터 A'],emoji:'🌸',color:'#e8a2b4',body:'캐릭터 A의 설정 정리 글이에요.\n\n자세한 프로필(나이, 키, 성격, 좋아하는 것)은 캐릭터 A 프로필 창에서 보고 고칠 수 있어요. 에피소드 속에서 발견한 새 설정은 이 글에 계속 덧붙일 예정이에요.'},
-  {id:4,title:'캐릭터 B 프로필 — 설정 정리',cat:'캐릭터',type:'글',date:'2026-12-13',pinned:false,secret:false,tags:['캐릭터','설정','캐릭터 B'],emoji:'🌙',color:'#8fb8d8',body:'캐릭터 B의 설정 정리 글이에요.\n\n자세한 프로필은 캐릭터 B 프로필 창에서 보고 고칠 수 있어요. 캐릭터 A와 있을 때만 보이는 모습도 여기에 모아둘게요.'},
-  {id:5,title:'두 사람이 처음 만난 날',cat:'커플',type:'글',date:'2026-12-12',pinned:false,secret:false,tags:['커플','첫만남','에피소드'],emoji:'✨',color:'#f6e3b4',body:'캐릭터 A와 캐릭터 B가 처음 만난 날의 이야기예요.\n\n(여기에 두 사람의 첫 만남 에피소드를 적어보세요. 커플 소개 창의 이야기와 이어지게 쓰면 더 좋아요.)'},
-  {id:6,title:'벚꽃 아래 두 사람',cat:'그림',type:'그림',date:'2026-12-12',pinned:false,secret:false,tags:['그림','커플','봄'],emoji:'🌸',color:'#e8a2b4',body:'벚꽃이 흩날리는 길에서 나란히 걷는 캐릭터 A와 캐릭터 B.\n\n갤러리에 걸어둔 커플 그림이에요. 실제 그림 파일은 각 캐릭터 프로필 창과 이 글에 차례로 올려둘 예정이에요.'},
-  {id:7,title:'비 오는 날, 우산 하나',cat:'그림',type:'그림',date:'2026-12-11',pinned:false,secret:false,tags:['그림','커플','비'],emoji:'☔',color:'#8fb8d8',body:'갑자기 내린 비에 우산 하나를 같이 쓴 두 사람.\n\n어깨가 젖는 쪽은 언제나 캐릭터 B라는 게 작은 포인트예요.'},
-  {id:8,title:'관계 정리 — 서로에게 어떤 존재인가',cat:'커플',type:'글',date:'2026-12-11',pinned:false,secret:false,tags:['커플','관계'],emoji:'💗',color:'#cdb4db',body:'캐릭터 A에게 캐릭터 B는 어떤 존재이고, 캐릭터 B에게 캐릭터 A는 어떤 존재인지 정리해 두는 글이에요.\n\n커플 소개 창의 “관계”와 “한 줄 소개”도 이 글과 같은 내용으로 맞춰둘게요.'},
-  {id:9,title:'함께 간 카페에서의 오후',cat:'커플',type:'글',date:'2026-12-10',pinned:false,secret:false,tags:['커플','일상','카페'],emoji:'☕',color:'#f0b269',body:'두 사람이 자주 가는 카페에서의 오후 기록이에요.\n\n서로 좋아하는 메뉴, 앉는 자리, 나누는 대화 같은 작은 것들을 모아두면 나중에 에피소드 쓸 때 큰 도움이 돼요.'},
-  {id:10,title:'둘만의 비밀 메모',cat:'일상',type:'글',date:'2026-12-10',pinned:false,secret:true,tags:['비밀','메모'],emoji:'🔒',color:'#b9b9a8',body:'둘만 아는 비밀 메모예요.\n\n비밀번호 힌트는 블로그 주인 이름. 다음 기념일 선물 후보: 서로의 취향을 담은 작은 것들.'},
-  {id:11,title:'[음악] 두 사람의 테마곡 플레이리스트',cat:'커플',type:'음악',date:'2026-12-09',pinned:false,secret:false,tags:['음악','테마곡','플레이리스트'],emoji:'🎵',color:'#cdb4db',body:'캐릭터 A와 캐릭터 B의 테마곡을 모아둔 글이에요.\n\nMusic Player에 유튜브 링크를 붙여넣으면 실제로 재생돼요. 재생목록 링크를 넣으면 테마곡 모음 전체를 순서대로 들을 수 있어요.'},
-  {id:12,title:'축제 밤의 불꽃',cat:'그림',type:'그림',date:'2026-12-08',pinned:false,secret:false,tags:['그림','커플','축제'],emoji:'🎆',color:'#e07a5f',body:'여름 축제 밤, 불꽃 아래의 두 사람.\n\n갤러리에서 다른 커플 그림들과 함께 볼 수 있어요.'}
+  {id:1,place:'board',title:'캐릭터 A × 캐릭터 B — 우리 커플을 소개합니다',cat:'커플',type:'글',date:'2026-12-14',pinned:true,secret:false,tags:['커플','소개'],emoji:'💗',color:'#e8a2b4',body:'이곳은 자작캐릭터 커플, 캐릭터 A와 캐릭터 B를 전시하는 공간이에요.\n\n캐릭터 이름과 설정은 각 캐릭터 프로필 창에서 언제든 바꿀 수 있고, 두 사람의 관계와 이야기는 커플 소개 창에 정리해 뒀어요. 이름을 바꾸면 이 글의 표기도 함께 바뀝니다.'},
+  {id:2,place:'board',title:'게시판 이용 안내 - 카테고리와 검색',cat:'공지',type:'글',date:'2026-12-14',pinned:true,secret:false,tags:['공지','안내'],emoji:'📢',color:'#f0b269',body:'게시판은 이렇게 이용해 주세요.\n\n- 커플: 두 사람의 에피소드와 관계 이야기\n- 캐릭터: 캐릭터 A·캐릭터 B의 설정 정리\n- 그림은 게시판이 아니라 갤러리 창에서만 올려요. 게시판 글은 갤러리에, 갤러리 그림은 게시판에 나타나지 않아요.\n- 비밀 글: 자물쇠가 붙은 글은 비밀번호를 넣어야 열려요.\n- 검색: 제목, 본문, 태그, 카테고리로 찾을 수 있어요.'},
+  {id:3,place:'board',title:'캐릭터 A 프로필 — 설정 정리',cat:'캐릭터',type:'글',date:'2026-12-13',pinned:false,secret:false,tags:['캐릭터','설정','캐릭터 A'],emoji:'🌸',color:'#e8a2b4',body:'캐릭터 A의 설정 정리 글이에요.\n\n자세한 프로필(나이, 키, 성격, 좋아하는 것)은 캐릭터 A 프로필 창에서 보고 고칠 수 있어요. 에피소드 속에서 발견한 새 설정은 이 글에 계속 덧붙일 예정이에요.'},
+  {id:4,place:'board',title:'캐릭터 B 프로필 — 설정 정리',cat:'캐릭터',type:'글',date:'2026-12-13',pinned:false,secret:false,tags:['캐릭터','설정','캐릭터 B'],emoji:'🌙',color:'#8fb8d8',body:'캐릭터 B의 설정 정리 글이에요.\n\n자세한 프로필은 캐릭터 B 프로필 창에서 보고 고칠 수 있어요. 캐릭터 A와 있을 때만 보이는 모습도 여기에 모아둘게요.'},
+  {id:5,place:'board',title:'두 사람이 처음 만난 날',cat:'커플',type:'글',date:'2026-12-12',pinned:false,secret:false,tags:['커플','첫만남','에피소드'],emoji:'✨',color:'#f6e3b4',body:'캐릭터 A와 캐릭터 B가 처음 만난 날의 이야기예요.\n\n(여기에 두 사람의 첫 만남 에피소드를 적어보세요. 커플 소개 창의 이야기와 이어지게 쓰면 더 좋아요.)'},
+  {id:6,place:'gallery',title:'벚꽃 아래 두 사람',cat:'그림',type:'그림',date:'2026-12-12',pinned:false,secret:false,tags:['그림','커플','봄'],emoji:'🌸',color:'#e8a2b4',body:'벚꽃이 흩날리는 길에서 나란히 걷는 캐릭터 A와 캐릭터 B.\n\n갤러리에 걸어둔 커플 그림이에요. 실제 그림 파일은 각 캐릭터 프로필 창에 차례로 올려둘 예정이에요.'},
+  {id:7,place:'gallery',title:'비 오는 날, 우산 하나',cat:'그림',type:'그림',date:'2026-12-11',pinned:false,secret:false,tags:['그림','커플','비'],emoji:'☔',color:'#8fb8d8',body:'갑자기 내린 비에 우산 하나를 같이 쓴 두 사람.\n\n어깨가 젖는 쪽은 언제나 캐릭터 B라는 게 작은 포인트예요.'},
+  {id:8,place:'board',title:'관계 정리 — 서로에게 어떤 존재인가',cat:'커플',type:'글',date:'2026-12-11',pinned:false,secret:false,tags:['커플','관계'],emoji:'💗',color:'#cdb4db',body:'캐릭터 A에게 캐릭터 B는 어떤 존재이고, 캐릭터 B에게 캐릭터 A는 어떤 존재인지 정리해 두는 글이에요.\n\n커플 소개 창의 “관계”와 “한 줄 소개”도 이 글과 같은 내용으로 맞춰둘게요.'},
+  {id:9,place:'board',title:'함께 간 카페에서의 오후',cat:'커플',type:'글',date:'2026-12-10',pinned:false,secret:false,tags:['커플','일상','카페'],emoji:'☕',color:'#f0b269',body:'두 사람이 자주 가는 카페에서의 오후 기록이에요.\n\n서로 좋아하는 메뉴, 앉는 자리, 나누는 대화 같은 작은 것들을 모아두면 나중에 에피소드 쓸 때 큰 도움이 돼요.'},
+  {id:10,place:'board',title:'둘만의 비밀 메모',cat:'일상',type:'글',date:'2026-12-10',pinned:false,secret:true,tags:['비밀','메모'],emoji:'🔒',color:'#b9b9a8',body:'둘만 아는 비밀 메모예요.\n\n비밀번호 힌트는 블로그 주인 이름. 다음 기념일 선물 후보: 서로의 취향을 담은 작은 것들.'},
+  {id:11,place:'board',title:'[음악] 두 사람의 테마곡 플레이리스트',cat:'커플',type:'음악',date:'2026-12-09',pinned:false,secret:false,tags:['음악','테마곡','플레이리스트'],emoji:'🎵',color:'#cdb4db',body:'캐릭터 A와 캐릭터 B의 테마곡을 모아둔 글이에요.\n\nMusic Player에 유튜브 링크를 붙여넣으면 실제로 재생돼요. 재생목록 링크를 넣으면 테마곡 모음 전체를 순서대로 들을 수 있어요.'},
+  {id:12,place:'gallery',title:'축제 밤의 불꽃',cat:'그림',type:'그림',date:'2026-12-08',pinned:false,secret:false,tags:['그림','커플','축제'],emoji:'🎆',color:'#e07a5f',body:'여름 축제 밤, 불꽃 아래의 두 사람.\n\n갤러리에서 다른 커플 그림들과 함께 볼 수 있어요.'}
 ];
 var blogNextId=13, postEditingId=null, postPendingDelete=null, readerCurrentId=null;
 var unlockedSecrets={};
@@ -1712,7 +1725,7 @@ function postMatches(p,q){
   return substNames(p.title+' '+p.body+' '+p.cat+' '+(p.tags||[]).join(' ')).toLowerCase().indexOf(q)>-1;
 }
 function filteredPosts(){
-  return sortedPosts().filter(function(p){
+  return sortedBoardPosts().filter(function(p){
     return (postFilter.cat==='전체'||p.cat===postFilter.cat) && postMatches(p,postFilter.q);
   });
 }
@@ -1817,7 +1830,7 @@ document.getElementById('postForm').addEventListener('submit',function(e){
   var body=document.getElementById('postBodyInput').value.trim();
   if(!title||!body){ showBubble('글 제목과 내용을 모두 적어주세요.'); return; }
   var now=new Date();
-  var data={ title:title, body:body,
+  var data={ title:title, body:body, place:'board',
     cat:document.getElementById('postCatInput').value,
     type:document.getElementById('postTypeInput').value,
     pinned:document.getElementById('postPinInput').value==='1',
@@ -1827,7 +1840,7 @@ document.getElementById('postForm').addEventListener('submit',function(e){
     blogPosts.forEach(function(x){ if(x.id===postEditingId){ Object.keys(data).forEach(function(k){ x[k]=data[k]; }); } });
   } else {
     data.id=blogNextId++; data.date=now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate());
-    data.emoji=data.type==='그림'?'🎨':data.type==='음악'?'🎵':'📝'; data.color='#f3e9c8';
+    data.emoji=data.type==='음악'?'🎵':'📝'; data.color='#f3e9c8';
     blogPosts.push(data);
   }
   postPendingDelete=null; resetPostForm(); renderBlogAll();
@@ -1836,7 +1849,7 @@ document.getElementById('postForm').addEventListener('submit',function(e){
 function renderBoard(){
   var box=document.getElementById('boardCats'); box.innerHTML='';
   POST_CATS.forEach(function(c){
-    var items=blogPosts.filter(function(p){return p.cat===c.name;});
+    var items=blogPosts.filter(function(p){return p.cat===c.name && isBoardPost(p);});
     var latest=items.slice().sort(function(a,b){ return a.date<b.date?1:-1; })[0];
     var row=document.createElement('button'); row.type='button'; row.className='cat-row';
     var ic=document.createElement('span'); ic.className='cat-ic'; ic.textContent=c.icon;
@@ -1857,28 +1870,91 @@ document.getElementById('boardAllBtn').addEventListener('click',function(){
 });
 function renderNotices(){
   var box=document.getElementById('noticeList'); box.innerHTML='';
-  var items=sortedPosts().filter(function(p){return p.cat==='공지';});
+  var items=sortedBoardPosts().filter(function(p){return p.cat==='공지';});
   if(!items.length){ var e=document.createElement('div'); e.className='empty-note'; e.textContent='아직 공지가 없어요.'; box.appendChild(e); return; }
   items.forEach(function(p){ box.appendChild(makePostRow(p,{})); });
 }
+var galEditingId=null, galPendingDelete=null;
 function renderGallery(){
   var box=document.getElementById('galGrid'); box.innerHTML='';
-  var items=sortedPosts().filter(function(p){return p.type==='그림';});
-  if(!items.length){ box.innerHTML=''; var e=document.createElement('div'); e.className='empty-note'; e.textContent='그림 글이 아직 없어요.'; box.appendChild(e); return; }
+  var items=sortedGalleryPosts();
+  if(!items.length){ var e=document.createElement('div'); e.className='empty-note'; e.style.gridColumn='1 / -1'; e.textContent='그림 글이 아직 없어요. 아래에서 첫 그림을 올려보세요.'; box.appendChild(e); return; }
   items.forEach(function(p){
+    var cell=document.createElement('div'); cell.className='gal-cell';
     var b=document.createElement('button'); b.type='button'; b.className='gal-item'; b.style.background=p.color||'#f6e3b4';
     b.setAttribute('aria-label',p.title+' 열기');
     var em=document.createElement('span'); em.style.fontSize='34px'; em.textContent=p.emoji||'🖼️';
     var sm=document.createElement('small'); sm.textContent=substNames(p.title);
     b.appendChild(em); b.appendChild(document.createElement('br')); b.appendChild(sm);
     b.addEventListener('click',function(){ openPost(p.id); });
-    box.appendChild(b);
+    var tools=document.createElement('span'); tools.className='gal-tools';
+    var edit=document.createElement('button'); edit.type='button'; edit.className='mini-btn'; edit.textContent='✎'; edit.setAttribute('aria-label',p.title+' 수정');
+    edit.addEventListener('click',function(){ startEditGallery(p.id); });
+    var del=document.createElement('button'); del.type='button'; del.setAttribute('aria-label',p.title+' 삭제');
+    if(galPendingDelete===p.id){ del.className='mini-btn confirm'; del.textContent='정말 삭제?'; }
+    else { del.className='mini-btn'; del.textContent='✕'; }
+    del.addEventListener('click',function(){
+      if(galPendingDelete===p.id){
+        blogPosts=blogPosts.filter(function(x){return x.id!==p.id;});
+        galPendingDelete=null;
+        if(galEditingId===p.id) resetGalForm();
+        renderBlogAll();
+      } else { galPendingDelete=p.id; renderGallery(); }
+    });
+    tools.appendChild(edit); tools.appendChild(del);
+    cell.appendChild(b); cell.appendChild(tools);
+    box.appendChild(cell);
   });
 }
+function resetGalForm(){
+  galEditingId=null;
+  document.getElementById('galTitleInput').value='';
+  document.getElementById('galBodyInput').value='';
+  document.getElementById('galTagInput').value='';
+  document.getElementById('galEmojiInput').value='🎨';
+  document.getElementById('galColorInput').value='#f6e3b4';
+  document.getElementById('galSaveBtn').textContent='그림 올리기';
+  document.getElementById('galFormTitle').textContent='새 그림 올리기';
+  document.getElementById('galCancelBtn').hidden=true;
+}
+function startEditGallery(id){
+  var p=blogPosts.filter(function(x){return x.id===id && isGalleryPost(x);})[0]; if(!p) return;
+  galEditingId=id; galPendingDelete=null;
+  document.getElementById('galTitleInput').value=p.title;
+  document.getElementById('galBodyInput').value=p.body;
+  document.getElementById('galTagInput').value=(p.tags||[]).join(', ');
+  document.getElementById('galEmojiInput').value=p.emoji||'🎨';
+  document.getElementById('galColorInput').value=/^#[0-9a-fA-F]{6}$/.test(p.color||'')?p.color:'#f6e3b4';
+  document.getElementById('galSaveBtn').textContent='수정 저장';
+  document.getElementById('galFormTitle').textContent='그림 수정 중';
+  document.getElementById('galCancelBtn').hidden=false;
+  renderGallery();
+  document.getElementById('galTitleInput').focus();
+}
+document.getElementById('galCancelBtn').addEventListener('click',resetGalForm);
+document.getElementById('galForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  var title=document.getElementById('galTitleInput').value.trim();
+  var body=document.getElementById('galBodyInput').value.trim();
+  if(!title||!body){ showBubble('그림 제목과 설명을 모두 적어주세요.'); return; }
+  var now=new Date();
+  var data={ title:title, body:body, place:'gallery', cat:'그림', type:'그림', pinned:false, secret:false,
+    emoji:document.getElementById('galEmojiInput').value.trim()||'🎨',
+    color:document.getElementById('galColorInput').value||'#f6e3b4',
+    tags:document.getElementById('galTagInput').value.split(',').map(function(t){return t.trim();}).filter(Boolean) };
+  if(galEditingId!==null){
+    blogPosts.forEach(function(x){ if(x.id===galEditingId){ Object.keys(data).forEach(function(k){ x[k]=data[k]; }); } });
+  } else {
+    data.id=blogNextId++; data.date=now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate());
+    blogPosts.push(data);
+  }
+  galPendingDelete=null; resetGalForm(); renderBlogAll();
+  showBubble('그림이 갤러리에 올라갔어요. 게시판에는 나타나지 않아요.');
+});
 function renderTags(){
   var box=document.getElementById('tagRow'); box.innerHTML='';
   var seen={};
-  blogPosts.forEach(function(p){ (p.tags||[]).forEach(function(t){ seen[t]=1; }); });
+  blogPosts.forEach(function(p){ if(!isBoardPost(p)) return; (p.tags||[]).forEach(function(t){ seen[t]=1; }); });
   Object.keys(seen).slice(0,10).forEach(function(t){
     var b=document.createElement('button'); b.type='button'; b.textContent='#'+t;
     b.addEventListener('click',function(){ document.getElementById('bigSearchInput').value=t; runBigSearch(); });
@@ -1888,8 +1964,8 @@ function renderTags(){
 function runBigSearch(){
   var q=document.getElementById('bigSearchInput').value.trim();
   var box=document.getElementById('searchResults'); box.innerHTML='';
-  var results=sortedPosts().filter(function(p){ return postMatches(p,q); });
-  document.getElementById('searchInfo').textContent=q?('“'+q+'” 검색 결과 '+results.length+'개'):'전체 글 '+results.length+'개예요.';
+  var results=sortedBoardPosts().filter(function(p){ return postMatches(p,q); });
+  document.getElementById('searchInfo').textContent=q?('“'+q+'” 검색 결과 '+results.length+'개 (게시판 글만)'):'게시판 전체 글 '+results.length+'개예요. 갤러리 그림은 갤러리에서만 찾아요.';
   if(!results.length){ var e=document.createElement('div'); e.className='empty-note'; e.textContent='찾는 글이 없어요. 다른 단어로 검색해 보세요.'; box.appendChild(e); return; }
   results.forEach(function(p){ box.appendChild(makePostRow(p,{})); });
 }
@@ -1939,18 +2015,20 @@ function openPost(id){
       box.appendChild(mb);
     }
   }
-  var ordered=sortedPosts();
+  var inGallery=isGalleryPost(p);
+  var ordered=inGallery?sortedGalleryPosts():sortedBoardPosts();
   var idx=-1; ordered.forEach(function(x,i){ if(x.id===p.id) idx=i; });
   var nav=document.createElement('div'); nav.className='reader-nav';
   if(idx>0){ var prev=ordered[idx-1]; var pb=document.createElement('button'); pb.type='button'; pb.textContent='▲ 이전 글 · '+substNames(prev.title); pb.addEventListener('click',function(){ openPost(prev.id); }); nav.appendChild(pb); }
   if(idx>=0&&idx<ordered.length-1){ var next=ordered[idx+1]; var nb=document.createElement('button'); nb.type='button'; nb.textContent='▼ 다음 글 · '+substNames(next.title); nb.addEventListener('click',function(){ openPost(next.id); }); nav.appendChild(nb); }
-  var back=document.createElement('button'); back.type='button'; back.textContent='≡ 목록으로 (전체 글 보기)';
-  back.addEventListener('click',function(){ openWin('posts'); });
+  var back=document.createElement('button'); back.type='button'; back.textContent=inGallery?'≡ 목록으로 (갤러리)':'≡ 목록으로 (전체 글 보기)';
+  back.addEventListener('click',function(){ openWin(inGallery?'gallery':'posts'); });
   nav.appendChild(back);
   box.appendChild(nav);
   openWin('reader');
 }
 function renderBlogAll(){
+  normalizePostPlaces();
   renderChips(); renderPostsList(); renderBoard(); renderNotices(); renderGallery(); renderTags();
   if(document.getElementById('bigSearchInput').value.trim()) runBigSearch();
   try{ if(typeof calCur!=='undefined'&&calCur&&typeof renderCal==='function') renderCal(); }catch(e){}
@@ -1992,7 +2070,7 @@ function applyData(d){
     if(Array.isArray(d.ytQueue)){ ytQueue=d.ytQueue; ytUid=d.ytUid||ytQueue.length+1; ytIndex=-1; }
     if(Array.isArray(d.memos)){ memos=d.memos; memoNextId=d.memoNextId||memos.length+1; memoSelectedId=memos.length?memos[0].id:null; }
     if(Array.isArray(d.ddays)){ ddays=d.ddays; ddayNextId=d.ddayNextId||ddays.length+1; }
-    if(Array.isArray(d.blogPosts)&&d.blogPosts.length){ blogPosts=d.blogPosts; blogNextId=d.blogNextId||blogPosts.length+1; }
+    if(Array.isArray(d.blogPosts)&&d.blogPosts.length){ blogPosts=d.blogPosts; blogNextId=d.blogNextId||blogPosts.length+1; if(typeof normalizePostPlaces==='function') normalizePostPlaces(); }
     if(Array.isArray(d.todos)) todos=d.todos;
     if(d.updatedAt) ghRemoteUpdated=d.updatedAt;
     renderCharacters(); renderMusicQueue();
