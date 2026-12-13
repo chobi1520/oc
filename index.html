@@ -80,9 +80,6 @@ input,textarea,select{font-family:inherit}
 .muted{color:var(--muted);font-size:12.5px}
 
 /* music */
-.disc{width:96px;height:96px;border-radius:50%;background:radial-gradient(circle,#3a3a3a 0 14px,#111 15px 46px,#1d1d1d 47px);border:2px solid #000;flex:none;position:relative}
-.disc.spin{animation:spin 2.6s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
 .track-name{font-weight:700;font-size:14px;min-height:22px}
 .progress{height:6px;background:#171717;margin:10px 0 4px;position:relative;cursor:pointer}
 .progress i{position:absolute;inset:0 auto 0 0;width:0%;background:var(--accent2)}
@@ -142,14 +139,8 @@ table.cal td.selected{box-shadow:inset 0 0 0 2px var(--accent2);background:rgba(
 .cal-detail{margin-top:10px;border-top:1px solid #444;padding-top:10px;text-align:left}
 .cal-detail h4{margin:0 0 2px;font-size:14px}
 .cal-detail .cal-detail-sub{color:var(--muted);font-size:12px;margin:0 0 8px}
-.cal-sec{margin:0 0 8px}
-.cal-sec> b{display:block;font-size:12px;color:var(--accent2);margin-bottom:4px}
 .cal-ev{display:flex;gap:7px;align-items:flex-start;width:100%;text-align:left;background:#1e1e1e;border:1px solid #4a4a4a;color:#eee;padding:8px 9px;margin-bottom:5px;font-size:12.5px;line-height:1.5}
 button.cal-ev:hover{background:#2c2c2c}
-.cal-ev .ev-main{flex:1;min-width:0}
-.cal-ev small{display:block;color:var(--muted)}
-.cal-ev .ev-badge{flex:none;font-weight:900;color:var(--accent2);white-space:nowrap}
-.cal-ev.done .ev-main{text-decoration:line-through;color:var(--muted)}
 
 /* clock tabs */
 .tabs{display:flex;gap:4px;margin-bottom:10px}
@@ -192,7 +183,8 @@ button.cal-ev:hover{background:#2c2c2c}
 .post-row{display:block;width:100%;text-align:left;background:none;border:none;border-bottom:1px solid #3d3d3d;color:#eee;padding:11px 4px;font-size:13.5px}
 .post-row small{display:block;color:var(--muted);margin-top:2px}
 textarea.memo{width:100%;min-height:118px;background:#171717;border:1px solid #555;color:#eee;padding:10px;border-radius:3px;resize:vertical;line-height:1.6}
-textarea.code-box{width:100%;min-height:128px;background:#131512;border:2px solid var(--line);color:#d7f5b8;padding:10px;border-radius:2px;resize:vertical;line-height:1.5;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px}
+textarea.code-box{width:100%;min-height:150px;background:#131512;border:2px solid var(--line);color:#d7f5b8;padding:10px;border-radius:2px;resize:vertical;line-height:1.5;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px}
+textarea.html-box{min-height:240px}
 .field{width:100%;background:#171717;border:1px solid #555;color:#eee;padding:9px;border-radius:3px;min-height:38px}
 .field:focus,.memo:focus,.code-box:focus{outline:2px solid var(--accent2);outline-offset:0}
 .crud-form{display:flex;flex-direction:column;gap:6px;background:#222;border:1px solid #444;padding:10px;margin-top:12px}
@@ -268,18 +260,14 @@ input[type=file].field{padding:6px;font-size:12px}
 .notice-hero{background:linear-gradient(120deg,#f0b269,#e67e22);color:#241503;padding:13px 14px;margin:-12px -12px 10px;border-bottom:2px solid #161616}
 .notice-hero b{font-size:15px}
 .gal-cell{display:flex;flex-direction:column;gap:4px;min-width:0}
-.gal-cell .gal-tools{display:flex;gap:4px;justify-content:flex-end;align-items:center}
 .gal-item{cursor:pointer;color:#1c1c1c;font-family:inherit;width:100%}
 .gal-item small{font-weight:700;font-size:11.5px;line-height:1.35;display:block}
 .gal-item:hover{filter:brightness(1.07)}
 .reader-meta{display:flex;gap:5px;flex-wrap:wrap;align-items:center;color:var(--muted);font-size:12px;margin:4px 0 10px}
 .reader-body{white-space:pre-wrap;line-height:1.75;background:#222;border:1px solid #3d3d3d;padding:12px;min-height:120px}
-.reader-nav{display:flex;flex-direction:column;gap:5px;margin-top:10px}
-.reader-nav button{text-align:left;background:#1e1e1e;border:1px solid #4a4a4a;color:#ddd;padding:8px 10px;font-size:12.5px}
-.reader-nav button:hover{background:#2c2c2c}
 .lock-box{border:2px dashed #666;padding:18px 12px;text-align:center}
-.tag-row{display:flex;gap:5px;flex-wrap:wrap;margin-top:10px}
-.tag-row button{background:#222;border:1px solid #555;color:var(--accent2);font-size:12px;padding:5px 10px;min-height:32px}
+.tag-row{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+.tag-row button{background:#222;border:1px solid #555;color:var(--accent2);font-size:12px;padding:4px 9px;min-height:30px}
 
 /* ===== 2-TIER START MENU ===== */
 #startMenu{position:absolute;left:6px;bottom:calc(var(--taskbar-h) + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 6px);width:320px;max-width:calc(100vw - 12px);background:#242424;border:2px solid #121212;box-shadow:5px 5px 0 rgba(0,0,0,.45);display:none;z-index:900}
@@ -298,7 +286,7 @@ input[type=file].field{padding:6px;font-size:12px}
 .sm-secret-btn{background:#4b1d18!important;color:#ffd6ce!important;border:1px solid #a5503f!important;font-weight:800!important}
 #startMenu .sm-foot{border-top:1px solid #444;padding:7px 10px;font-size:11.5px;color:var(--muted)}
 
-/* ===== CONTEXT MENU (RIGHT-CLICK / LONG-PRESS) ===== */
+/* ===== CONTEXT MENU ===== */
 #ctxMenu{position:fixed;min-width:205px;background:#242424;border:2px solid #121212;box-shadow:4px 4px 0 rgba(0,0,0,.45);padding:4px;display:none;z-index:950}
 #ctxMenu.open{display:flex;flex-direction:column;gap:2px}
 #ctxMenu button{width:100%;text-align:left;background:none;border:none;color:#eee;padding:8px 10px;font-size:13px;min-height:34px}
@@ -339,7 +327,7 @@ input[type=file].field{padding:6px;font-size:12px}
 
   <div class="wall-info"><b id="wallCouple">캐릭터 A × 캐릭터 B</b><br><span>OUR ORIGINAL COUPLE</span><br><span id="wallDate">DATE&nbsp; ----.--.--</span></div>
 
-  <!-- Desktop icons -->
+  <!-- Desktop icons (글 보기·검색 통합) -->
   <nav class="icons" aria-label="바탕화면 아이콘">
     <button type="button" class="dicon" data-open="couple"><span class="ic"><svg viewBox="0 0 40 32"><path d="M20 27S5 19.5 5 11.8C5 7.9 8 5 11.6 5c3 0 6.4 2.2 8.4 5 2-2.8 5.4-5 8.4-5C32 5 35 7.9 35 11.8 35 19.5 20 27 20 27z" fill="#e8a2b4" stroke="#8a4458" stroke-width="1.5"/></svg></span>커플 소개</button>
     <button type="button" class="dicon" data-open="char1"><span class="ic"><svg viewBox="0 0 40 32"><circle cx="20" cy="11" r="6.5" fill="#e8a2b4" stroke="#8a4458" stroke-width="1.5"/><path d="M7 29c1.4-7 6.4-10 13-10s11.6 3 13 10" fill="#e8a2b4" stroke="#8a4458" stroke-width="1.5"/></svg></span><span class="dlabel" data-label-for="a">캐릭터 A</span></button>
@@ -347,8 +335,7 @@ input[type=file].field{padding:6px;font-size:12px}
     <button type="button" class="dicon" data-open="board"><span class="ic"><svg viewBox="0 0 40 32"><rect x="5" y="4" width="30" height="25" fill="#2b2b2b" stroke="#111" stroke-width="1.5"/><path d="M10 11h20M10 17h20M10 23h13" stroke="#a8c686" stroke-width="2.2"/></svg></span>게시판</button>
     <button type="button" class="dicon" data-open="notice"><span class="ic"><svg viewBox="0 0 40 32"><path d="M6 20V12l20-7v20l-20-5z" fill="#e67e22" stroke="#8a4a10" stroke-width="1.5"/><path d="M10 21l3 7M29 11a5 5 0 010 9" fill="none" stroke="#f39c3c" stroke-width="2"/></svg></span>공지사항</button>
     <button type="button" class="dicon" data-open="gallery"><span class="ic"><svg viewBox="0 0 40 32"><path d="M2 6a3 3 0 013-3h11l4 5h15a3 3 0 013 3v15a3 3 0 01-3 3H5a3 3 0 01-3-3z" fill="#e67e22" stroke="#8a4a10" stroke-width="1.5"/></svg></span>갤러리</button>
-    <button type="button" class="dicon" data-open="posts"><span class="ic"><svg viewBox="0 0 40 32"><rect x="6" y="3" width="28" height="26" fill="#f3e9c8" stroke="#8a4a10" stroke-width="1.5"/><path d="M11 10h18M11 16h18M11 22h11" stroke="#b0893f" stroke-width="2"/></svg></span>전체 글 보기</button>
-    <button type="button" class="dicon" data-open="search"><span class="ic"><svg viewBox="0 0 40 32"><circle cx="17" cy="14" r="9" fill="#f5f2e4" stroke="#555" stroke-width="2"/><path d="M24 21l9 8" stroke="#e67e22" stroke-width="4" stroke-linecap="round"/></svg></span>검색</button>
+    <button type="button" class="dicon" data-open="posts"><span class="ic"><svg viewBox="0 0 40 32"><rect x="6" y="3" width="28" height="26" fill="#f3e9c8" stroke="#8a4a10" stroke-width="1.5"/><circle cx="25" cy="20" r="5" fill="#fff" stroke="#e67e22" stroke-width="2"/><path d="M29 24l5 5" stroke="#e67e22" stroke-width="2.5" stroke-linecap="round"/></svg></span>글 보기·검색</button>
     <button type="button" class="dicon" data-open="music"><span class="ic"><svg viewBox="0 0 40 32"><rect x="4" y="4" width="32" height="24" fill="#2b2b2b" stroke="#111"/><circle cx="14" cy="16" r="6" fill="#111" stroke="#666"/><path d="M24 12h9M24 17h9M24 22h6" stroke="#f39c3c" stroke-width="2"/></svg></span>Music Player</button>
     <button type="button" class="dicon" data-open="dday"><span class="ic"><svg viewBox="0 0 40 32"><rect x="5" y="5" width="30" height="24" fill="#a8c686" stroke="#3d5226" stroke-width="1.5"/><path d="M14 12c0 6 12 6 12 0" fill="none" stroke="#c0392b" stroke-width="2.4"/></svg></span>D-day</button>
     <button type="button" class="dicon" data-open="calendar"><span class="ic"><svg viewBox="0 0 40 32"><rect x="5" y="4" width="30" height="25" fill="#f5f2e4" stroke="#555" stroke-width="1.5"/><rect x="5" y="4" width="30" height="7" fill="#c0392b"/><path d="M10 16h5M17 16h5M24 16h5M10 22h5M17 22h5" stroke="#888" stroke-width="2"/></svg></span>캘린더</button>
@@ -394,7 +381,7 @@ input[type=file].field{padding:6px;font-size:12px}
         <div><dt>관계</dt><dd id="coupleRelation">아직 정해지지 않았어요. 아래에서 편집해 보세요.</dd></div>
         <div><dt>한 줄 소개</dt><dd id="coupleQuote">서로에게 어떤 존재인지 한 줄로 적어보세요.</dd></div>
       </dl>
-      <div class="char-profile" id="coupleStory">두 사람이 어떻게 만났고, 어떤 시간을 함께 보내는지 — 커플의 이야기를 여기에 전시해요. 아래 “커플 정보 고치기”에서 이름과 시작일, 이야기를 직접 바꿀 수 있어요.</div>
+      <div class="char-profile" id="coupleStory">두 사람이 어떻게 만났고, 어떤 시간을 함께 보내는지 — 커플의 이야기를 여기에 전시해요.</div>
       <div class="rowflex" style="margin-top:10px">
         <button class="btn" type="button" data-open="char1">🌸 <span data-label-for="a">캐릭터 A</span> 프로필</button>
         <button class="btn" type="button" data-open="char2">🌙 <span data-label-for="b">캐릭터 B</span> 프로필</button>
@@ -404,9 +391,9 @@ input[type=file].field{padding:6px;font-size:12px}
         <label>커플 정보 고치기</label>
         <input class="field" id="coupleNameInput" placeholder="커플 이름 (예: 하루 × 유키)" maxlength="40" autocomplete="off" aria-label="커플 이름">
         <div class="rowflex"><span class="muted" style="flex:none">함께한 시작일</span><input class="field" id="coupleSinceInput" type="date" style="flex:1" aria-label="함께한 시작일"></div>
-        <input class="field" id="coupleRelationInput" placeholder="관계 (예: 연인, 소꿉친구에서 연인으로…)" maxlength="60" autocomplete="off" aria-label="관계">
+        <input class="field" id="coupleRelationInput" placeholder="관계" maxlength="60" autocomplete="off" aria-label="관계">
         <input class="field" id="coupleQuoteInput" placeholder="한 줄 소개" maxlength="80" autocomplete="off" aria-label="한 줄 소개">
-        <textarea class="memo" id="coupleStoryInput" placeholder="두 사람의 이야기 — 만남, 함께 보내는 시간, 좋아하는 것들…" style="min-height:90px" aria-label="커플 이야기"></textarea>
+        <textarea class="memo" id="coupleStoryInput" placeholder="두 사람의 이야기" style="min-height:90px" aria-label="커플 이야기"></textarea>
         <div class="form-btns"><button type="submit" class="btn primary">커플 정보 저장</button></div>
       </form>
     </div>
@@ -425,7 +412,7 @@ input[type=file].field{padding:6px;font-size:12px}
         <div><dt>좋아하는 것</dt><dd id="charLikes1">—</dd></div>
         <div><dt>상대와의 관계</dt><dd id="charRel1">—</dd></div>
       </dl>
-      <div class="char-profile" id="charProfile1">아직 설정이 비어 있어요. 아래에서 이 캐릭터의 설정을 채워보세요.</div>
+      <div class="char-profile" id="charProfile1">아직 설정이 비어 있어요.</div>
       <form class="crud-form" data-char-form="0">
         <label>캐릭터 고치기</label>
         <input class="field" data-f="name" placeholder="이름" maxlength="30" autocomplete="off" aria-label="이름">
@@ -466,7 +453,7 @@ input[type=file].field{padding:6px;font-size:12px}
         <div><dt>좋아하는 것</dt><dd id="charLikes2">—</dd></div>
         <div><dt>상대와의 관계</dt><dd id="charRel2">—</dd></div>
       </dl>
-      <div class="char-profile" id="charProfile2">아직 설정이 비어 있어요. 아래에서 이 캐릭터의 설정을 채워보세요.</div>
+      <div class="char-profile" id="charProfile2">아직 설정이 비어 있어요.</div>
       <form class="crud-form" data-char-form="1">
         <label>캐릭터 고치기</label>
         <input class="field" data-f="name" placeholder="이름" maxlength="30" autocomplete="off" aria-label="이름">
@@ -516,16 +503,19 @@ input[type=file].field{padding:6px;font-size:12px}
     </div>
   </section>
 
-  <section class="window" id="win-posts" data-title="전체 글 보기" style="left:150px;top:90px;width:370px">
-    <div class="titlebar"><span class="ttl">전체 글 보기</span><span class="wbtns"><button type="button" data-act="min" aria-label="최소화">_</button><button type="button" data-act="max" aria-label="최대화">▢</button><button type="button" data-act="close" class="close" aria-label="닫기">✕</button></span></div>
+  <!-- 통합 메뉴: 글 보기 · 검색 -->
+  <section class="window" id="win-posts" data-title="글 보기 · 검색" style="left:150px;top:90px;width:375px">
+    <div class="titlebar"><span class="ttl">글 보기 · 검색</span><span class="wbtns"><button type="button" data-act="min" aria-label="최소화">_</button><button type="button" data-act="max" aria-label="최대화">▢</button><button type="button" data-act="close" class="close" aria-label="닫기">✕</button></span></div>
     <div class="winbody">
-      <div class="couple-banner"><span class="cf" id="postFaceA"></span><span style="color:#e8a2b4;font-weight:900">×</span><span class="cf" id="postFaceB"></span><span><b id="postCoupleTitle">캐릭터 A × 캐릭터 B의 기록</b><br><span class="muted">커플·캐릭터 이야기가 중심이에요</span></span></div>
+      <div class="couple-banner"><span class="cf" id="postFaceA"></span><span style="color:#e8a2b4;font-weight:900">×</span><span class="cf" id="postFaceB"></span><span><b id="postCoupleTitle">캐릭터 A × 캐릭터 B의 기록</b><br><span class="muted">글 목록 보기, 키워드·태그 검색, 새 글 쓰기</span></span></div>
       <div class="search-row">
-        <input class="field" id="postSearchInput" placeholder="제목·내용·태그로 검색" aria-label="글 검색" autocomplete="off">
+        <input class="field" id="postSearchInput" placeholder="제목·내용·카테고리·태그 검색" aria-label="글 검색" autocomplete="off">
         <button class="btn primary" id="postSearchBtn" type="button">검색</button>
+        <button class="btn ghost" id="postSearchResetBtn" type="button">초기화</button>
       </div>
+      <div class="tag-row" id="tagRow" aria-label="인기 태그"></div>
       <div class="chips" id="postChips" aria-label="카테고리"></div>
-      <p class="muted" id="postCount" style="margin:2px 0 4px"></p>
+      <p class="muted" id="postCount" style="margin:4px 0"></p>
       <div id="postList"></div>
       <div class="pager"><button id="postPrev" type="button">이전</button><span id="postPageInfo"></span><button id="postNext" type="button">다음</button></div>
       <form class="crud-form" id="postForm">
@@ -563,9 +553,9 @@ input[type=file].field{padding:6px;font-size:12px}
   <section class="window" id="win-board" data-title="게시판" style="left:120px;top:130px;width:350px">
     <div class="titlebar"><span class="ttl">게시판</span><span class="wbtns"><button type="button" data-act="min" aria-label="최소화">_</button><button type="button" data-act="max" aria-label="최대화">▢</button><button type="button" data-act="close" class="close" aria-label="닫기">✕</button></span></div>
     <div class="winbody">
-      <p class="muted" style="margin-top:0">카테고리를 누르면 그 게시판의 글 목록으로 이동해요.</p>
+      <p class="muted" style="margin-top:0">카테고리를 누르면 글 보기·검색 창이 해당 카테고리로 열려요.</p>
       <div id="boardCats"></div>
-      <button class="btn" id="boardAllBtn" type="button" style="width:100%">전체 글 보기 열기</button>
+      <button class="btn" id="boardAllBtn" type="button" style="width:100%">글 보기·검색 열기</button>
     </div>
   </section>
 
@@ -574,19 +564,6 @@ input[type=file].field{padding:6px;font-size:12px}
     <div class="winbody">
       <div class="notice-hero"><b>📢 공지사항</b><br><span style="font-size:12.5px">푸딩 데스크톱의 안내와 새 소식을 모아두는 곳이에요.</span></div>
       <div id="noticeList"></div>
-    </div>
-  </section>
-
-  <section class="window" id="win-search" data-title="검색" style="left:190px;top:150px;width:350px">
-    <div class="titlebar"><span class="ttl">검색</span><span class="wbtns"><button type="button" data-act="min" aria-label="최소화">_</button><button type="button" data-act="max" aria-label="최대화">▢</button><button type="button" data-act="close" class="close" aria-label="닫기">✕</button></span></div>
-    <div class="winbody">
-      <div class="search-row">
-        <input class="field" id="bigSearchInput" placeholder="무엇을 찾을까요?" aria-label="검색어" autocomplete="off">
-        <button class="btn primary" id="bigSearchBtn" type="button">검색</button>
-      </div>
-      <div class="tag-row" id="tagRow" aria-label="태그"></div>
-      <p class="muted" id="searchInfo" style="margin:10px 0 2px">제목, 본문, 카테고리, 태그에서 모두 찾아요.</p>
-      <div id="searchResults"></div>
     </div>
   </section>
 
@@ -677,23 +654,58 @@ input[type=file].field{padding:6px;font-size:12px}
     </div>
   </section>
 
-  <section class="window" id="win-secret-code" data-title="푸딩 비밀 코드 수정" style="left:20%;top:12%;width:440px">
-    <div class="titlebar"><span class="ttl">🗝️ PUDDING SECRET · 코드 수정</span><span class="wbtns"><button type="button" data-act="min" aria-label="최소화">_</button><button type="button" data-act="max" aria-label="최대화">▢</button><button type="button" data-act="close" class="close" aria-label="닫기">✕</button></span></div>
+  <!-- puding 비밀 코드 수정: 전체 HTML 수정 + 메뉴별 스크립트 수정 -->
+  <section class="window" id="win-secret-code" data-title="푸딩 비밀 코드 수정" style="left:16%;top:10%;width:480px">
+    <div class="titlebar"><span class="ttl">🗝️ PUDDING SECRET · 전체 HTML & 메뉴별 스크립트</span><span class="wbtns"><button type="button" data-act="min" aria-label="최소화">_</button><button type="button" data-act="max" aria-label="최대화">▢</button><button type="button" data-act="close" class="close" aria-label="닫기">✕</button></span></div>
     <div class="winbody">
-      <p class="muted" style="margin-top:0"><b>puding</b> 계정 전용 메뉴입니다. 커스텀 CSS/JS를 즉시 반영하고 저장하거나, 현재 상태가 반영된 `.html` 파일을 내려받을 수 있습니다.</p>
-      <div class="crud-form" style="margin-top:6px">
-        <label for="ownerCssInput">커스텀 CSS (즉시 반영)</label>
-        <textarea class="code-box" id="ownerCssInput" placeholder="예: #token .bubble { background: #c95b2b; }"></textarea>
-        <label for="ownerJsInput">커스텀 JS (실행 버튼 클릭 시 동작)</label>
-        <textarea class="code-box" id="ownerJsInput" placeholder="예: showBubble('puding 비밀 스크립트 실행됨!');"></textarea>
-        <div class="form-btns">
-          <button type="button" class="btn primary" id="ownerApplyCodeBtn">적용 및 저장</button>
-          <button type="button" class="btn" id="ownerRunJsBtn">JS만 지금 실행</button>
-          <button type="button" class="btn" id="ownerExportHtmlBtn">수정본 .html 저장</button>
-          <button type="button" class="btn danger" id="ownerResetCodeBtn">코드 초기화</button>
-        </div>
-        <p class="yt-status" id="ownerCodeStatus"></p>
+      <p class="muted" style="margin-top:0"><b>puding</b> 계정 전용입니다. 전체 HTML 소스 수정, 메뉴별 JS 스크립트 편집/실행, `.html` 파일 저장을 지원합니다.</p>
+
+      <div class="tabs" role="tablist" id="ownerCodeTabs">
+        <button type="button" class="on" data-codetab="menujs">메뉴별 스크립트</button>
+        <button type="button" data-codetab="fullhtml">전체 HTML 코드</button>
+        <button type="button" data-codetab="globalcss">전역 CSS/JS</button>
       </div>
+
+      <!-- 탭 1: 메뉴별 스크립트 -->
+      <div data-codepane="menujs" class="crud-form" style="margin-top:0">
+        <label for="ownerMenuSelect">대상 메뉴 선택</label>
+        <select class="field" id="ownerMenuSelect" aria-label="대상 메뉴 선택"></select>
+        <p class="muted" style="margin:2px 0">선택한 메뉴가 열릴 때 자동 실행되거나, <b>이 메뉴 스크립트 실행</b>을 누를 때 실행됩니다. (`winEl`, `menuKey`, `openWin`, `closeWin`, `showBubble` 사용 가능)</p>
+        <label for="ownerMenuJsInput">선택 메뉴 전용 JavaScript</label>
+        <textarea class="code-box" id="ownerMenuJsInput" placeholder="예: winEl.querySelector('.winbody').style.borderTop = '3px solid #eda33c';"></textarea>
+        <div class="form-btns">
+          <button type="button" class="btn primary" id="ownerSaveMenuJsBtn">메뉴 스크립트 저장</button>
+          <button type="button" class="btn" id="ownerRunMenuJsBtn">이 메뉴 스크립트 실행</button>
+          <button type="button" class="btn ghost" id="ownerOpenTargetMenuBtn">해당 메뉴 열기</button>
+          <button type="button" class="btn danger" id="ownerClearMenuJsBtn">이 메뉴 비우기</button>
+        </div>
+      </div>
+
+      <!-- 탭 2: 전체 HTML 코드 수정 -->
+      <div data-codepane="fullhtml" class="crud-form" style="margin-top:0" hidden>
+        <label for="ownerFullHtmlInput">전체 HTML 소스코드 (&lt;!doctype html&gt; ~ &lt;/html&gt;)</label>
+        <textarea class="code-box html-box" id="ownerFullHtmlInput" spellcheck="false"></textarea>
+        <div class="form-btns">
+          <button type="button" class="btn primary" id="ownerApplyFullHtmlBtn">전체 HTML 즉시 반영</button>
+          <button type="button" class="btn" id="ownerReloadCurrentHtmlBtn">현재 DOM HTML 불러오기</button>
+          <button type="button" class="btn" id="ownerExportFullHtmlBtn">.html 파일로 저장</button>
+        </div>
+      </div>
+
+      <!-- 탭 3: 전역 CSS/JS -->
+      <div data-codepane="globalcss" class="crud-form" style="margin-top:0" hidden>
+        <label for="ownerCssInput">전역 커스텀 CSS</label>
+        <textarea class="code-box" id="ownerCssInput" placeholder="예: #token .bubble { background: #c95b2b; }"></textarea>
+        <label for="ownerJsInput">전역 커스텀 JS</label>
+        <textarea class="code-box" id="ownerJsInput" placeholder="예: showBubble('전역 스크립트 실행됨!');"></textarea>
+        <div class="form-btns">
+          <button type="button" class="btn primary" id="ownerApplyCodeBtn">전역 CSS/JS 적용 및 저장</button>
+          <button type="button" class="btn" id="ownerRunJsBtn">전역 JS만 실행</button>
+          <button type="button" class="btn danger" id="ownerResetCodeBtn">전역 코드 초기화</button>
+        </div>
+      </div>
+
+      <p class="yt-status" id="ownerCodeStatus" style="margin-top:8px"></p>
     </div>
   </section>
 
@@ -811,7 +823,7 @@ input[type=file].field{padding:6px;font-size:12px}
       <div class="sm-head"><span class="av">🍮</span><span>푸딩<br><small style="font-weight:400;font-size:12px" id="smSubStatus">카테고리를 골라 메뉴를 여세요</small></span></div>
       <div class="sm-cats" id="smCats">
         <button type="button" class="sm-cat-btn on" data-smcat="oc"><span>💗 커플 · 캐릭터</span><span>▸</span></button>
-        <button type="button" class="sm-cat-btn" data-smcat="board"><span>🗂️ 게시판 · 갤러리</span><span>▸</span></button>
+        <button type="button" class="sm-cat-btn" data-smcat="board"><span>🗂️ 게시판 · 글/검색</span><span>▸</span></button>
         <button type="button" class="sm-cat-btn" data-smcat="apps"><span>🧰 유틸 · 위젯</span><span>▸</span></button>
         <button type="button" class="sm-cat-btn" data-smcat="sys"><span>⚙️ 설정 · 계정</span><span>▸</span></button>
       </div>
@@ -850,6 +862,19 @@ var wins={};
 document.querySelectorAll('.window').forEach(function(w){
   wins[w.id.replace('win-','')]=w;
 });
+
+var ownerCode={css:'',js:'',menuScripts:{}};
+function runMenuScriptIfAny(key,w){
+  if(!ownerCode || !ownerCode.menuScripts) return;
+  var code=ownerCode.menuScripts[key];
+  if(!code || !code.trim()) return;
+  try{
+    new Function('winEl','menuKey','openWin','closeWin','showBubble',code)(w,key,openWin,closeWin,showBubble);
+  }catch(err){
+    console.warn('Menu script error ['+key+']:',err);
+  }
+}
+
 var taskBtns=document.getElementById('taskBtns');
 Object.keys(wins).forEach(function(key){
   var b=document.createElement('button');
@@ -880,6 +905,7 @@ function openWin(key){
   w.classList.add('open'); w.dataset.min='0'; w.style.display='flex';
   var b=taskBtn(key); if(b){b.classList.add('show'); b.classList.remove('min');}
   focusWin(key);
+  runMenuScriptIfAny(key,w);
   document.getElementById('startMenu').classList.remove('open');
   document.getElementById('ctxMenu').classList.remove('open');
 }
@@ -931,7 +957,7 @@ Object.keys(wins).forEach(function(key){
   });
 });
 
-/* 2-Tier Start Menu */
+/* 2-Tier Start Menu (전체글보기 + 검색 통합) */
 var startBtn=document.getElementById('startBtn'), startMenu=document.getElementById('startMenu'), smSub=document.getElementById('smSub');
 var activeSmCat='oc';
 function smItemsFor(cat){
@@ -944,8 +970,7 @@ function smItemsFor(cat){
     {key:'board',icon:'🗂️',label:'게시판'},
     {key:'notice',icon:'📢',label:'공지사항'},
     {key:'gallery',icon:'🖼️',label:'갤러리'},
-    {key:'posts',icon:'📄',label:'전체 글 보기'},
-    {key:'search',icon:'🔍',label:'검색'}
+    {key:'posts',icon:'📄🔍',label:'글 보기 · 검색'}
   ];
   if(cat==='apps') return [
     {key:'music',icon:'🎵',label:'Music Player'},
@@ -989,7 +1014,7 @@ startBtn.addEventListener('click',function(e){
   if(startMenu.classList.contains('open')) renderStartSub();
 });
 
-/* Right-click / Long-press Context Menu */
+/* Context Menu */
 var ctxMenu=document.getElementById('ctxMenu');
 function showCtxAt(x,y){
   var owner=typeof isOwner==='function'&&isOwner();
@@ -1094,11 +1119,7 @@ document.querySelectorAll('[data-preset]').forEach(function(b){
 document.getElementById('themeBgFile').addEventListener('change',function(){
   var f=this.files&&this.files[0]; if(!f) return;
   var rd=new FileReader();
-  rd.onload=function(){
-    themeState.bgUrl=rd.result;
-    applyTheme();
-    document.getElementById('themeStatus').textContent='배경 이미지를 불러왔어요.';
-  };
+  rd.onload=function(){ themeState.bgUrl=rd.result; applyTheme(); document.getElementById('themeStatus').textContent='배경 이미지를 불러왔어요.'; };
   rd.readAsDataURL(f);
 });
 document.getElementById('themeApplyBtn').addEventListener('click',function(){
@@ -1117,9 +1138,19 @@ document.getElementById('themeResetBtn').addEventListener('click',function(){
 });
 applyTheme();
 
-/* puding Secret Code Editor */
-var ownerCode={css:'',js:''};
-try{ var savedCode=localStorage.getItem('puding_owner_code_v1'); if(savedCode) ownerCode=Object.assign(ownerCode,JSON.parse(savedCode)); }catch(e){}
+/* puding Secret Code Editor: 메뉴별 스크립트 + 전체 HTML 수정 */
+try{ var savedCode=localStorage.getItem('puding_owner_code_v2'); if(savedCode) ownerCode=Object.assign(ownerCode,JSON.parse(savedCode)); }catch(e){}
+if(!ownerCode.menuScripts || typeof ownerCode.menuScripts!=='object') ownerCode.menuScripts={};
+
+function setCodeStatus(msg,isErr){
+  var el=document.getElementById('ownerCodeStatus');
+  if(!el) return;
+  el.textContent=msg||'';
+  el.className='yt-status'+(isErr?' err':'');
+}
+function saveOwnerCodeLocal(){
+  try{ localStorage.setItem('puding_owner_code_v2',JSON.stringify(ownerCode)); }catch(e){}
+}
 function applyOwnerCss(){
   var el=document.getElementById('customOwnerCss');
   if(el) el.textContent=ownerCode.css||'';
@@ -1127,52 +1158,143 @@ function applyOwnerCss(){
   var ji=document.getElementById('ownerJsInput');
   if(ci && document.activeElement!==ci) ci.value=ownerCode.css||'';
   if(ji && document.activeElement!==ji) ji.value=ownerCode.js||'';
-  try{ localStorage.setItem('puding_owner_code_v1',JSON.stringify(ownerCode)); }catch(e){}
+  saveOwnerCodeLocal();
 }
-function runOwnerJs(codeText){
-  var st=document.getElementById('ownerCodeStatus');
-  if(!isOwner()){ if(st) st.textContent='puding 계정으로 로그인해야 실행할 수 있어요.'; return; }
-  try{
-    new Function('openWin','closeWin','showBubble',codeText||'')(openWin,closeWin,showBubble);
-    if(st){ st.textContent='커스텀 JS를 실행했어요.'; st.className='yt-status'; }
-  }catch(err){
-    if(st){ st.textContent='JS 실행 오류: '+(err&&err.message?err.message:err); st.className='yt-status err'; }
-  }
+function populateMenuScriptSelector(){
+  var sel=document.getElementById('ownerMenuSelect');
+  if(!sel) return;
+  var prev=sel.value;
+  sel.innerHTML='';
+  Object.keys(wins).forEach(function(k){
+    if(k==='secret-code') return;
+    var opt=document.createElement('option');
+    opt.value=k;
+    opt.textContent=(wins[k].dataset.title||k)+' ('+k+')';
+    sel.appendChild(opt);
+  });
+  if(prev && sel.querySelector('option[value="'+prev+'"]')) sel.value=prev;
+  loadSelectedMenuScript();
 }
-document.getElementById('ownerApplyCodeBtn').addEventListener('click',function(){
-  if(!isOwner()){ showBubble('puding 계정만 수정할 수 있어요.'); return; }
-  ownerCode.css=document.getElementById('ownerCssInput').value;
-  ownerCode.js=document.getElementById('ownerJsInput').value;
-  applyOwnerCss();
-  if(ownerCode.js.trim()) runOwnerJs(ownerCode.js);
-  if(typeof sbUser!=='undefined' && sbUser) sbPush(false);
-  document.getElementById('ownerCodeStatus').textContent='CSS/JS를 적용하고 저장했어요.';
-  showBubble('puding 비밀 코드를 적용했어요.');
-});
-document.getElementById('ownerRunJsBtn').addEventListener('click',function(){
-  runOwnerJs(document.getElementById('ownerJsInput').value);
-});
-document.getElementById('ownerResetCodeBtn').addEventListener('click',function(){
-  if(!isOwner()) return;
-  ownerCode={css:'',js:''};
-  applyOwnerCss();
-  if(typeof sbUser!=='undefined' && sbUser) sbPush(true);
-  document.getElementById('ownerCodeStatus').textContent='커스텀 CSS/JS를 초기화했어요.';
-});
-document.getElementById('ownerExportHtmlBtn').addEventListener('click',function(){
-  if(!isOwner()) return;
+function loadSelectedMenuScript(){
+  var sel=document.getElementById('ownerMenuSelect');
+  var ta=document.getElementById('ownerMenuJsInput');
+  if(!sel||!ta) return;
+  ta.value=ownerCode.menuScripts[sel.value]||'';
+}
+function getSerializedHtml(){
   var clone=document.documentElement.cloneNode(true);
   var cStyle=clone.querySelector('#customOwnerCss');
   if(cStyle) cStyle.textContent=ownerCode.css||'';
-  var htmlStr='<!doctype html>\n'+clone.outerHTML;
+  return '<!doctype html>\n'+clone.outerHTML;
+}
+function loadFullHtmlEditor(){
+  var ta=document.getElementById('ownerFullHtmlInput');
+  if(ta) ta.value=getSerializedHtml();
+}
+
+document.querySelectorAll('#ownerCodeTabs button').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    var target=btn.dataset.codetab;
+    document.querySelectorAll('#ownerCodeTabs button').forEach(function(b){ b.classList.toggle('on',b===btn); });
+    document.querySelectorAll('[data-codepane]').forEach(function(p){ p.hidden = p.dataset.codepane!==target; });
+    if(target==='fullhtml') loadFullHtmlEditor();
+    if(target==='menujs') loadSelectedMenuScript();
+  });
+});
+document.getElementById('ownerMenuSelect').addEventListener('change',loadSelectedMenuScript);
+
+document.getElementById('ownerSaveMenuJsBtn').addEventListener('click',function(){
+  if(!isOwner()){ setCodeStatus('puding 계정으로 로그인해야 저장할 수 있어요.',true); return; }
+  var k=document.getElementById('ownerMenuSelect').value;
+  ownerCode.menuScripts[k]=document.getElementById('ownerMenuJsInput').value;
+  saveOwnerCodeLocal();
+  if(typeof sbUser!=='undefined' && sbUser) sbPush(false);
+  setCodeStatus('['+k+'] 메뉴 스크립트를 저장했어요.');
+});
+document.getElementById('ownerRunMenuJsBtn').addEventListener('click',function(){
+  if(!isOwner()){ setCodeStatus('puding 계정으로 로그인해야 실행할 수 있어요.',true); return; }
+  var k=document.getElementById('ownerMenuSelect').value;
+  var code=document.getElementById('ownerMenuJsInput').value;
+  ownerCode.menuScripts[k]=code;
+  saveOwnerCodeLocal();
+  try{
+    new Function('winEl','menuKey','openWin','closeWin','showBubble',code||'')(wins[k],k,openWin,closeWin,showBubble);
+    setCodeStatus('['+k+'] 메뉴 스크립트를 실행했어요.');
+  }catch(err){
+    setCodeStatus('메뉴 JS 오류: '+(err&&err.message?err.message:err),true);
+  }
+});
+document.getElementById('ownerOpenTargetMenuBtn').addEventListener('click',function(){
+  var k=document.getElementById('ownerMenuSelect').value;
+  openWin(k);
+});
+document.getElementById('ownerClearMenuJsBtn').addEventListener('click',function(){
+  if(!isOwner()) return;
+  var k=document.getElementById('ownerMenuSelect').value;
+  delete ownerCode.menuScripts[k];
+  document.getElementById('ownerMenuJsInput').value='';
+  saveOwnerCodeLocal();
+  if(typeof sbUser!=='undefined' && sbUser) sbPush(true);
+  setCodeStatus('['+k+'] 메뉴 스크립트를 비웠어요.');
+});
+
+document.getElementById('ownerApplyFullHtmlBtn').addEventListener('click',function(){
+  if(!isOwner()){ setCodeStatus('puding 계정으로 로그인해야 적용할 수 있어요.',true); return; }
+  var raw=(document.getElementById('ownerFullHtmlInput').value||'').trim();
+  if(!raw){ setCodeStatus('적용할 HTML 코드를 입력해 주세요.',true); return; }
+  try{
+    document.open();
+    document.write(raw);
+    document.close();
+  }catch(err){
+    setCodeStatus('전체 HTML 적용 오류: '+(err&&err.message?err.message:err),true);
+  }
+});
+document.getElementById('ownerReloadCurrentHtmlBtn').addEventListener('click',function(){
+  loadFullHtmlEditor();
+  setCodeStatus('현재 문서의 전체 HTML 코드를 다시 불러왔어요.');
+});
+document.getElementById('ownerExportFullHtmlBtn').addEventListener('click',function(){
+  var htmlStr=document.getElementById('ownerFullHtmlInput').value || getSerializedHtml();
   var blob=new Blob([htmlStr],{type:'text/html;charset=utf-8'});
   var a=document.createElement('a');
   a.href=URL.createObjectURL(blob);
-  a.download='푸딩_데스크톱_수정본.html';
+  a.download='푸딩_데스크톱_전체수정본.html';
   a.click();
   setTimeout(function(){ URL.revokeObjectURL(a.href); },2000);
-  document.getElementById('ownerCodeStatus').textContent='수정본 HTML 파일을 내려받았어요.';
+  setCodeStatus('전체 HTML 파일을 내려받았어요.');
 });
+
+document.getElementById('ownerApplyCodeBtn').addEventListener('click',function(){
+  if(!isOwner()){ setCodeStatus('puding 계정만 수정할 수 있어요.',true); return; }
+  ownerCode.css=document.getElementById('ownerCssInput').value;
+  ownerCode.js=document.getElementById('ownerJsInput').value;
+  applyOwnerCss();
+  if(ownerCode.js.trim()){
+    try{ new Function('openWin','closeWin','showBubble',ownerCode.js)(openWin,closeWin,showBubble); }
+    catch(err){ setCodeStatus('전역 JS 오류: '+(err&&err.message?err.message:err),true); return; }
+  }
+  if(typeof sbUser!=='undefined' && sbUser) sbPush(false);
+  setCodeStatus('전역 CSS/JS를 적용하고 저장했어요.');
+});
+document.getElementById('ownerRunJsBtn').addEventListener('click',function(){
+  if(!isOwner()) return;
+  try{
+    new Function('openWin','closeWin','showBubble',document.getElementById('ownerJsInput').value||'')(openWin,closeWin,showBubble);
+    setCodeStatus('전역 JS를 실행했어요.');
+  }catch(err){
+    setCodeStatus('전역 JS 오류: '+(err&&err.message?err.message:err),true);
+  }
+});
+document.getElementById('ownerResetCodeBtn').addEventListener('click',function(){
+  if(!isOwner()) return;
+  ownerCode.css=''; ownerCode.js='';
+  applyOwnerCss();
+  if(typeof sbUser!=='undefined' && sbUser) sbPush(true);
+  setCodeStatus('전역 CSS/JS를 초기화했어요.');
+});
+
+populateMenuScriptSelector();
 applyOwnerCss();
 
 /* toasts & close all */
@@ -1284,8 +1406,7 @@ function renderDdays(){
     else { del.className='mini-btn'; del.textContent='✕'; }
     del.addEventListener('click',function(){
       if(ddayPendingDelete===item.id){
-        ddays=ddays.filter(function(x){return x.id!==item.id;});
-        ddayPendingDelete=null;
+        ddays=ddays.filter(function(x){return x.id!==item.id;}); ddayPendingDelete=null;
         if(ddayEditingId===item.id) resetDdayForm();
         renderDdays();
       } else { ddayPendingDelete=item.id; renderDdays(); }
@@ -1412,7 +1533,7 @@ renderCal();
 /* Music Player */
 function fmt(s){ s=Math.max(0,Math.floor(+s||0)); return Math.floor(s/60)+':'+pad(s%60); }
 var ytQueue=[], ytUid=1, ytIndex=-1, ytPlayer=null, ytReady=false, ytPlaying=false, ytIsPlaylistCtx=false;
-var ytStatusEl=document.getElementById('ytStatus'), ytUseFallback=false, ytFallbackEl=null, ytPendingPlay=false;
+var ytStatusEl=document.getElementById('ytStatus'), ytUseFallback=false, ytFallbackEl=null;
 function ytSetStatus(msg,err){ ytStatusEl.textContent=msg; ytStatusEl.className='yt-status'+(err?' err':''); }
 function parseYouTubeUrl(raw){
   raw=(raw||'').trim(); if(!raw) return null;
@@ -1689,7 +1810,7 @@ document.getElementById('coupleForm').addEventListener('submit',function(e){
 });
 renderCharacters();
 
-/* Blog / Posts / Gallery */
+/* Blog / Posts + Search Unified */
 var POST_CATS=[
   {name:'공지',icon:'📢',desc:'안내와 새 소식'},
   {name:'커플',icon:'💗',desc:'두 사람의 이야기와 에피소드'},
@@ -1702,7 +1823,7 @@ var blogPosts=[
   {id:6,place:'gallery',title:'벚꽃 아래 두 사람',cat:'그림',type:'그림',date:'2026-12-12',pinned:false,secret:false,tags:['그림','커플'],emoji:'🌸',color:'#e8a2b4',body:'벚꽃이 흩날리는 길에서 나란히 걷는 두 사람.'},
   {id:10,place:'board',title:'둘만의 비밀 메모',cat:'일상',type:'글',date:'2026-12-10',pinned:false,secret:true,tags:['비밀'],emoji:'🔒',color:'#b9b9a8',body:'비밀번호 힌트는 블로그 주인 이름(푸딩)이에요.'}
 ];
-var blogNextId=13, postEditingId=null, postPendingDelete=null, unlockedSecrets={};
+var blogNextId=13, unlockedSecrets={};
 var postFilter={cat:'전체',q:'',page:1}, POSTS_PER_PAGE=5;
 function isGalleryPost(p){ return (p.place||((p.type==='그림'||p.cat==='그림')?'gallery':'board'))==='gallery'; }
 function isBoardPost(p){ return !isGalleryPost(p); }
@@ -1725,7 +1846,8 @@ function makePostRow(p,opts){
   meta.appendChild(badge(p.cat,'cat'));
   if(p.secret) meta.appendChild(badge('🔒 비밀글','secret'));
   var ttl=document.createElement('span'); ttl.className='ttl-line'; ttl.textContent=p.secret&&!unlockedSecrets[p.id]?'비밀글입니다':substNames(p.title);
-  var small=document.createElement('small'); small.textContent=p.date.replace(/-/g,'. ');
+  var tagsTxt=(p.tags&&p.tags.length)?(' · '+p.tags.map(function(t){return '#'+t;}).join(' ')):'';
+  var small=document.createElement('small'); small.textContent=p.date.replace(/-/g,'. ')+tagsTxt;
   btn.appendChild(meta); btn.appendChild(ttl); btn.appendChild(small);
   btn.addEventListener('click',function(){ openPost(p.id); });
   wrap.appendChild(btn);
@@ -1746,12 +1868,27 @@ function renderChips(){
     box.appendChild(b);
   });
 }
+function renderTags(){
+  var box=document.getElementById('tagRow'); box.innerHTML='';
+  var seen={}; sortedBoardPosts().forEach(function(p){ (p.tags||[]).forEach(function(t){ seen[t]=1; }); });
+  Object.keys(seen).forEach(function(t){
+    var b=document.createElement('button'); b.type='button'; b.textContent='#'+t;
+    b.addEventListener('click',function(){
+      document.getElementById('postSearchInput').value=t;
+      postFilter.q=t; postFilter.page=1; renderPostsList();
+    });
+    box.appendChild(b);
+  });
+}
 function renderPostsList(){
   var list=sortedBoardPosts().filter(function(p){ return (postFilter.cat==='전체'||p.cat===postFilter.cat) && postMatches(p,postFilter.q); });
   var pages=Math.max(1,Math.ceil(list.length/POSTS_PER_PAGE));
   if(postFilter.page>pages) postFilter.page=pages;
   var box=document.getElementById('postList'); box.innerHTML='';
-  document.getElementById('postCount').textContent='총 '+list.length+'개의 글';
+  document.getElementById('postCount').textContent='총 '+list.length+'개의 글'+(postFilter.q?' · “'+postFilter.q+'” 검색 중':'')+(postFilter.cat!=='전체'?' · '+postFilter.cat:'');
+  if(!list.length){
+    var e=document.createElement('div'); e.className='empty-note'; e.textContent='조건에 맞는 글이 없어요.'; box.appendChild(e);
+  }
   list.slice((postFilter.page-1)*POSTS_PER_PAGE, postFilter.page*POSTS_PER_PAGE).forEach(function(p){ box.appendChild(makePostRow(p,{tools:true})); });
   document.getElementById('postPageInfo').textContent=postFilter.page+' / '+pages;
   document.getElementById('postPrev').disabled=postFilter.page<=1;
@@ -1759,7 +1896,17 @@ function renderPostsList(){
 }
 document.getElementById('postPrev').addEventListener('click',function(){ if(postFilter.page>1){ postFilter.page--; renderPostsList(); } });
 document.getElementById('postNext').addEventListener('click',function(){ postFilter.page++; renderPostsList(); });
-document.getElementById('postSearchBtn').addEventListener('click',function(){ postFilter.q=document.getElementById('postSearchInput').value.trim(); postFilter.page=1; renderPostsList(); });
+document.getElementById('postSearchBtn').addEventListener('click',function(){
+  postFilter.q=document.getElementById('postSearchInput').value.trim(); postFilter.page=1; renderPostsList();
+});
+document.getElementById('postSearchInput').addEventListener('keydown',function(e){
+  if(e.key==='Enter'){ e.preventDefault(); postFilter.q=this.value.trim(); postFilter.page=1; renderPostsList(); }
+});
+document.getElementById('postSearchResetBtn').addEventListener('click',function(){
+  document.getElementById('postSearchInput').value='';
+  postFilter.q=''; postFilter.cat='전체'; postFilter.page=1;
+  renderChips(); renderPostsList();
+});
 document.getElementById('postForm').addEventListener('submit',function(e){
   e.preventDefault();
   var title=document.getElementById('postTitleInput').value.trim(), body=document.getElementById('postBodyInput').value.trim();
@@ -1772,7 +1919,7 @@ document.getElementById('postForm').addEventListener('submit',function(e){
     date:now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate()),
     tags:document.getElementById('postTagInput').value.split(',').map(function(t){return t.trim();}).filter(Boolean)
   });
-  document.getElementById('postTitleInput').value=''; document.getElementById('postBodyInput').value='';
+  document.getElementById('postTitleInput').value=''; document.getElementById('postBodyInput').value=''; document.getElementById('postTagInput').value='';
   renderBlogAll(); showBubble('글이 게시판에 올라갔어요.');
 });
 function renderBoard(){
@@ -1814,21 +1961,6 @@ document.getElementById('galForm').addEventListener('submit',function(e){
   document.getElementById('galTitleInput').value=''; document.getElementById('galBodyInput').value='';
   renderBlogAll(); showBubble('갤러리에 그림을 올렸어요.');
 });
-function renderTags(){
-  var box=document.getElementById('tagRow'); box.innerHTML='';
-  var seen={}; sortedBoardPosts().forEach(function(p){ (p.tags||[]).forEach(function(t){ seen[t]=1; }); });
-  Object.keys(seen).forEach(function(t){
-    var b=document.createElement('button'); b.type='button'; b.textContent='#'+t;
-    b.addEventListener('click',function(){ document.getElementById('bigSearchInput').value=t; runBigSearch(); });
-    box.appendChild(b);
-  });
-}
-function runBigSearch(){
-  var q=document.getElementById('bigSearchInput').value.trim(), box=document.getElementById('searchResults'); box.innerHTML='';
-  var res=sortedBoardPosts().filter(function(p){ return postMatches(p,q); });
-  res.forEach(function(p){ box.appendChild(makePostRow(p,{})); });
-}
-document.getElementById('bigSearchBtn').addEventListener('click',runBigSearch);
 function openPost(id){
   var p=blogPosts.filter(function(x){return x.id===id;})[0]; if(!p) return;
   var box=document.getElementById('readerBody'); box.innerHTML='';
@@ -1895,7 +2027,7 @@ function setSyncUI(state,detail){
   updateOwnerPrivileges();
 }
 function collectData(){
-  return { app:'puding-desktop', v:4, updatedAt:Date.now(),
+  return { app:'puding-desktop', v:5, updatedAt:Date.now(),
     characters:characters, couple:couple, ytQueue:ytQueue, memos:memos, ddays:ddays, blogPosts:blogPosts, todos:todos,
     themeState:themeState, ownerCode:ownerCode };
 }
@@ -1912,7 +2044,12 @@ function applyData(d){
     if(Array.isArray(d.blogPosts)&&d.blogPosts.length) blogPosts=d.blogPosts;
     if(Array.isArray(d.todos)) todos=d.todos;
     if(d.themeState){ themeState=Object.assign(themeState,d.themeState); applyTheme(); }
-    if(d.ownerCode){ ownerCode=Object.assign(ownerCode,d.ownerCode); applyOwnerCss(); }
+    if(d.ownerCode){
+      ownerCode=Object.assign({css:'',js:'',menuScripts:{}},d.ownerCode);
+      if(!ownerCode.menuScripts||typeof ownerCode.menuScripts!=='object') ownerCode.menuScripts={};
+      applyOwnerCss();
+      loadSelectedMenuScript();
+    }
     renderCharacters(); renderMusicQueue(); renderMemos(); loadMemoEditor(); renderDdays(); renderTodos(); renderBlogAll();
   }catch(e){}
   sbApplying=false;
@@ -2007,7 +2144,7 @@ setInterval(function(){
 },3000);
 
 /* token */
-var phrases=['토큰을 눌러보세요!','커플 소개 창에서 두 사람을 만나보세요.','우클릭으로 배경 설정과 창 정렬을 열 수 있어요.','puding 계정으로 로그인하면 비밀 코드 메뉴가 열려요!'];
+var phrases=['토큰을 눌러보세요!','글 보기·검색 창에서 목록과 검색을 함께 쓸 수 있어요.','우클릭으로 배경 설정과 창 정렬을 열 수 있어요.','puding 계정으로 로그인하면 비밀 코드 메뉴가 열려요!'];
 var phI=0;
 function showBubble(txt){ document.getElementById('tokenBubble').textContent=txt; }
 document.getElementById('tokenBtn').addEventListener('click',function(){ phI=(phI+1)%phrases.length; showBubble(phrases[phI]); });
