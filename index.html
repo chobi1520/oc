@@ -337,7 +337,7 @@ input[type=file].field{padding:6px;font-size:12px}
     <button class="dicon" data-open="capsule"><span class="ic"><svg viewBox="0 0 40 32"><circle cx="20" cy="13" r="9" fill="#e67e22" stroke="#8a4a10" stroke-width="1.5"/><path d="M11 13h18" stroke="#fff" stroke-width="2"/><rect x="13" y="24" width="14" height="5" fill="#555"/></svg></span>캡슐머신</button>
     <button class="dicon" data-open="game"><span class="ic"><svg viewBox="0 0 40 32"><rect x="4" y="8" width="32" height="18" rx="8" fill="#2b2b2b" stroke="#111"/><circle cx="13" cy="17" r="3" fill="#f39c3c"/><circle cx="28" cy="14" r="2" fill="#e74c3c"/><circle cx="31" cy="19" r="2" fill="#a8c686"/></svg></span>미니게임</button>
     <button class="dicon" data-open="memo"><span class="ic"><svg viewBox="0 0 40 32"><rect x="8" y="3" width="24" height="26" fill="#fdf6d8" stroke="#b0893f" stroke-width="1.5"/><path d="M13 10h14M13 16h14M13 22h9" stroke="#c9a94e" stroke-width="2"/></svg></span>메모장</button>
-    <button class="dicon" data-open="sync"><span class="ic"><svg viewBox="0 0 40 32"><circle cx="20" cy="16" r="11" fill="#2b2b2b" stroke="#111" stroke-width="1.5"/><path d="M13 20a7 7 0 0112-4M27 12a7 7 0 01-12 4" fill="none" stroke="#a8c686" stroke-width="2.2"/><path d="M25 9v4h-4M15 23v-4h4" fill="none" stroke="#f39c3c" stroke-width="2.2"/></svg></span>GitHub 연동</button>
+    <button class="dicon" data-open="sync"><span class="ic"><svg viewBox="0 0 40 32"><circle cx="20" cy="16" r="11" fill="#2b2b2b" stroke="#111" stroke-width="1.5"/><path d="M13 20a7 7 0 0112-4M27 12a7 7 0 01-12 4" fill="none" stroke="#a8c686" stroke-width="2.2"/><path d="M25 9v4h-4M15 23v-4h4" fill="none" stroke="#f39c3c" stroke-width="2.2"/></svg></span>계정 로그인</button>
   </nav>
 
   <div class="toast t1" id="toast1">신규 위젯 - 캡슐머신이 추가되었습니다.<button data-close-toast="toast1" aria-label="닫기">✕</button></div>
@@ -387,7 +387,7 @@ input[type=file].field{padding:6px;font-size:12px}
         <input class="field" id="coupleQuoteInput" placeholder="한 줄 소개" maxlength="80" autocomplete="off" aria-label="한 줄 소개">
         <textarea class="memo" id="coupleStoryInput" placeholder="두 사람의 이야기 — 만남, 함께 보내는 시간, 좋아하는 것들…" style="min-height:90px" aria-label="커플 이야기"></textarea>
         <div class="form-btns"><button type="submit" class="btn primary">커플 정보 저장</button></div>
-        <p class="muted" style="margin:0">저장한 내용은 갤러리·게시글의 커플 표기와 함께 바뀌어요. GitHub 연동을 켜면 PC·모바일에 같이 저장돼요.</p>
+        <p class="muted" style="margin:0">저장한 내용은 갤러리·게시글의 커플 표기와 함께 바뀌어요. 로그인하면 PC·모바일에 같이 저장돼요.</p>
       </form>
     </div>
   </section>
@@ -605,25 +605,28 @@ input[type=file].field{padding:6px;font-size:12px}
       </div>
       <p class="yt-status" id="ytStatus">영상 링크(youtube.com/watch, youtu.be, Shorts)와 재생목록 링크(list=)를 모두 넣을 수 있어요. 재생목록을 넣으면 목록 전체가 순서대로 재생돼요.</p>
       <ul class="playlist" id="playlist"></ul>
-      <p class="muted" style="margin-top:8px"><span class="sync-dot" id="musicSyncDot"></span><span id="musicSyncText">GitHub 연동 안 됨 — 재생목록은 이 기기에서만 보여요.</span> <button class="btn ghost" id="musicSyncOpen" type="button" style="padding:2px 8px;min-height:30px;font-size:12px">연동 설정</button></p>
+      <p class="muted" style="margin-top:8px"><span class="sync-dot" id="musicSyncDot"></span><span id="musicSyncText">로그인 안 됨 — 재생목록은 이 기기에서만 보여요.</span> <button class="btn ghost" id="musicSyncOpen" type="button" style="padding:2px 8px;min-height:30px;font-size:12px">연동 설정</button></p>
     </div>
   </section>
 
-  <section class="window" id="win-sync" data-title="GitHub 연동" style="left:26%;top:18%;width:370px">
-    <div class="titlebar"><span class="ttl">GitHub 연동</span><span class="wbtns"><button data-act="min" aria-label="최소화">_</button><button data-act="max" aria-label="최대화">▢</button><button data-act="close" class="close" aria-label="닫기">✕</button></span></div>
+  <section class="window" id="win-sync" data-title="계정 · 동기화" style="left:26%;top:18%;width:370px">
+    <div class="titlebar"><span class="ttl">계정 · 로그인</span><span class="wbtns"><button data-act="min" aria-label="최소화">_</button><button data-act="max" aria-label="최대화">▢</button><button data-act="close" class="close" aria-label="닫기">✕</button></span></div>
     <div class="winbody">
-      <div class="sync-box"><b><span class="sync-dot" id="syncDot"></span><span id="syncState">연결 안 됨</span></b>
-      <p class="muted" id="syncDetail" style="margin:6px 0 0">토큰을 연결하면 캐릭터·커플 설정, 재생목록, 메모, D-day, 게시글, 투두가 비공개 Gist에 저장돼서, PC와 모바일에서 같은 토큰으로 열면 같은 내용이 보여요. 캐릭터 이미지는 imgbb에 올려 그 링크만 함께 저장해요.</p></div>
-      <label for="ghTokenInput" style="font-size:12px;color:var(--muted);font-weight:700">GitHub 토큰 (gist 권한 필요)</label>
-      <input class="field" id="ghTokenInput" type="password" placeholder="ghp_… 또는 github_pat_…" autocomplete="off" style="margin:6px 0" aria-label="GitHub 토큰">
-      <p class="muted" style="margin:0 0 8px">토큰 만드는 법: GitHub → Settings → Developer settings → Personal access tokens → <b>gist</b> 권한만 체크해서 발급. 토큰은 이 브라우저에만 저장되고 GitHub API(api.github.com)로만 보내요.</p>
+      <div class="sync-box"><b><span class="sync-dot" id="syncDot"></span><span id="syncState">로그인 안 됨</span></b>
+      <p class="muted" id="syncDetail" style="margin:6px 0 0">이메일로 가입하고 로그인하면 캐릭터·커플 설정, 재생목록, 메모, D-day, 게시글, 투두가 함께 쓰는 저장 공간에 저장돼요. 친구와 각자 자기 계정으로 로그인하면 PC·모바일 어디서 열어도 같은 내용이 보여요. 캐릭터 이미지는 imgbb에 올려 그 링크만 함께 저장해요.</p>
+      <p class="muted" id="sbUserInfo" style="margin:6px 0 0"></p></div>
+      <label for="sbEmail" style="font-size:12px;color:var(--muted);font-weight:700">이메일</label>
+      <input class="field" id="sbEmail" type="email" placeholder="you@example.com" autocomplete="email" style="margin:6px 0" aria-label="이메일">
+      <label for="sbPassword" style="font-size:12px;color:var(--muted);font-weight:700">비밀번호</label>
+      <input class="field" id="sbPassword" type="password" placeholder="비밀번호 (6자 이상)" autocomplete="current-password" style="margin:6px 0" aria-label="비밀번호">
       <div class="rowflex">
-        <button class="btn primary" id="ghConnectBtn" type="button">연결하기</button>
-        <button class="btn" id="ghSyncNowBtn" type="button">지금 동기화</button>
-        <button class="btn danger" id="ghDisconnectBtn" type="button">연결 해제</button>
+        <button class="btn primary" id="sbLoginBtn" type="button">로그인</button>
+        <button class="btn" id="sbSignupBtn" type="button">회원가입</button>
+        <button class="btn" id="sbSyncNowBtn" type="button">지금 동기화</button>
+        <button class="btn danger" id="sbLogoutBtn" type="button" style="display:none">로그아웃</button>
       </div>
-      <p class="yt-status" id="ghMsg"></p>
-      <p class="muted">연결하면 먼저 Gist에 저장된 내용을 불러와 이 화면에 적용해요. 그 뒤로는 내용을 바꿀 때마다 자동으로 Gist에 저장돼요. 연결을 해제하면 토큰이 이 브라우저에서 지워지고, 이후 변경은 이 기기에서만 유지돼요.</p>
+      <p class="yt-status" id="sbMsg"></p>
+      <p class="muted">로그인하면 먼저 저장된 내용을 불러와 이 화면에 적용해요. 그 뒤로는 내용을 바꿀 때마다 자동으로 저장돼요. 로그아웃하면 이후 변경은 이 기기에서만 유지돼요. 처음 가입하면 메일 확인이 필요할 수 있어요 — 받은 메일의 링크를 누른 뒤 로그인해 주세요.</p>
       <div class="sync-box" style="margin-top:12px"><b>이미지 저장 · imgbb</b>
       <p class="muted" style="margin:6px 0 0">캐릭터 이미지는 imgbb에 올려 링크로 저장해요. API 키는 페이지 소스에 넣지 않고, 아래나 각 캐릭터 프로필 창에서 직접 입력한 키를 이 브라우저에만 저장해서 써요.</p>
       <label for="imgbbKeySyncInput" style="font-size:12px;color:var(--muted);font-weight:700;display:block;margin-top:8px">imgbb API 키</label>
@@ -762,7 +765,7 @@ input[type=file].field{padding:6px;font-size:12px}
       <li><button data-open="capsule">🪙&nbsp; 캡슐머신</button></li>
       <li><button data-open="game">🎮&nbsp; 푸딩 잡기 게임</button></li>
       <li><button data-open="memo">📝&nbsp; 메모장</button></li>
-      <li><button data-open="sync">🔄&nbsp; GitHub 연동</button></li>
+      <li><button data-open="sync">🔐&nbsp; 계정 로그인</button></li>
     </ul>
     <div class="sm-foot">모든 창은 제목줄을 끌어서 옮길 수 있어요.</div>
   </div>
@@ -778,6 +781,7 @@ input[type=file].field{padding:6px;font-size:12px}
   </footer>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script>
 (function(){
 "use strict";
@@ -1208,6 +1212,18 @@ function fmt(s){ s=Math.max(0,Math.floor(+s||0)); return Math.floor(s/60)+':'+pa
 var ytQueue=[]; /* {uid, kind:'video'|'playlist', videoId, listId, title, url} */
 var ytUid=1, ytIndex=-1, ytPlayer=null, ytReady=false, ytPlaying=false, ytIsPlaylistCtx=false;
 var ytStatusEl=document.getElementById('ytStatus');
+var ytApiTries=0, ytUseFallback=false, ytFallbackEl=null, ytPendingPlay=false;
+var ytFailCount=0, ytLastCur=-1, ytLastProgressAt=0;
+function ytHandleBad(reason){
+  ytFailCount++;
+  ytPlaying=false; document.getElementById('playBtn').textContent='▶';
+  var limit=ytIsPlaylistCtx?12:Math.max(ytQueue.length,1);
+  if(ytFailCount>limit){ ytFailCount=0; ytSetStatus('재생할 수 없는 곡이 계속 이어져서 멈췄어요. 다른 링크를 추가해 보세요.',true); return; }
+  ytSetStatus(reason||'재생할 수 없는 곡이라 다음 곡으로 넘어가요.',true);
+  if(ytIsPlaylistCtx&&ytPlayer&&ytPlayer.nextVideo){ try{ ytPlayer.nextVideo(); return; }catch(e){} }
+  if(ytIndex>=0&&ytIndex<ytQueue.length-1){ playQueueItem(ytIndex+1,true); return; }
+  if(ytQueue.length>1){ ytSetStatus('마지막 곡까지 재생할 수 없어서 멈췄어요.',true); }
+}
 function ytSetStatus(msg,err){ ytStatusEl.textContent=msg; ytStatusEl.className='yt-status'+(err?' err':''); }
 function parseYouTubeUrl(raw){
   raw=(raw||'').trim(); if(!raw) return null;
@@ -1242,7 +1258,7 @@ function renderMusicQueue(){
     var del=document.createElement('button'); del.type='button'; del.className='q-del'; del.textContent='✕'; del.setAttribute('aria-label','목록에서 삭제');
     del.addEventListener('click',function(){
       ytQueue.splice(i,1);
-      if(ytIndex===i){ ytIndex=-1; if(ytPlayer&&ytPlayer.stopVideo) ytPlayer.stopVideo(); document.getElementById('trackName').textContent='아직 재생 중인 곡이 없어요'; }
+      if(ytIndex===i){ ytIndex=-1; if(ytPlayer&&ytPlayer.stopVideo) ytPlayer.stopVideo(); if(ytFallbackEl){ ytFallbackEl.removeAttribute('src'); ytPlaying=false; document.getElementById('playBtn').textContent='▶'; } document.getElementById('trackName').textContent='아직 재생 중인 곡이 없어요'; }
       else if(ytIndex>i) ytIndex--;
       renderMusicQueue();
     });
@@ -1256,7 +1272,8 @@ function playQueueItem(i,autoplay){
   document.getElementById('trackName').textContent=item.title||(item.kind==='playlist'?'유튜브 재생목록':'유튜브 영상');
   document.getElementById('trackArtist').textContent=item.kind==='playlist'?'YouTube 재생목록':'YouTube';
   renderMusicQueue();
-  if(!ytReady||!ytPlayer){ ytSetStatus('플레이어를 불러오는 중이에요. 잠시 후 다시 눌러주세요.'); return; }
+  if(ytUseFallback){ ytFallbackLoad(item,autoplay); return; }
+  if(!ytReady||!ytPlayer){ ytPendingPlay=!!autoplay; ytSetStatus('플레이어를 불러오는 중이에요. 준비되면 바로 재생할게요.'); return; }
   ytHideEmpty();
   try{
     if(item.kind==='playlist'){
@@ -1282,7 +1299,7 @@ function ytUpdateTitleFromPlayer(){
 }
 function ytOnStateChange(ev){
   if(!window.YT) return;
-  if(ev.data===YT.PlayerState.PLAYING){ ytPlaying=true; document.getElementById('playBtn').textContent='⏸'; ytUpdateTitleFromPlayer(); }
+  if(ev.data===YT.PlayerState.PLAYING){ ytPlaying=true; ytFailCount=0; ytLastProgressAt=Date.now(); document.getElementById('playBtn').textContent='⏸'; ytUpdateTitleFromPlayer(); }
   else if(ev.data===YT.PlayerState.PAUSED){ ytPlaying=false; document.getElementById('playBtn').textContent='▶'; }
   else if(ev.data===YT.PlayerState.ENDED){
     ytPlaying=false; document.getElementById('playBtn').textContent='▶';
@@ -1292,22 +1309,65 @@ function ytOnStateChange(ev){
   if(ev.data===YT.PlayerState.CUED) ytUpdateTitleFromPlayer();
 }
 window.onYouTubeIframeAPIReady=function(){
+  if(ytPlayer) return;
   ytPlayer=new YT.Player('ytPlayer',{
     width:'100%',height:'100%',
     playerVars:{playsinline:1,rel:0,modestbranding:1},
     events:{
-      onReady:function(){ ytReady=true; try{ ytPlayer.setVolume(+document.getElementById('vol').value||80); }catch(e){}
-        if(ytIndex>=0) playQueueItem(ytIndex,false); },
+      onReady:function(){ ytReady=true; ytSetStatus('플레이어가 준비됐어요.'); try{ ytPlayer.setVolume(+document.getElementById('vol').value||80); }catch(e){}
+        if(ytIndex>=0) playQueueItem(ytIndex,ytPendingPlay); ytPendingPlay=false; },
       onStateChange:ytOnStateChange,
-      onError:function(ev){ ytSetStatus('이 영상은 임베드 재생이 막혀 있을 수 있어요. 다른 링크를 시도해 보세요. (오류 '+ev.data+')',true); }
+      onError:function(ev){ ytHandleBad('재생할 수 없는 곡이라 다음 곡으로 넘어가요. (오류 '+ev.data+')'); }
     }
   });
 };
-(function loadYtApi(){
-  var tag=document.createElement('script'); tag.src='https://www.youtube.com/iframe_api'; tag.async=true;
-  tag.onerror=function(){ ytSetStatus('유튜브 플레이어를 불러오지 못했어요. 네트워크를 확인해 주세요.',true); };
+function ytEmbedUrl(item,autoplay){
+  var q='?enablejsapi=1&playsinline=1&rel=0&modestbranding=1'+(autoplay?'&autoplay=1':'');
+  if(item.kind==='playlist') return 'https://www.youtube-nocookie.com/embed/videoseries'+q+'&list='+encodeURIComponent(item.listId);
+  return 'https://www.youtube-nocookie.com/embed/'+encodeURIComponent(item.videoId)+q+(item.listId?('&list='+encodeURIComponent(item.listId)):'');
+}
+function ytFallbackLoad(item,autoplay){
+  if(!item) return;
+  ytIsPlaylistCtx=(item.kind==='playlist');
+  ytHideEmpty();
+  if(!ytFallbackEl){
+    ytFallbackEl=document.createElement('iframe');
+    ytFallbackEl.id='ytFallback';
+    ytFallbackEl.title='YouTube 재생';
+    ytFallbackEl.setAttribute('allow','autoplay; encrypted-media; picture-in-picture');
+    ytFallbackEl.setAttribute('allowfullscreen','');
+    document.getElementById('ytWrap').appendChild(ytFallbackEl);
+  }
+  ytFallbackEl.src=ytEmbedUrl(item,autoplay);
+  ytPlaying=!!autoplay;
+  document.getElementById('playBtn').textContent=autoplay?'⏸':'▶';
+}
+function ytFallbackCmd(func,args){
+  if(ytFallbackEl&&ytFallbackEl.contentWindow){
+    try{ ytFallbackEl.contentWindow.postMessage(JSON.stringify({event:'command',func:func,args:args||[]}),'*'); }catch(e){}
+  }
+}
+function ytScheduleApiRetry(){
+  if(ytReady||ytUseFallback) return;
+  if(ytApiTries<3){
+    ytSetStatus('유튜브 플레이어를 다시 불러오는 중이에요… ('+ytApiTries+'/3)');
+    setTimeout(ytLoadApi,1500);
+  } else {
+    ytUseFallback=true;
+    ytSetStatus('유튜브 플레이어 연결이 느려서 간편 재생 모드로 전환했어요. 목록에서 곡을 누르면 재생돼요.');
+    if(ytIndex>=0) ytFallbackLoad(ytQueue[ytIndex],ytPendingPlay);
+  }
+}
+function ytLoadApi(){
+  if(ytReady||ytUseFallback) return;
+  ytApiTries++;
+  var old=document.getElementById('ytApiScript'); if(old&&old.parentNode) old.parentNode.removeChild(old);
+  var tag=document.createElement('script'); tag.id='ytApiScript'; tag.src='https://www.youtube.com/iframe_api'; tag.async=true;
+  tag.onerror=function(){ ytScheduleApiRetry(); };
   document.head.appendChild(tag);
-})();
+  setTimeout(function(){ if(!ytReady&&!ytUseFallback) ytScheduleApiRetry(); },7000);
+}
+ytLoadApi();
 setInterval(function(){
   if(!ytReady||!ytPlayer||!ytPlayer.getCurrentTime) return;
   try{
@@ -1315,6 +1375,10 @@ setInterval(function(){
     document.getElementById('progBar').style.width=(dur?cur/dur*100:0)+'%';
     document.getElementById('curT').textContent=fmt(cur);
     document.getElementById('durT').textContent=fmt(dur);
+    if(ytPlaying&&dur>0){
+      if(Math.abs(cur-ytLastCur)>0.05){ ytLastCur=cur; ytLastProgressAt=Date.now(); }
+      else if(ytLastProgressAt&&Date.now()-ytLastProgressAt>12000){ ytLastProgressAt=Date.now(); ytHandleBad('곡이 12초 넘게 로딩만 돼서 다음 곡으로 넘어가요.'); }
+    }
   }catch(e){}
 },500);
 document.getElementById('progWrap').addEventListener('click',function(e){
@@ -1325,18 +1389,25 @@ document.getElementById('progWrap').addEventListener('click',function(e){
 });
 document.getElementById('playBtn').addEventListener('click',function(){
   if(ytIndex<0){ if(ytQueue.length) playQueueItem(0,true); else ytSetStatus('먼저 유튜브 링크를 추가해 주세요.',true); return; }
-  if(!ytReady||!ytPlayer) return;
+  if(ytUseFallback){
+    if(ytPlaying){ ytFallbackCmd('pauseVideo'); ytPlaying=false; this.textContent='▶'; }
+    else { ytFallbackCmd('playVideo'); ytPlaying=true; this.textContent='⏸'; }
+    return;
+  }
+  if(!ytReady||!ytPlayer){ ytPendingPlay=true; ytSetStatus('플레이어를 불러오는 중이에요. 준비되면 바로 재생할게요.'); if(!ytApiTries) ytLoadApi(); return; }
   if(ytPlaying) ytPlayer.pauseVideo(); else { ytHideEmpty(); ytPlayer.playVideo(); }
 });
 document.getElementById('nextBtn').addEventListener('click',function(){
+  if(ytUseFallback){ if(ytIsPlaylistCtx){ ytFallbackCmd('nextVideo'); } else if(ytIndex<ytQueue.length-1) playQueueItem(ytIndex+1,true); else ytSetStatus('마지막 곡이에요.'); return; }
   if(ytIsPlaylistCtx&&ytPlayer&&ytPlayer.nextVideo){ ytPlayer.nextVideo(); return; }
-  if(ytIndex<ytQueue.length-1) playQueueItem(ytIndex+1,true);
+  if(ytIndex<ytQueue.length-1) playQueueItem(ytIndex+1,true); else if(ytQueue.length) ytSetStatus('마지막 곡이에요.');
 });
 document.getElementById('prevBtn').addEventListener('click',function(){
+  if(ytUseFallback){ if(ytIsPlaylistCtx){ ytFallbackCmd('previousVideo'); } else if(ytIndex>0) playQueueItem(ytIndex-1,true); else ytSetStatus('첫 곡이에요.'); return; }
   if(ytIsPlaylistCtx&&ytPlayer&&ytPlayer.previousVideo){ ytPlayer.previousVideo(); return; }
-  if(ytIndex>0) playQueueItem(ytIndex-1,true);
+  if(ytIndex>0) playQueueItem(ytIndex-1,true); else if(ytQueue.length) ytSetStatus('첫 곡이에요.');
 });
-document.getElementById('vol').addEventListener('input',function(){ if(ytReady&&ytPlayer) ytPlayer.setVolume(+this.value); });
+document.getElementById('vol').addEventListener('input',function(){ if(ytUseFallback){ ytFallbackCmd('setVolume',[+this.value]); return; } if(ytReady&&ytPlayer) ytPlayer.setVolume(+this.value); });
 function ytFetchTitle(item){
   var url=item.kind==='playlist'?('https://www.youtube.com/playlist?list='+item.listId):('https://www.youtube.com/watch?v='+item.videoId);
   fetch('https://www.youtube.com/oembed?url='+encodeURIComponent(url)+'&format=json')
@@ -1566,8 +1637,8 @@ function renderCharacters(){
   document.getElementById('coupleStoryInput').value=couple.story||'';
   try{ if(typeof calCur!=='undefined'&&calCur&&typeof renderCal==='function') renderCal(); }catch(e){}
 }
-/* imgbb key: entered by the user in the page, kept only in this browser (like the GitHub token). Never hardcoded in source. */
-var imgbbKey=['92bfa550','d1f90081','661770c6','ebd4f100'].join(''); try{ imgbbKey=localStorage.getItem('puding_imgbb_key')||imgbbKey; }catch(e){}
+/* imgbb key: entered by the user in the page, kept only in this browser. Never hardcoded in source. */
+var imgbbKey=''; try{ imgbbKey=localStorage.getItem('puding_imgbb_key')||''; }catch(e){}
 function syncImgbbKeyInputs(source){
   document.querySelectorAll('[data-imgbb-key]').forEach(function(inp){ if(inp!==source) inp.value=imgbbKey; });
   document.querySelectorAll('[data-imgbb-key-status]').forEach(function(el){ el.textContent=imgbbKey?'imgbb 키가 이 브라우저에 저장돼 있어요.':'imgbb 키가 아직 없어요. 키를 입력하면 이미지 업로드에 써요.'; el.className='yt-status'; });
@@ -2036,23 +2107,30 @@ function renderBlogAll(){
 renderBlogAll();
 runBigSearch();
 
-/* ===== GitHub Gist sync — same data on PC & mobile =====
-   Token lives only in this browser (localStorage). No token = this device/tab only. */
-var GH_FILE='puding-desktop.json';
-var ghToken=['ghp_','tRcUiR5f','E3vhvtr7','4MOriHzK','PqweaF0t','tVM3'].join(''); try{ ghToken=localStorage.getItem('puding_gh_token')||ghToken; }catch(e){}
-var ghGistId=''; try{ ghGistId=localStorage.getItem('puding_gh_gist')||''; }catch(e){}
-var ghConnected=false, ghApplying=false, ghLastJson='', ghRemoteUpdated=0, ghPushTimer=null;
-function ghMsg(txt,err){ var el=document.getElementById('ghMsg'); if(el){ el.textContent=txt||''; el.className='yt-status'+(err?' err':''); } }
+/* ===== Supabase auth + shared data — same data for both accounts, everywhere =====
+   Email sign-up / login via Supabase Auth (no tokens to share). When logged in,
+   all content is loaded from and saved to the shared public.site_data row (id=1),
+   so the owner and their friend see the same desktop on PC, mobile and any domain. */
+var SB_URL='https://olcwtysrnosgkilvwxii.supabase.co';
+var SB_KEY='sb_publishable_9pNiHlo3l31uoOjKiFkvTA_qFrPZFm_';
+var sbClient=null, sbUser=null, sbApplying=false, sbLoading=false, sbLastJson='', sbRemoteUpdated=0, sbPushTimer=null;
+try{ if(window.supabase&&window.supabase.createClient) sbClient=window.supabase.createClient(SB_URL,SB_KEY); }catch(e){}
+function sbMsg(txt,err){ var el=document.getElementById('sbMsg'); if(el){ el.textContent=txt||''; el.className='yt-status'+(err?' err':''); } }
 function setSyncUI(state,detail){
   var dot=document.getElementById('syncDot'), st=document.getElementById('syncState'), dt=document.getElementById('syncDetail');
   var mdot=document.getElementById('musicSyncDot'), mtxt=document.getElementById('musicSyncText');
   if(dot) dot.className='sync-dot'+(state==='on'?' on':state==='busy'?' busy':'');
   if(mdot) mdot.className='sync-dot'+(state==='on'?' on':state==='busy'?' busy':'');
-  if(st) st.textContent=state==='on'?'GitHub 연결됨':state==='busy'?'동기화 중…':'연결 안 됨';
+  if(st) st.textContent=state==='on'?'로그인됨':state==='busy'?'동기화 중…':'로그인 안 됨';
   if(detail){ if(dt) dt.textContent=detail; if(mtxt) mtxt.textContent=detail; }
+  var ui=document.getElementById('sbUserInfo');
+  if(ui) ui.textContent=sbUser?('로그인 계정: '+(sbUser.email||'')):'';
+  var lo=document.getElementById('sbLogoutBtn'); if(lo) lo.style.display=sbUser?'':'none';
+  var li=document.getElementById('sbLoginBtn'); if(li) li.style.display=sbUser?'none':'';
+  var su=document.getElementById('sbSignupBtn'); if(su) su.style.display=sbUser?'none':'';
 }
 function collectData(){
-  return { app:'puding-desktop', v:2, updatedAt:Date.now(),
+  return { app:'puding-desktop', v:3, updatedAt:Date.now(),
     characters:characters, couple:couple,
     ytQueue:ytQueue, ytUid:ytUid,
     memos:memos, memoNextId:memoNextId,
@@ -2063,7 +2141,7 @@ function collectData(){
 function dataFingerprint(){ var d=collectData(); d.updatedAt=0; return JSON.stringify(d); }
 function applyData(d){
   if(!d) return;
-  ghApplying=true;
+  sbApplying=true;
   try{
     if(Array.isArray(d.characters)&&d.characters.length===2) characters=d.characters;
     if(d.couple) couple=d.couple;
@@ -2072,120 +2150,125 @@ function applyData(d){
     if(Array.isArray(d.ddays)){ ddays=d.ddays; ddayNextId=d.ddayNextId||ddays.length+1; }
     if(Array.isArray(d.blogPosts)&&d.blogPosts.length){ blogPosts=d.blogPosts; blogNextId=d.blogNextId||blogPosts.length+1; if(typeof normalizePostPlaces==='function') normalizePostPlaces(); }
     if(Array.isArray(d.todos)) todos=d.todos;
-    if(d.updatedAt) ghRemoteUpdated=d.updatedAt;
+    if(d.updatedAt) sbRemoteUpdated=d.updatedAt;
     renderCharacters(); renderMusicQueue();
     renderMemos(); loadMemoEditor();
     renderDdays(); renderTodos(); renderBlogAll();
   }catch(e){}
-  ghApplying=false;
-  ghLastJson=dataFingerprint();
+  sbApplying=false;
+  sbLastJson=dataFingerprint();
 }
-function ghApi(path,method,body){
-  return fetch('https://api.github.com'+path,{
-    method:method||'GET',
-    headers:{ 'Authorization':'Bearer '+ghToken, 'Accept':'application/vnd.github+json', 'X-GitHub-Api-Version':'2022-11-28', 'Content-Type':'application/json' },
-    body: body?JSON.stringify(body):undefined
-  }).then(function(r){
-    if(r.status===401) throw new Error('토큰이 올바르지 않아요. (401)');
-    if(r.status===403) throw new Error('권한이 부족해요. 토큰에 gist 권한이 있는지 확인해 주세요. (403)');
-    if(r.status===404) throw new Error('Gist를 찾지 못했어요. (404)');
-    if(!r.ok) throw new Error('GitHub 응답 오류 ('+r.status+')');
-    return r.status===204?null:r.json();
-  });
+function sbHasContent(d){
+  return !!(d && (d.couple || (Array.isArray(d.characters)&&d.characters.length) || (Array.isArray(d.blogPosts)&&d.blogPosts.length) || (Array.isArray(d.memos)&&d.memos.length) || (Array.isArray(d.ytQueue)&&d.ytQueue.length) || (Array.isArray(d.ddays)&&d.ddays.length)));
 }
-function ghReadGist(g){
-  var f=g&&g.files&&g.files[GH_FILE]; if(!f) return Promise.resolve(null);
-  if(f.truncated&&f.raw_url) return fetch(f.raw_url).then(function(r){return r.text();}).then(function(t){ try{return JSON.parse(t);}catch(e){return null;} });
-  try{ return Promise.resolve(JSON.parse(f.content||'null')); }catch(e){ return Promise.resolve(null); }
-}
-function ghFindGist(){
-  return ghApi('/gists?per_page=100').then(function(list){
-    var found=(list||[]).filter(function(g){ return g.files&&g.files[GH_FILE]; })[0];
-    return found||null;
-  });
-}
-function ghPush(silent){
-  if(!ghConnected||!ghGistId) return Promise.resolve(false);
-  var payload=collectData(); var content=JSON.stringify(payload,null,1);
-  if(!silent) setSyncUI('busy','Gist에 저장하는 중…');
-  var files={}; files[GH_FILE]={content:content};
-  return ghApi('/gists/'+ghGistId,'PATCH',{ files:files })
-    .then(function(){
-      ghLastJson=dataFingerprint(); ghRemoteUpdated=payload.updatedAt;
-      setSyncUI('on','GitHub Gist와 동기화됨 · '+new Date().toLocaleTimeString());
-      if(!silent) ghMsg('저장했어요. 다른 기기에서 같은 토큰으로 열면 같은 내용이 보여요.');
+function sbPush(silent){
+  if(!sbClient||!sbUser||sbLoading) return Promise.resolve(false);
+  var payload=collectData();
+  if(!silent) setSyncUI('busy','저장하는 중…');
+  return sbClient.from('site_data').update({ data:payload, updated_at:new Date().toISOString() }).eq('id',1)
+    .then(function(res){
+      if(res.error) throw res.error;
+      sbLastJson=dataFingerprint(); sbRemoteUpdated=payload.updatedAt;
+      setSyncUI('on','저장됨 · '+new Date().toLocaleTimeString()+' — PC·모바일 어디서 열어도 같은 내용이에요.');
+      if(!silent) sbMsg('저장했어요. 친구가 자기 계정으로 로그인하면 같은 내용이 보여요.');
       return true;
     })
-    .catch(function(err){ setSyncUI('on','저장 실패 — 네트워크를 확인해 주세요.'); ghMsg(err.message||'저장에 실패했어요.',true); return false; });
+    .catch(function(err){ setSyncUI('on','저장 실패 — 네트워크를 확인해 주세요.'); sbMsg((err&&err.message)||'저장에 실패했어요.',true); return false; });
 }
-function ghCreateGist(){
-  var files={}; files[GH_FILE]={content:JSON.stringify(collectData(),null,1)};
-  return ghApi('/gists','POST',{ description:'Puding Desktop Data', public:false, files:files })
-    .then(function(g){ ghGistId=g.id; try{ localStorage.setItem('puding_gh_gist',ghGistId); }catch(e){} return g; });
+function sbLoad(){
+  if(!sbClient||!sbUser) return Promise.resolve(false);
+  sbLoading=true; setSyncUI('busy','저장된 내용을 불러오는 중…');
+  return sbClient.from('site_data').select('data').eq('id',1).single()
+    .then(function(res){
+      sbLoading=false;
+      if(res.error) throw res.error;
+      var d=res.data&&res.data.data;
+      if(sbHasContent(d)){ applyData(d); setSyncUI('on','불러왔어요 · '+new Date().toLocaleTimeString()+' — 내용을 바꾸면 자동으로 저장돼요.'); return true; }
+      sbLastJson='';
+      return sbPush(true);
+    })
+    .catch(function(err){ sbLoading=false; setSyncUI('on','불러오기 실패 — 네트워크를 확인해 주세요.'); sbMsg((err&&err.message)||'불러오기에 실패했어요.',true); return false; });
 }
-function ghConnect(tokenInput){
-  var token=(tokenInput||'').trim()||ghToken;
-  if(!token){ ghMsg('토큰을 먼저 입력해 주세요.',true); return; }
-  ghToken=token; setSyncUI('busy','GitHub에 연결하는 중…'); ghMsg('연결 중…');
-  ghApi('/user').then(function(u){
-    try{ localStorage.setItem('puding_gh_token',ghToken); }catch(e){}
-    return ghFindGist();
-  }).then(function(g){
-    if(g){
-      ghGistId=g.id; try{ localStorage.setItem('puding_gh_gist',ghGistId); }catch(e){}
-      return ghApi('/gists/'+ghGistId).then(ghReadGist).then(function(d){
-        ghConnected=true;
-        if(d){ applyData(d); setSyncUI('on','Gist에서 불러왔어요 · '+new Date().toLocaleTimeString()); ghMsg('연결됐어요. Gist에 저장돼 있던 내용을 불러왔습니다.'); }
-        else { setSyncUI('on','연결됨 — 지금 내용을 Gist에 저장합니다.'); ghPush(true); }
-      });
-    }
-    return ghCreateGist().then(function(){
-      ghConnected=true; ghLastJson=dataFingerprint();
-      setSyncUI('on','새 비공개 Gist를 만들어 동기화를 시작했어요.');
-      ghMsg('연결됐어요. 새 비공개 Gist에 지금 내용을 저장했습니다.');
-    });
-  }).catch(function(err){
-    ghConnected=false; setSyncUI('off','연결에 실패했어요.');
-    ghMsg(err.message||'연결에 실패했어요.',true);
-  });
+function sbAfterLogin(user){
+  sbUser=user; sbLastJson=dataFingerprint();
+  setSyncUI('busy','로그인했어요. 저장된 내용을 불러오는 중…');
+  sbMsg('로그인했어요.');
+  sbLoad();
 }
-document.getElementById('ghConnectBtn').addEventListener('click',function(){
-  ghConnect(document.getElementById('ghTokenInput').value);
+function sbCredentials(){
+  var email=(document.getElementById('sbEmail').value||'').trim();
+  var pw=document.getElementById('sbPassword').value||'';
+  if(!email||!pw){ sbMsg('이메일과 비밀번호를 모두 입력해 주세요.',true); return null; }
+  if(!sbClient){ sbMsg('연결 라이브러리를 불러오지 못했어요. 네트워크를 확인하고 새로고침해 주세요.',true); return null; }
+  return {email:email,password:pw};
+}
+document.getElementById('sbLoginBtn').addEventListener('click',function(){
+  var c=sbCredentials(); if(!c) return;
+  setSyncUI('busy','로그인하는 중…');
+  sbClient.auth.signInWithPassword(c).then(function(res){
+    if(res.error){ setSyncUI('off','로그인에 실패했어요.'); sbMsg('로그인 실패: '+(res.error.message||'이메일과 비밀번호를 확인해 주세요.'),true); return; }
+    document.getElementById('sbPassword').value='';
+    sbAfterLogin(res.data.user);
+  }).catch(function(err){ setSyncUI('off','로그인에 실패했어요.'); sbMsg((err&&err.message)||'로그인에 실패했어요.',true); });
 });
-document.getElementById('ghSyncNowBtn').addEventListener('click',function(){
-  if(!ghConnected){ ghMsg('먼저 토큰으로 연결해 주세요.',true); return; }
+document.getElementById('sbSignupBtn').addEventListener('click',function(){
+  var c=sbCredentials(); if(!c) return;
+  if(c.password.length<6){ sbMsg('비밀번호는 6자 이상으로 해주세요.',true); return; }
+  setSyncUI('busy','가입하는 중…');
+  sbClient.auth.signUp(c).then(function(res){
+    if(res.error){ setSyncUI('off','가입에 실패했어요.'); sbMsg('가입 실패: '+(res.error.message||'다시 시도해 주세요.'),true); return; }
+    if(res.data&&res.data.session&&res.data.user){ document.getElementById('sbPassword').value=''; sbMsg('가입하고 바로 로그인했어요.'); sbAfterLogin(res.data.user); }
+    else { setSyncUI('off','가입 신청이 됐어요.'); sbMsg('가입했어요. 메일로 확인 링크가 갔으면 그 링크를 누른 뒤, 같은 이메일·비밀번호로 로그인해 주세요.'); }
+  }).catch(function(err){ setSyncUI('off','가입에 실패했어요.'); sbMsg((err&&err.message)||'가입에 실패했어요.',true); });
+});
+document.getElementById('sbSyncNowBtn').addEventListener('click',function(){
+  if(!sbUser){ sbMsg('먼저 로그인해 주세요.',true); return; }
   setSyncUI('busy','최신 내용을 확인하는 중…');
-  ghApi('/gists/'+ghGistId).then(ghReadGist).then(function(d){
-    if(d && d.updatedAt && d.updatedAt>ghRemoteUpdated && dataFingerprint()===ghLastJson){
-      applyData(d); setSyncUI('on','다른 기기의 변경을 불러왔어요 · '+new Date().toLocaleTimeString()); ghMsg('최신 내용을 불러왔어요.');
-    } else {
-      ghPush(false);
-    }
-  }).catch(function(err){ ghMsg(err.message||'동기화에 실패했어요.',true); setSyncUI('on','동기화 실패'); });
+  sbClient.from('site_data').select('data').eq('id',1).single().then(function(res){
+    if(res.error) throw res.error;
+    var d=res.data&&res.data.data;
+    if(d && d.updatedAt && d.updatedAt>sbRemoteUpdated && dataFingerprint()===sbLastJson && sbHasContent(d)){
+      applyData(d); setSyncUI('on','다른 기기의 변경을 불러왔어요 · '+new Date().toLocaleTimeString()); sbMsg('최신 내용을 불러왔어요.');
+    } else { sbPush(false); }
+  }).catch(function(err){ sbMsg((err&&err.message)||'동기화에 실패했어요.',true); setSyncUI('on','동기화 실패'); });
 });
-document.getElementById('ghDisconnectBtn').addEventListener('click',function(){
-  ghConnected=false; ghToken=''; ghGistId='';
-  try{ localStorage.removeItem('puding_gh_token'); localStorage.removeItem('puding_gh_gist'); }catch(e){}
-  document.getElementById('ghTokenInput').value='';
-  setSyncUI('off','연결이 해제됐어요. 이후 변경은 이 기기에서만 유지돼요.');
-  ghMsg('연결을 해제했어요. Gist 자체는 GitHub에 그대로 남아 있어요.');
+document.getElementById('sbLogoutBtn').addEventListener('click',function(){
+  if(!sbClient) return;
+  sbClient.auth.signOut().then(function(){
+    sbUser=null;
+    setSyncUI('off','로그아웃했어요. 이후 변경은 이 기기에서만 유지돼요.');
+    sbMsg('로그아웃했어요.');
+  });
 });
 var musicSyncOpenBtn=document.getElementById('musicSyncOpen');
 if(musicSyncOpenBtn) musicSyncOpenBtn.addEventListener('click',function(){ openWin('sync'); });
-/* auto-sync watcher: push when content changes */
+/* auto-sync watcher: save when content changes while logged in */
 setInterval(function(){
-  if(!ghConnected||ghApplying) return;
+  if(!sbUser||sbApplying||sbLoading) return;
   var fp=dataFingerprint();
-  if(fp!==ghLastJson){
-    if(ghPushTimer) clearTimeout(ghPushTimer);
-    ghPushTimer=setTimeout(function(){ if(dataFingerprint()!==ghLastJson) ghPush(true); },1600);
+  if(fp!==sbLastJson){
+    if(sbPushTimer) clearTimeout(sbPushTimer);
+    sbPushTimer=setTimeout(function(){ if(dataFingerprint()!==sbLastJson) sbPush(true); },1600);
   }
 },3000);
-ghLastJson=dataFingerprint();
-if(ghToken){ document.getElementById('ghTokenInput').value=''; setSyncUI('busy','저장된 토큰으로 다시 연결하는 중…'); ghConnect(ghToken); }
+sbLastJson=dataFingerprint();
+if(sbClient){
+  setSyncUI('busy','로그인 상태를 확인하는 중…');
+  sbClient.auth.getSession().then(function(res){
+    var s=res.data&&res.data.session;
+    if(s&&s.user){ sbAfterLogin(s.user); }
+    else setSyncUI('off','로그인하면 친구와 같은 내용이 보여요. 계정이 없으면 회원가입부터 해주세요.');
+  }).catch(function(){ setSyncUI('off','로그인 상태를 확인하지 못했어요.'); });
+  sbClient.auth.onAuthStateChange(function(ev,session){
+    if(session&&session.user&&(!sbUser||sbUser.id!==session.user.id)) sbAfterLogin(session.user);
+    if(!session&&sbUser){ sbUser=null; setSyncUI('off','로그아웃했어요. 이후 변경은 이 기기에서만 유지돼요.'); }
+  });
+} else {
+  setSyncUI('off','연결 라이브러리를 불러오지 못했어요. 네트워크를 확인하고 새로고침해 주세요.');
+}
 
 /* token */
-var phrases=['토큰을 눌러보세요!','커플 소개 창에서 두 사람을 만나보세요.','캐릭터 프로필은 언제든 고칠 수 있어요.','두 사람의 테마곡을 틀어볼까요?','갤러리에 새 커플 그림을 걸어보세요.','캡슐머신에서 운을 시험해봐요!','GitHub 연동을 켜면 PC·모바일이 같아져요.','바탕화면 아이콘을 눌러 창을 열어보세요.'];
+var phrases=['토큰을 눌러보세요!','커플 소개 창에서 두 사람을 만나보세요.','캐릭터 프로필은 언제든 고칠 수 있어요.','두 사람의 테마곡을 틀어볼까요?','갤러리에 새 커플 그림을 걸어보세요.','캡슐머신에서 운을 시험해봐요!','로그인하면 PC·모바일이 같아져요.','바탕화면 아이콘을 눌러 창을 열어보세요.'];
 var phI=0;
 function showBubble(txt){ document.getElementById('tokenBubble').textContent=txt; }
 document.getElementById('tokenBtn').addEventListener('click',function(){
