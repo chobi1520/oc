@@ -632,8 +632,9 @@ input[type=file].field{padding:6px;font-size:12px}
     <div class="titlebar"><span class="ttl">계정 · 로그인</span><span class="wbtns"><button data-act="min" aria-label="최소화">_</button><button data-act="max" aria-label="최대화">▢</button><button data-act="close" class="close" aria-label="닫기">✕</button></span></div>
     <div class="winbody">
       <div class="sync-box"><b><span class="sync-dot" id="syncDot"></span><span id="syncState">로그인 안 됨</span></b>
-      <p class="muted" id="syncDetail" style="margin:6px 0 0">실제 이메일은 필요 없어요. 원하는 아이디와 비밀번호로 가입하고 로그인하면 캐릭터·커플 설정, 재생목록, 메모, D-day, 게시글, 투두가 함께 쓰는 저장 공간에 저장돼요. 친구와 각자 자기 아이디로 로그인하면 PC·모바일 어디서 열어도 서로의 내용이 함께 보여요. 캐릭터 이미지도 같은 저장 공간에 함께 저장돼요.</p>
-      <p class="muted" id="sbUserInfo" style="margin:6px 0 0"></p></div>
+      <p class="muted" id="syncDetail" style="margin:6px 0 0">실제 이메일은 필요 없어요. 원하는 아이디와 비밀번호로 가입하고 로그인하면 캐릭터·커플 설정, 재생목록, 메모, D-day, 게시글, 투두가 함께 쓰는 저장 공간에 저장돼요. 친구와 각자 자기 아이디로 로그인하면 PC·모바일 어디서 열어도 서로의 내용이 실시간으로 함께 보여요. 캐릭터 이미지도 같은 저장 공간에 함께 저장돼요.</p>
+      <p class="muted" id="sbUserInfo" style="margin:6px 0 0"></p>
+      <p class="muted" id="sbRtStatus" style="margin:4px 0 0">실시간 채널: 대기 중</p></div>
       <label for="sbId" style="font-size:12px;color:var(--muted);font-weight:700">아이디</label>
       <input class="field" id="sbId" type="text" placeholder="아이디 (예: puding)" autocomplete="username" autocapitalize="none" spellcheck="false" style="margin:6px 0" aria-label="아이디">
       <label for="sbPassword" style="font-size:12px;color:var(--muted);font-weight:700">비밀번호</label>
@@ -645,11 +646,11 @@ input[type=file].field{padding:6px;font-size:12px}
         <button class="btn danger" id="sbLogoutBtn" type="button" style="display:none">로그아웃</button>
       </div>
       <p class="yt-status" id="sbMsg"></p>
-      <p class="muted">로그인하면 먼저 저장된 내용을 불러와 이 화면에 적용해요. 그 뒤로는 내용을 바꿀 때마다 자동으로 저장돼요. 로그아웃하면 이후 변경은 이 기기에서만 유지돼요. 아이디는 영문 소문자·숫자·. _ - 로 3~30자까지 쓸 수 있어요. 비밀글은 아이디 <b>puding</b> 으로 로그인했을 때만 쓸 수 있어요.</p>
+      <p class="muted">로그인하면 먼저 저장된 내용을 불러와 이 화면에 적용해요. 그 뒤로는 내용을 바꿀 때마다 자동으로 저장되고, 다른 기기에서 바꾼 내용도 실시간으로 받아와요. 로그아웃하면 이후 변경은 이 기기에서만 유지돼요. 아이디는 영문 소문자·숫자·. _ - 로 3~30자까지 쓸 수 있어요. 비밀글은 아이디 <b>puding</b> 으로 로그인했을 때만 쓸 수 있어요.</p>
       <details style="margin-top:10px">
         <summary style="cursor:pointer;font-size:12.5px;color:var(--accent2);font-weight:700;min-height:32px">연동이 안 될 때 — 공유 저장 공간 만들기 (최초 1회)</summary>
         <p class="muted" style="margin:8px 0 6px">로그인은 되는데 불러오기·저장이 실패하면 Supabase 프로젝트에 공유 저장 공간(site_data)이 아직 없는 거예요. Supabase 대시보드 왼쪽 메뉴의 SQL Editor를 열고, 아래 SQL을 붙여넣어 Run을 한 번만 눌러주세요. 그 뒤에는 로그인·저장이 바로 돼요.</p>
-        <textarea class="memo" id="sbSetupSql" readonly style="min-height:170px;font-size:11.5px;line-height:1.55" aria-label="공유 저장 공간 만들기 SQL">create table if not exists public.site_data (
+        <textarea class="memo" id="sbSetupSql" readonly style="min-height:190px;font-size:11.5px;line-height:1.55" aria-label="공유 저장 공간 만들기 SQL">create table if not exists public.site_data (
   id integer primary key,
   data jsonb not null default '{}'::jsonb,
   updated_at timestamptz not null default now()
@@ -659,7 +660,16 @@ drop policy if exists "site_data shared access" on public.site_data;
 create policy "site_data shared access" on public.site_data
   for all using (true) with check (true);
 insert into public.site_data (id, data) values (1, '{}'::jsonb)
-  on conflict (id) do nothing;</textarea>
+  on conflict (id) do nothing;
+do $$
+begin
+  if not exists (
+    select 1 from pg_publication_tables
+    where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'site_data'
+  ) then
+    alter publication supabase_realtime add table public.site_data;
+  end if;
+end $$;</textarea>
         <div class="rowflex" style="margin-top:6px"><button class="btn" id="sbCopySqlBtn" type="button">SQL 복사</button><span class="muted" id="sbCopySqlMsg" aria-live="polite"></span></div>
       </details>
     </div>
@@ -1030,7 +1040,6 @@ function renderDdays(){
     row.appendChild(info); row.appendChild(badge); row.appendChild(edit); row.appendChild(del);
     box.appendChild(row);
   });
-  /* hero: nearest upcoming 'until' item, else first item */
   var hero=null, best=null;
   ddays.forEach(function(item){
     if(item.type!=='until') return;
@@ -1239,7 +1248,7 @@ renderCal();
 
 /* ===== Music Player — real YouTube playback (IFrame API) ===== */
 function fmt(s){ s=Math.max(0,Math.floor(+s||0)); return Math.floor(s/60)+':'+pad(s%60); }
-var ytQueue=[]; /* {uid, kind:'video'|'playlist', videoId, listId, title, url} */
+var ytQueue=[];
 var ytUid=1, ytIndex=-1, ytPlayer=null, ytReady=false, ytPlaying=false, ytIsPlaylistCtx=false;
 var ytStatusEl=document.getElementById('ytStatus');
 var ytApiTries=0, ytUseFallback=false, ytFallbackEl=null, ytPendingPlay=false;
@@ -1333,7 +1342,6 @@ function ytOnStateChange(ev){
   else if(ev.data===YT.PlayerState.PAUSED){ ytPlaying=false; document.getElementById('playBtn').textContent='▶'; }
   else if(ev.data===YT.PlayerState.ENDED){
     ytPlaying=false; document.getElementById('playBtn').textContent='▶';
-    /* inside a YouTube playlist, the player advances itself; only step our queue when not in playlist context */
     if(!ytIsPlaylistCtx && ytIndex>=0 && ytIndex<ytQueue.length-1) playQueueItem(ytIndex+1,true);
   }
   if(ev.data===YT.PlayerState.CUED) ytUpdateTitleFromPlayer();
@@ -1711,7 +1719,6 @@ document.querySelectorAll('[data-char-form]').forEach(function(form){
       if(imgData) c.img=imgData;
       if(saveBtn){ saveBtn.disabled=false; saveBtn.textContent='저장'; }
       renderCharacters();
-      /* renderCharacters refills the form (and resets the status line), so set the status after it */
       if(statusMsg) setCharImgStatus(form,statusMsg,isErr);
       if(fileInp) fileInp.value='';
       if(typeof renderBlogAll==='function') renderBlogAll();
@@ -1750,8 +1757,6 @@ var POST_CATS=[
   {name:'캐릭터',icon:'🌸',desc:'캐릭터 A·캐릭터 B 설정 정리'},
   {name:'일상',icon:'🍮',desc:'소소한 기록'}
 ];
-/* 갤러리(place:'gallery')와 게시판(place:'board')은 서로의 글을 보지 않는다.
-   예전 저장 데이터처럼 place가 없는 글은 종류·카테고리가 그림이면 갤러리로 본다. */
 function postPlace(p){ return p.place || ((p.type==='그림'||p.cat==='그림')?'gallery':'board'); }
 function isGalleryPost(p){ return postPlace(p)==='gallery'; }
 function isBoardPost(p){ return postPlace(p)==='board'; }
@@ -2106,16 +2111,10 @@ function renderBlogAll(){
 renderBlogAll();
 runBigSearch();
 
-/* ===== Supabase auth + shared data — same data for both accounts, everywhere =====
-   ID + password sign-up / login: the typed ID is converted to ID@oc.local and
-   passed to Supabase Auth as its email, so no real email is ever needed and no
-   tokens are shared. When logged in, all content is loaded from and saved to
-   the shared public.site_data row (id=1), so the owner and their friend see
-   each other's content on PC, mobile and any domain. Secret posts can only be
-   created by the owner account whose ID is 'puding'. */
+/* ===== Supabase auth + realtime + shared data ===== */
 var SB_URL='https://olcwtysrnosgkilvwxii.supabase.co';
 var SB_KEY='sb_publishable_9pNiHlo3l31uoOjKiFkvTA_qFrPZFm_';
-var sbClient=null, sbUser=null, sbApplying=false, sbLoading=false, sbLastJson='', sbRemoteUpdated=0, sbPushTimer=null;
+var sbClient=null, sbUser=null, sbApplying=false, sbLoading=false, sbLastJson='', sbRemoteUpdated=0, sbPushTimer=null, sbChannel=null;
 var OWNER_USERNAME='puding';
 var ID_DOMAIN='@oc.local';
 function usernameFromUser(u){
@@ -2125,6 +2124,10 @@ function usernameFromUser(u){
 }
 function currentUsername(){ return usernameFromUser(sbUser); }
 function isOwner(){ return !!sbUser && currentUsername()===OWNER_USERNAME; }
+function setRtStatus(txt){
+  var el=document.getElementById('sbRtStatus');
+  if(el) el.textContent='실시간 채널: '+txt;
+}
 function updateSecretUI(){
   var wrap=document.getElementById('postSecretWrap');
   var sel=document.getElementById('postSecretInput');
@@ -2139,12 +2142,16 @@ function updateSecretUI(){
   }
 }
 function sbMakeClient(){
-  try{ if(window.supabase&&window.supabase.createClient){ sbClient=window.supabase.createClient(SB_URL,SB_KEY); return true; } }catch(e){}
+  try{
+    if(window.supabase&&window.supabase.createClient){
+      sbClient=window.supabase.createClient(SB_URL,SB_KEY,{
+        realtime:{ params:{ eventsPerSecond:10 } }
+      });
+      return true;
+    }
+  }catch(e){}
   return false;
 }
-/* the library is loaded from more than one CDN: if the first source fails,
-   the next one is tried automatically, and the login buttons ask for another
-   attempt instead of giving up */
 var SB_CDNS=[
   'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js',
   'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js',
@@ -2227,16 +2234,80 @@ function sbHasContent(d){
 function sbPush(silent){
   if(!sbClient||!sbUser||sbLoading) return Promise.resolve(false);
   var payload=collectData();
+  sbRemoteUpdated=payload.updatedAt;
   if(!silent) setSyncUI('busy','저장하는 중…');
   return sbClient.from('site_data').upsert({ id:1, data:payload, updated_at:new Date().toISOString() },{ onConflict:'id' })
     .then(function(res){
       if(res.error) throw res.error;
-      sbLastJson=dataFingerprint(); sbRemoteUpdated=payload.updatedAt;
-      setSyncUI('on','저장됨 · '+new Date().toLocaleTimeString()+' — PC·모바일 어디서 열어도 같은 내용이에요.');
-      if(!silent) sbMsg('저장했어요. 친구가 자기 계정으로 로그인하면 같은 내용이 보여요.');
+      sbLastJson=dataFingerprint();
+      setSyncUI('on','저장됨 · '+new Date().toLocaleTimeString()+' — 실시간 연동 중');
+      if(!silent) sbMsg('저장했어요. 다른 기기에도 실시간으로 반영돼요.');
       return true;
     })
     .catch(function(err){ if(sbIsMissingTable(err)){ sbTableMissingMsg(); return false; } setSyncUI('on','저장 실패 — 네트워크를 확인해 주세요.'); sbMsg((err&&err.message)||'저장에 실패했어요.',true); return false; });
+}
+function sbPullLatest(fromRealtime){
+  if(!sbClient||!sbUser||sbLoading) return Promise.resolve(false);
+  return sbClient.from('site_data').select('data').eq('id',1).single()
+    .then(function(res){
+      if(res.error) throw res.error;
+      var d=res.data&&res.data.data;
+      if(!d || !sbHasContent(d)) return false;
+      var remTs=+d.updatedAt||0;
+      if(remTs > sbRemoteUpdated){
+        /* 로컬에 아직 저장 안 된 변경이 있어도 원격이 더 최신이면 반영 */
+        applyData(d);
+        var stamp=new Date().toLocaleTimeString();
+        setSyncUI('on',(fromRealtime?'실시간 반영됨':'최신 내용 불러옴')+' · '+stamp);
+        if(fromRealtime) showBubble('다른 기기의 변경 내용이 실시간으로 반영됐어요.');
+        return true;
+      }
+      return false;
+    })
+    .catch(function(err){
+      if(sbIsMissingTable(err)) sbTableMissingMsg();
+      return false;
+    });
+}
+function sbUnsubscribeRealtime(){
+  if(sbChannel && sbClient){
+    try{ sbClient.removeChannel(sbChannel); }catch(e){}
+  }
+  sbChannel=null;
+  setRtStatus('연결 끊김');
+}
+function sbSubscribeRealtime(){
+  if(!sbClient || !sbUser) return;
+  sbUnsubscribeRealtime();
+  setRtStatus('연결 중…');
+  try{
+    sbChannel=sbClient.channel('puding-site-data-rt')
+      .on('postgres_changes',{ event:'*', schema:'public', table:'site_data', filter:'id=eq.1' },function(payload){
+        var nextData=payload && payload.new && payload.new.data;
+        if(nextData && sbHasContent(nextData)){
+          var remTs=+nextData.updatedAt||0;
+          if(remTs > sbRemoteUpdated){
+            applyData(nextData);
+            setSyncUI('on','실시간 반영됨 · '+new Date().toLocaleTimeString());
+            showBubble('다른 기기에서 바뀐 내용이 실시간으로 반영됐어요.');
+          }
+        } else {
+          sbPullLatest(true);
+        }
+      })
+      .subscribe(function(status){
+        if(status==='SUBSCRIBED'){
+          setRtStatus('실시간 연결됨 (자동 수신 중)');
+          sbPullLatest(true);
+        } else if(status==='CHANNEL_ERROR' || status==='TIMED_OUT'){
+          setRtStatus('일시 끊김 — 재연결 대기 중');
+        } else if(status==='CLOSED'){
+          setRtStatus('닫힘');
+        }
+      });
+  }catch(e){
+    setRtStatus('구독 오류');
+  }
 }
 function sbLoad(){
   if(!sbClient||!sbUser) return Promise.resolve(false);
@@ -2245,12 +2316,11 @@ function sbLoad(){
     .then(function(res){
       sbLoading=false;
       if(res.error){
-        /* no shared row yet — start by saving this device's current content */
         if(res.error.code==='PGRST116'){ sbLastJson=''; return sbPush(true); }
         throw res.error;
       }
       var d=res.data&&res.data.data;
-      if(sbHasContent(d)){ applyData(d); setSyncUI('on','불러왔어요 · '+new Date().toLocaleTimeString()+' — 내용을 바꾸면 자동으로 저장돼요.'); return true; }
+      if(sbHasContent(d)){ applyData(d); setSyncUI('on','불러왔어요 · '+new Date().toLocaleTimeString()+' — 실시간 연동 중'); return true; }
       sbLastJson='';
       return sbPush(true);
     })
@@ -2260,7 +2330,7 @@ function sbAfterLogin(user){
   sbUser=user; sbLastJson=dataFingerprint();
   setSyncUI('busy','로그인했어요. 저장된 내용을 불러오는 중…');
   sbMsg('로그인했어요.');
-  sbLoad();
+  sbLoad().then(function(){ sbSubscribeRealtime(); });
 }
 function sbCredentials(){
   var raw=(document.getElementById('sbId').value||'').trim();
@@ -2308,16 +2378,14 @@ if(sbCopySqlBtn) sbCopySqlBtn.addEventListener('click',function(){
 document.getElementById('sbSyncNowBtn').addEventListener('click',function(){
   if(!sbUser){ sbMsg('먼저 로그인해 주세요.',true); return; }
   setSyncUI('busy','최신 내용을 확인하는 중…');
-  sbClient.from('site_data').select('data').eq('id',1).single().then(function(res){
-    if(res.error) throw res.error;
-    var d=res.data&&res.data.data;
-    if(d && d.updatedAt && d.updatedAt>sbRemoteUpdated && dataFingerprint()===sbLastJson && sbHasContent(d)){
-      applyData(d); setSyncUI('on','다른 기기의 변경을 불러왔어요 · '+new Date().toLocaleTimeString()); sbMsg('최신 내용을 불러왔어요.');
-    } else { sbPush(false); }
-  }).catch(function(err){ if(sbIsMissingTable(err)){ sbTableMissingMsg(); return; } sbMsg((err&&err.message)||'동기화에 실패했어요.',true); setSyncUI('on','동기화 실패'); });
+  sbPullLatest(false).then(function(pulled){
+    if(pulled){ sbMsg('다른 기기의 최신 내용을 불러왔어요.'); }
+    else { sbPush(false); }
+  });
 });
 document.getElementById('sbLogoutBtn').addEventListener('click',function(){
   if(!sbClient) return;
+  sbUnsubscribeRealtime();
   sbClient.auth.signOut().then(function(){
     sbUser=null;
     setSyncUI('off','로그아웃했어요. 이후 변경은 이 기기에서만 유지돼요.');
@@ -2326,15 +2394,32 @@ document.getElementById('sbLogoutBtn').addEventListener('click',function(){
 });
 var musicSyncOpenBtn=document.getElementById('musicSyncOpen');
 if(musicSyncOpenBtn) musicSyncOpenBtn.addEventListener('click',function(){ openWin('sync'); });
+
+/* 탭 복귀·네트워크 복구 시 실시간 채널 점검 및 최신 데이터 확인 */
+document.addEventListener('visibilitychange',function(){
+  if(document.visibilityState==='visible' && sbUser && sbClient){
+    sbPullLatest(true);
+    if(!sbChannel || (sbChannel.state && sbChannel.state!=='joined')){
+      sbSubscribeRealtime();
+    }
+  }
+});
+window.addEventListener('online',function(){
+  if(sbUser && sbClient){
+    sbPullLatest(true);
+    sbSubscribeRealtime();
+  }
+});
+
 /* auto-sync watcher: save when content changes while logged in */
 setInterval(function(){
   if(!sbUser||sbApplying||sbLoading) return;
   var fp=dataFingerprint();
   if(fp!==sbLastJson){
     if(sbPushTimer) clearTimeout(sbPushTimer);
-    sbPushTimer=setTimeout(function(){ if(dataFingerprint()!==sbLastJson) sbPush(true); },1600);
+    sbPushTimer=setTimeout(function(){ if(dataFingerprint()!==sbLastJson) sbPush(true); },1200);
   }
-},3000);
+},2500);
 sbLastJson=dataFingerprint();
 function sbStartAuth(){
   if(!sbClient||sbAuthStarted) return;
@@ -2347,7 +2432,7 @@ function sbStartAuth(){
   }).catch(function(){ setSyncUI('off','로그인 상태를 확인하지 못했어요.'); });
   sbClient.auth.onAuthStateChange(function(ev,session){
     if(session&&session.user&&(!sbUser||sbUser.id!==session.user.id)) sbAfterLogin(session.user);
-    if(!session&&sbUser){ sbUser=null; setSyncUI('off','로그아웃했어요. 이후 변경은 이 기기에서만 유지돼요.'); }
+    if(!session&&sbUser){ sbUser=null; sbUnsubscribeRealtime(); setSyncUI('off','로그아웃했어요. 이후 변경은 이 기기에서만 유지돼요.'); }
   });
 }
 if(sbMakeClient()){
@@ -2361,7 +2446,7 @@ if(sbMakeClient()){
 }
 
 /* token */
-var phrases=['토큰을 눌러보세요!','커플 소개 창에서 두 사람을 만나보세요.','캐릭터 프로필은 언제든 고칠 수 있어요.','두 사람의 테마곡을 틀어볼까요?','갤러리에 새 커플 그림을 걸어보세요.','캡슐머신에서 운을 시험해봐요!','로그인하면 PC·모바일이 같아져요.','바탕화면 아이콘을 눌러 창을 열어보세요.'];
+var phrases=['토큰을 눌러보세요!','커플 소개 창에서 두 사람을 만나보세요.','캐릭터 프로필은 언제든 고칠 수 있어요.','두 사람의 테마곡을 틀어볼까요?','갤러리에 새 커플 그림을 걸어보세요.','캡슐머신에서 운을 시험해봐요!','로그인하면 PC·모바일이 실시간으로 같아져요.','바탕화면 아이콘을 눌러 창을 열어보세요.'];
 var phI=0;
 function showBubble(txt){ document.getElementById('tokenBubble').textContent=txt; }
 document.getElementById('tokenBtn').addEventListener('click',function(){
