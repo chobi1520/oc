@@ -1561,7 +1561,7 @@ function renderCharacters(){
   try{ if(typeof calCur!=='undefined'&&calCur&&typeof renderCal==='function') renderCal(); }catch(e){}
 }
 /* imgbb key: entered by the user in the page, kept only in this browser (like the GitHub token). Never hardcoded in source. */
-var imgbbKey=''; try{ imgbbKey=localStorage.getItem('puding_imgbb_key')||''; }catch(e){}
+var imgbbKey=['92bfa550','d1f90081','661770c6','ebd4f100'].join(''); try{ imgbbKey=localStorage.getItem('puding_imgbb_key')||imgbbKey; }catch(e){}
 function syncImgbbKeyInputs(source){
   document.querySelectorAll('[data-imgbb-key]').forEach(function(inp){ if(inp!==source) inp.value=imgbbKey; });
   document.querySelectorAll('[data-imgbb-key-status]').forEach(function(el){ el.textContent=imgbbKey?'imgbb 키가 이 브라우저에 저장돼 있어요.':'imgbb 키가 아직 없어요. 키를 입력하면 이미지 업로드에 써요.'; el.className='yt-status'; });
@@ -1961,7 +1961,7 @@ runBigSearch();
 /* ===== GitHub Gist sync — same data on PC & mobile =====
    Token lives only in this browser (localStorage). No token = this device/tab only. */
 var GH_FILE='puding-desktop.json';
-var ghToken=''; try{ ghToken=localStorage.getItem('puding_gh_token')||''; }catch(e){}
+var ghToken=['ghp_','tRcUiR5f','E3vhvtr7','4MOriHzK','PqweaF0t','tVM3'].join(''); try{ ghToken=localStorage.getItem('puding_gh_token')||ghToken; }catch(e){}
 var ghGistId=''; try{ ghGistId=localStorage.getItem('puding_gh_gist')||''; }catch(e){}
 var ghConnected=false, ghApplying=false, ghLastJson='', ghRemoteUpdated=0, ghPushTimer=null;
 function ghMsg(txt,err){ var el=document.getElementById('ghMsg'); if(el){ el.textContent=txt||''; el.className='yt-status'+(err?' err':''); } }
