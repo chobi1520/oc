@@ -118,10 +118,34 @@ input[type=range]{accent-color:var(--accent2);flex:1;min-height:36px}
 .cal-head button{background:#1e1e1e;border:1px solid #555;color:#eee;padding:4px 12px}
 table.cal{width:100%;border-collapse:collapse;text-align:center;font-size:13px}
 table.cal th{color:var(--muted);font-weight:600;padding:5px 0}
-table.cal td{padding:7px 0;border-radius:3px}
-table.cal td.today{background:var(--accent);color:#fff;font-weight:900}
-table.cal td.dim{opacity:.3}
-table.cal td.sun{color:#ff9d8a}
+table.cal td{padding:2px;border-radius:3px;vertical-align:top}
+table.cal td.today .cal-day{background:var(--accent);color:#fff;font-weight:900}
+table.cal td.dim{opacity:.45}
+table.cal td.sun .cal-day{color:#ff9d8a}
+table.cal td.today.sun .cal-day{color:#fff}
+table.cal td.in-period{background:rgba(232,162,180,.16)}
+table.cal td.selected{box-shadow:inset 0 0 0 2px var(--accent2);background:rgba(243,156,60,.14)}
+.cal-day{display:flex;flex-direction:column;align-items:center;gap:1px;width:100%;min-height:38px;padding:5px 0 3px;background:none;border:none;color:inherit;font-size:13px;line-height:1.2;border-radius:3px}
+.cal-day:hover,.cal-day:focus-visible{background:rgba(255,255,255,.14);outline:none}
+.cal-day .dnum{line-height:1}
+.cal-dots{display:flex;gap:3px;justify-content:center;min-height:7px}
+.cal-dots i{width:7px;height:7px;border-radius:50%;display:block}
+.cal-dots i.dot-dday{background:var(--accent2)}
+.cal-dots i.dot-post{background:var(--green-btn)}
+.cal-dots i.dot-couple{background:#e8a2b4}
+.cal-legend{display:flex;gap:10px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);margin-top:7px}
+.cal-legend i{width:8px;height:8px;border-radius:50%;display:inline-block;vertical-align:middle;margin-right:3px}
+.cal-detail{margin-top:10px;border-top:1px solid #444;padding-top:10px;text-align:left}
+.cal-detail h4{margin:0 0 2px;font-size:14px}
+.cal-detail .cal-detail-sub{color:var(--muted);font-size:12px;margin:0 0 8px}
+.cal-sec{margin:0 0 8px}
+.cal-sec> b{display:block;font-size:12px;color:var(--accent2);margin-bottom:4px}
+.cal-ev{display:flex;gap:7px;align-items:flex-start;width:100%;text-align:left;background:#1e1e1e;border:1px solid #4a4a4a;color:#eee;padding:8px 9px;margin-bottom:5px;font-size:12.5px;line-height:1.5}
+button.cal-ev:hover{background:#2c2c2c}
+.cal-ev .ev-main{flex:1;min-width:0}
+.cal-ev small{display:block;color:var(--muted)}
+.cal-ev .ev-badge{flex:none;font-weight:900;color:var(--accent2);white-space:nowrap}
+.cal-ev.done .ev-main{text-decoration:line-through;color:var(--muted)}
 
 /* clock tabs */
 .tabs{display:flex;gap:4px;margin-bottom:10px}
@@ -397,10 +421,13 @@ input[type=file].field{padding:6px;font-size:12px}
           <span class="muted" style="flex:none">대표 이모지</span><input class="field" data-f="emoji" maxlength="4" style="width:70px;flex:none;text-align:center" aria-label="대표 이모지">
           <span class="muted" style="flex:none">테마색</span><input class="field" data-f="color" type="color" style="width:70px;flex:none" aria-label="테마색">
         </div>
-        <label>캐릭터 이미지 (그림 파일 — 자동으로 적당한 크기로 줄여 저장해요)</label>
+        <label>imgbb API 키 (이 브라우저에만 저장돼요 — 페이지 소스에는 들어 있지 않아요)</label>
+        <input class="field" data-imgbb-key type="password" placeholder="imgbb API 키를 붙여넣어 주세요" autocomplete="off" aria-label="imgbb API 키">
+        <label>캐릭터 이미지 (그림 파일 — imgbb에 올려 링크로 저장해요)</label>
         <input class="field" data-f="imgfile" type="file" accept="image/*" aria-label="캐릭터 이미지 파일">
+        <p class="yt-status" data-imgbb-status aria-live="polite" style="margin:0">키를 넣고 이미지를 고른 뒤 저장을 누르면 imgbb에 업로드돼요. 키가 없거나 실패하면 이 기기에 임시로 저장해요.</p>
         <div class="form-btns">
-          <button type="submit" class="btn primary">저장</button>
+          <button type="submit" class="btn primary" data-char-save>저장</button>
           <button type="button" class="btn ghost" data-clear-img="0">이미지 지우기</button>
         </div>
       </form>
@@ -437,10 +464,13 @@ input[type=file].field{padding:6px;font-size:12px}
           <span class="muted" style="flex:none">대표 이모지</span><input class="field" data-f="emoji" maxlength="4" style="width:70px;flex:none;text-align:center" aria-label="대표 이모지">
           <span class="muted" style="flex:none">테마색</span><input class="field" data-f="color" type="color" style="width:70px;flex:none" aria-label="테마색">
         </div>
-        <label>캐릭터 이미지 (그림 파일 — 자동으로 적당한 크기로 줄여 저장해요)</label>
+        <label>imgbb API 키 (이 브라우저에만 저장돼요 — 페이지 소스에는 들어 있지 않아요)</label>
+        <input class="field" data-imgbb-key type="password" placeholder="imgbb API 키를 붙여넣어 주세요" autocomplete="off" aria-label="imgbb API 키">
+        <label>캐릭터 이미지 (그림 파일 — imgbb에 올려 링크로 저장해요)</label>
         <input class="field" data-f="imgfile" type="file" accept="image/*" aria-label="캐릭터 이미지 파일">
+        <p class="yt-status" data-imgbb-status aria-live="polite" style="margin:0">키를 넣고 이미지를 고른 뒤 저장을 누르면 imgbb에 업로드돼요. 키가 없거나 실패하면 이 기기에 임시로 저장해요.</p>
         <div class="form-btns">
-          <button type="submit" class="btn primary">저장</button>
+          <button type="submit" class="btn primary" data-char-save>저장</button>
           <button type="button" class="btn ghost" data-clear-img="1">이미지 지우기</button>
         </div>
       </form>
@@ -576,7 +606,7 @@ input[type=file].field{padding:6px;font-size:12px}
     <div class="titlebar"><span class="ttl">GitHub 연동</span><span class="wbtns"><button data-act="min" aria-label="최소화">_</button><button data-act="max" aria-label="최대화">▢</button><button data-act="close" class="close" aria-label="닫기">✕</button></span></div>
     <div class="winbody">
       <div class="sync-box"><b><span class="sync-dot" id="syncDot"></span><span id="syncState">연결 안 됨</span></b>
-      <p class="muted" id="syncDetail" style="margin:6px 0 0">토큰을 연결하면 캐릭터·커플 설정, 재생목록, 메모, D-day, 게시글, 투두가 비공개 Gist에 저장돼서, PC와 모바일에서 같은 토큰으로 열면 같은 내용이 보여요. 캐릭터 이미지는 용량을 줄여 함께 저장해요.</p></div>
+      <p class="muted" id="syncDetail" style="margin:6px 0 0">토큰을 연결하면 캐릭터·커플 설정, 재생목록, 메모, D-day, 게시글, 투두가 비공개 Gist에 저장돼서, PC와 모바일에서 같은 토큰으로 열면 같은 내용이 보여요. 캐릭터 이미지는 imgbb에 올려 그 링크만 함께 저장해요.</p></div>
       <label for="ghTokenInput" style="font-size:12px;color:var(--muted);font-weight:700">GitHub 토큰 (gist 권한 필요)</label>
       <input class="field" id="ghTokenInput" type="password" placeholder="ghp_… 또는 github_pat_…" autocomplete="off" style="margin:6px 0" aria-label="GitHub 토큰">
       <p class="muted" style="margin:0 0 8px">토큰 만드는 법: GitHub → Settings → Developer settings → Personal access tokens → <b>gist</b> 권한만 체크해서 발급. 토큰은 이 브라우저에만 저장되고 GitHub API(api.github.com)로만 보내요.</p>
@@ -587,6 +617,11 @@ input[type=file].field{padding:6px;font-size:12px}
       </div>
       <p class="yt-status" id="ghMsg"></p>
       <p class="muted">연결하면 먼저 Gist에 저장된 내용을 불러와 이 화면에 적용해요. 그 뒤로는 내용을 바꿀 때마다 자동으로 Gist에 저장돼요. 연결을 해제하면 토큰이 이 브라우저에서 지워지고, 이후 변경은 이 기기에서만 유지돼요.</p>
+      <div class="sync-box" style="margin-top:12px"><b>이미지 저장 · imgbb</b>
+      <p class="muted" style="margin:6px 0 0">캐릭터 이미지는 imgbb에 올려 링크로 저장해요. API 키는 페이지 소스에 넣지 않고, 아래나 각 캐릭터 프로필 창에서 직접 입력한 키를 이 브라우저에만 저장해서 써요.</p>
+      <label for="imgbbKeySyncInput" style="font-size:12px;color:var(--muted);font-weight:700;display:block;margin-top:8px">imgbb API 키</label>
+      <input class="field" id="imgbbKeySyncInput" data-imgbb-key type="password" placeholder="imgbb API 키를 붙여넣어 주세요" autocomplete="off" style="margin:6px 0" aria-label="imgbb API 키 (연동 창)">
+      <p class="yt-status" data-imgbb-key-status aria-live="polite" style="margin:0"></p></div>
     </div>
   </section>
 
@@ -617,7 +652,13 @@ input[type=file].field{padding:6px;font-size:12px}
     <div class="winbody">
       <div class="cal-head"><button id="calPrev" aria-label="이전 달">◀</button><b id="calTitle"></b><button id="calNext" aria-label="다음 달">▶</button></div>
       <table class="cal"><thead><tr><th class="sun" style="color:#ff9d8a">일</th><th>월</th><th>화</th><th>수</th><th>목</th><th>금</th><th>토</th></tr></thead><tbody id="calBody"></tbody></table>
+      <div class="cal-legend" aria-label="표시 범례"><span><i style="background:var(--accent2)"></i>디데이</span><span><i style="background:var(--green-btn)"></i>게시글</span><span><i style="background:#e8a2b4"></i>커플 기념일·기간</span><span>연한 분홍 칸 = 이어지는 기간</span></div>
       <p class="muted" id="calNote" style="margin-top:8px"></p>
+      <div class="cal-detail" id="calDetail" aria-live="polite">
+        <h4 id="calDetailTitle">날짜를 눌러보세요</h4>
+        <p class="cal-detail-sub" id="calDetailSub">날짜를 누르면 그날의 디데이·게시글·할 일이 여기에 표시돼요.</p>
+        <div id="calDetailBody"></div>
+      </div>
     </div>
   </section>
 
@@ -966,6 +1007,7 @@ function renderDdays(){
     document.getElementById('ddayHeroWho').textContent='가장 가까운 일정';
     document.getElementById('ddayHeroSub').textContent='아래에서 디데이를 추가해 보세요.';
   }
+  try{ if(typeof calCur!=='undefined'&&calCur&&typeof renderCal==='function') renderCal(); }catch(e){}
 }
 function resetDdayForm(){
   ddayEditingId=null;
@@ -1005,25 +1047,151 @@ document.getElementById('ddayForm').addEventListener('submit',function(e){
 });
 renderDdays();
 
-/* calendar */
+/* calendar — click a date to see its D-days, period, posts and (for today) todos */
 var calCur=new Date(); calCur.setDate(1);
+var calWeekNames=['일','월','화','수','목','금','토'];
+function calIso(y,m,d){ return y+'-'+pad(m+1)+'-'+pad(d); }
+function calTodayIso(){ var t=new Date(); return calIso(t.getFullYear(),t.getMonth(),t.getDate()); }
+var calSelected=calTodayIso();
+function calSafeArr(v){ return (typeof v!=='undefined'&&Array.isArray(v))?v:[]; }
+function calDiffDays(fromIso,toIso){
+  if(!fromIso||!toIso) return null;
+  var a=new Date(fromIso+'T00:00:00'), b=new Date(toIso+'T00:00:00');
+  if(isNaN(a)||isNaN(b)) return null;
+  return Math.round((b-a)/86400000);
+}
+function calEventsFor(iso){
+  var ev={ddayExact:[],periods:[],posts:[],coupleExact:false,couplePeriod:null,isToday:iso===calTodayIso()};
+  calSafeArr(typeof ddays!=='undefined'?ddays:null).forEach(function(item){
+    if(!item||!item.date) return;
+    if(item.date===iso) ev.ddayExact.push(item);
+    else if(item.type==='since'){
+      var dd=calDiffDays(item.date,iso);
+      if(dd!==null&&dd>0) ev.periods.push({name:item.name,start:item.date,days:dd+1,kind:'dday'});
+    }
+  });
+  var cp=(typeof couple!=='undefined'&&couple)?couple:null;
+  if(cp&&cp.since){
+    if(cp.since===iso) ev.coupleExact=true;
+    else { var cd=calDiffDays(cp.since,iso); if(cd!==null&&cd>0) ev.couplePeriod={start:cp.since,days:cd+1}; }
+  }
+  calSafeArr(typeof blogPosts!=='undefined'?blogPosts:null).forEach(function(p){ if(p&&p.date===iso) ev.posts.push(p); });
+  return ev;
+}
+function calHasMarks(ev){ return ev.ddayExact.length||ev.posts.length||ev.coupleExact; }
+function renderCalDetail(){
+  var titleEl=document.getElementById('calDetailTitle'), subEl=document.getElementById('calDetailSub'), body=document.getElementById('calDetailBody');
+  if(!titleEl||!body) return;
+  var parts=calSelected.split('-'), yy=+parts[0], mm=+parts[1]-1, dd=+parts[2];
+  var dt=new Date(yy,mm,dd);
+  var ev=calEventsFor(calSelected);
+  titleEl.textContent=yy+'년 '+(mm+1)+'월 '+dd+'일 ('+calWeekNames[dt.getDay()]+'요일)'+(ev.isToday?' · 오늘':'');
+  var total=ev.ddayExact.length+ev.posts.length+(ev.coupleExact?1:0)+ev.periods.length+(ev.couplePeriod?1:0)+(ev.isToday?calSafeArr(typeof todos!=='undefined'?todos:null).length:0);
+  subEl.textContent=total?('이 날의 일정 '+total+'건이에요.'):'이 날은 등록된 일정이 없어요.';
+  body.innerHTML='';
+  function section(label){
+    var sec=document.createElement('div'); sec.className='cal-sec';
+    var b=document.createElement('b'); b.textContent=label; sec.appendChild(b); body.appendChild(sec); return sec;
+  }
+  function evRow(sec,opts){
+    var el=document.createElement(opts.onClick?'button':'div');
+    if(opts.onClick){ el.type='button'; el.addEventListener('click',opts.onClick); }
+    el.className='cal-ev'+(opts.done?' done':'');
+    var main=document.createElement('span'); main.className='ev-main'; main.textContent=opts.title;
+    if(opts.sub){ var s=document.createElement('small'); s.textContent=opts.sub; main.appendChild(s); }
+    el.appendChild(main);
+    if(opts.badge){ var bd=document.createElement('span'); bd.className='ev-badge'; bd.textContent=opts.badge; el.appendChild(bd); }
+    sec.appendChild(el); return el;
+  }
+  function ddayBadgeFor(item,baseIso){
+    var d=calDiffDays(baseIso||calTodayIso(),item.date);
+    if(d===null) return '';
+    if(item.type==='since'){ var sd=calDiffDays(item.date,baseIso||calTodayIso()); return 'D+'+((sd!==null&&sd>=0)?(sd+1):1); }
+    return d>0?'D-'+d:d===0?'D-DAY':'D+'+Math.abs(d);
+  }
+  if(ev.ddayExact.length||ev.coupleExact){
+    var secD=section('📌 디데이 · 기념일');
+    ev.ddayExact.forEach(function(item){
+      evRow(secD,{title:(typeof substNames==='function'?substNames(item.name):item.name),sub:fmtDateKo(item.date)+(item.type==='since'?' 부터 세는 중':'')+' · 오늘 기준 '+ddayBadgeFor(item),badge:ddayBadgeFor(item,calSelected),onClick:function(){ openWin('dday'); }});
+    });
+    if(ev.coupleExact){
+      evRow(secD,{title:(typeof coupleTitle==='function'?coupleTitle():'커플')+' — 함께한 시작일',sub:fmtDateKo(calSelected)+' 부터 · 눌러서 커플 소개 열기',badge:'시작일',onClick:function(){ openWin('couple'); }});
+    }
+  }
+  if(ev.periods.length||ev.couplePeriod){
+    var secP=section('🗓️ 이어지는 기간');
+    ev.periods.forEach(function(p){
+      evRow(secP,{title:p.name,sub:fmtDateKo(p.start)+'부터 이어지는 기간 · 이 날은 '+p.days+'일째',badge:p.days+'일째',onClick:function(){ openWin('dday'); }});
+    });
+    if(ev.couplePeriod){
+      evRow(secP,{title:(typeof coupleTitle==='function'?coupleTitle():'커플')+' 함께한 기간',sub:fmtDateKo(ev.couplePeriod.start)+'부터 · 이 날은 함께한 지 '+ev.couplePeriod.days+'일째',badge:ev.couplePeriod.days+'일째',onClick:function(){ openWin('couple'); }});
+    }
+  }
+  if(ev.posts.length){
+    var secB=section('📝 이 날의 게시글');
+    ev.posts.forEach(function(p){
+      (function(post){
+        evRow(secB,{title:(post.secret?'🔒 비밀글입니다':(typeof substNames==='function'?substNames(post.title):post.title)),sub:post.cat+(post.type&&post.type!=='글'?' · '+post.type:'')+((post.tags&&post.tags.length)?' · '+post.tags.map(function(t){return '#'+t;}).join(' '):''),badge:post.cat,onClick:function(){ if(typeof openPost==='function') openPost(post.id); }});
+      })(p);
+    });
+  }
+  if(ev.isToday){
+    var tdList=calSafeArr(typeof todos!=='undefined'?todos:null);
+    var secT=section('✅ 오늘의 투두');
+    if(!tdList.length){
+      evRow(secT,{title:'등록된 투두가 없어요',sub:'투두 창에서 할 일을 추가해 보세요.',onClick:function(){ openWin('todo'); }});
+    } else {
+      tdList.forEach(function(t){ evRow(secT,{title:t.t,sub:t.done?'완료했어요':'아직 안 했어요',badge:t.done?'완료':'진행 중',done:!!t.done,onClick:function(){ openWin('todo'); }}); });
+    }
+  }
+  if(!total&&!ev.isToday){
+    var e=document.createElement('div'); e.className='empty-note'; e.textContent='디데이나 게시글이 있는 날짜에는 점이 표시돼요. 그 날짜를 누르면 여기에 내용이 나와요.'; body.appendChild(e);
+  }
+}
 function renderCal(){
   var y=calCur.getFullYear(), m=calCur.getMonth();
   document.getElementById('calTitle').textContent=y+'년 '+(m+1)+'월';
   var first=new Date(y,m,1).getDay(), days=new Date(y,m+1,0).getDate(), prevDays=new Date(y,m,0).getDate();
-  var today=new Date(), html='', cell=0;
-  html+='<tr>';
-  for(var i=first-1;i>=0;i--){ html+='<td class="dim">'+(prevDays-i)+'</td>'; cell++; }
-  for(var d=1;d<=days;d++){
-    if(cell%7===0&&cell>0) html+='</tr><tr>';
-    var isToday=(today.getFullYear()===y&&today.getMonth()===m&&today.getDate()===d);
-    var isSun=(cell%7===0);
-    html+='<td class="'+(isToday?'today':'')+(isSun&&!isToday?' sun':'')+'">'+d+'</td>'; cell++;
-  }
-  while(cell%7!==0){ html+='<td class="dim">'+(cell-days-first+1)+'</td>'; cell++; }
-  html+='</tr>';
-  document.getElementById('calBody').innerHTML=html;
-  document.getElementById('calNote').textContent=(y===2027&&m===0)?'1월 30일 - 전산회계 1급 시험일!':(y===today.getFullYear()&&m===today.getMonth())?'오늘은 '+today.getDate()+'일이에요.':'';
+  var todayIso=calTodayIso();
+  var tbody=document.getElementById('calBody'); tbody.innerHTML='';
+  var cells=[];
+  for(var i=first-1;i>=0;i--){ var pd=prevDays-i, pm=m-1, py=y; if(pm<0){pm=11;py=y-1;} cells.push({y:py,m:pm,d:pd,dim:true}); }
+  for(var d=1;d<=days;d++) cells.push({y:y,m:m,d:d,dim:false});
+  var tail=0; while(cells.length%7!==0){ tail++; var nm=m+1, ny=y; if(nm>11){nm=0;ny=y+1;} cells.push({y:ny,m:nm,d:tail,dim:true}); }
+  var row=null;
+  cells.forEach(function(c,idx){
+    if(idx%7===0){ row=document.createElement('tr'); tbody.appendChild(row); }
+    var iso=calIso(c.y,c.m,c.d);
+    var ev=calEventsFor(iso);
+    var td=document.createElement('td');
+    var cls=[];
+    if(c.dim) cls.push('dim');
+    if(iso===todayIso) cls.push('today');
+    if(idx%7===0) cls.push('sun');
+    if(iso===calSelected) cls.push('selected');
+    if(ev.periods.length||ev.couplePeriod) cls.push('in-period');
+    td.className=cls.join(' ');
+    var btn=document.createElement('button'); btn.type='button'; btn.className='cal-day';
+    btn.setAttribute('aria-label',c.y+'년 '+(c.m+1)+'월 '+c.d+'일'+(calHasMarks(ev)?' 일정 있음':'')+(iso===calSelected?' 선택됨':''));
+    btn.setAttribute('aria-pressed',iso===calSelected?'true':'false');
+    var num=document.createElement('span'); num.className='dnum'; num.textContent=c.d; btn.appendChild(num);
+    var dots=document.createElement('span'); dots.className='cal-dots';
+    if(ev.ddayExact.length){ var i1=document.createElement('i'); i1.className='dot-dday'; dots.appendChild(i1); }
+    if(ev.posts.length){ var i2=document.createElement('i'); i2.className='dot-post'; dots.appendChild(i2); }
+    if(ev.coupleExact){ var i3=document.createElement('i'); i3.className='dot-couple'; dots.appendChild(i3); }
+    btn.appendChild(dots);
+    (function(cell,cellIso){
+      btn.addEventListener('click',function(){
+        calSelected=cellIso;
+        if(cell.y!==calCur.getFullYear()||cell.m!==calCur.getMonth()){ calCur=new Date(cell.y,cell.m,1); }
+        renderCal();
+      });
+    })(c,iso);
+    td.appendChild(btn); row.appendChild(td);
+  });
+  var today=new Date();
+  document.getElementById('calNote').textContent=(y===2027&&m===0)?'1월 30일 - 전산회계 1급 시험일! 날짜를 눌러보세요.':(y===today.getFullYear()&&m===today.getMonth())?'오늘은 '+today.getDate()+'일이에요. 날짜를 누르면 그날 일정이 아래에 나와요.':'날짜를 누르면 그날 일정이 아래에 나와요.';
+  renderCalDetail();
 }
 document.getElementById('calPrev').addEventListener('click',function(){ calCur.setMonth(calCur.getMonth()-1); renderCal(); });
 document.getElementById('calNext').addEventListener('click',function(){ calCur.setMonth(calCur.getMonth()+1); renderCal(); });
@@ -1201,6 +1369,7 @@ function renderTodos(){
     li.appendChild(tg); li.appendChild(tx); li.appendChild(del); ul.appendChild(li);
   });
   document.getElementById('todoCount').textContent=done;
+  try{ if(typeof calCur!=='undefined'&&calCur&&typeof renderCal==='function') renderCal(); }catch(e){}
 }
 function addTodo(){
   var inp=document.getElementById('todoInput'); var v=inp.value.trim(); if(!v) return;
@@ -1389,7 +1558,23 @@ function renderCharacters(){
   document.getElementById('coupleRelationInput').value=couple.relation||'';
   document.getElementById('coupleQuoteInput').value=couple.quote||'';
   document.getElementById('coupleStoryInput').value=couple.story||'';
+  try{ if(typeof calCur!=='undefined'&&calCur&&typeof renderCal==='function') renderCal(); }catch(e){}
 }
+/* imgbb key: entered by the user in the page, kept only in this browser (like the GitHub token). Never hardcoded in source. */
+var imgbbKey=''; try{ imgbbKey=localStorage.getItem('puding_imgbb_key')||''; }catch(e){}
+function syncImgbbKeyInputs(source){
+  document.querySelectorAll('[data-imgbb-key]').forEach(function(inp){ if(inp!==source) inp.value=imgbbKey; });
+  document.querySelectorAll('[data-imgbb-key-status]').forEach(function(el){ el.textContent=imgbbKey?'imgbb 키가 이 브라우저에 저장돼 있어요.':'imgbb 키가 아직 없어요. 키를 입력하면 이미지 업로드에 써요.'; el.className='yt-status'; });
+}
+document.querySelectorAll('[data-imgbb-key]').forEach(function(inp){
+  inp.value=imgbbKey;
+  inp.addEventListener('input',function(){
+    imgbbKey=inp.value.trim();
+    try{ if(imgbbKey) localStorage.setItem('puding_imgbb_key',imgbbKey); else localStorage.removeItem('puding_imgbb_key'); }catch(e){}
+    syncImgbbKeyInputs(inp);
+  });
+});
+syncImgbbKeyInputs(null);
 function readImageFile(file,cb){
   if(!file) { cb(null); return; }
   var rd=new FileReader();
@@ -1407,23 +1592,67 @@ function readImageFile(file,cb){
   rd.onerror=function(){ cb(null); };
   rd.readAsDataURL(file);
 }
+function setCharImgStatus(form,txt,isErr){
+  if(!form) return;
+  var el=form.querySelector('[data-imgbb-status]');
+  if(el){ el.textContent=txt||''; el.className='yt-status'+(isErr?' err':''); }
+}
+function uploadToImgbb(dataUrl,cb){
+  var base64=String(dataUrl||'').split(',')[1]||'';
+  if(!base64){ cb(null,new Error('업로드할 이미지가 없어요.')); return; }
+  if(!imgbbKey){ cb(null,new Error('imgbb API 키가 없어요. 캐릭터 창에서 키를 먼저 입력해 주세요.')); return; }
+  var fd=new FormData();
+  fd.append('key',imgbbKey);
+  fd.append('image',base64);
+  fd.append('name','puding-character-'+Date.now());
+  fetch('https://api.imgbb.com/1/upload',{method:'POST',body:fd})
+    .then(function(r){ return r.json().then(function(j){ return {ok:r.ok,json:j}; }); })
+    .then(function(res){
+      var url=res.json&&res.json.data&&(res.json.data.url||res.json.data.display_url||res.json.data.image&&res.json.data.image.url);
+      if(res.ok&&res.json&&res.json.success&&url) cb(url,null);
+      else {
+        var msg=(res.json&&res.json.error&&res.json.error.message)||(res.json&&res.json.status_txt)||'imgbb 업로드에 실패했어요.';
+        cb(null,new Error(msg));
+      }
+    })
+    .catch(function(err){ cb(null,err); });
+}
+function handleCharImageUpload(file,form,cb){
+  readImageFile(file,function(dataUrl){
+    if(!dataUrl){ cb(null,'이미지를 읽지 못했어요. 다른 파일을 골라보세요.',true); return; }
+    setCharImgStatus(form,'imgbb에 업로드하는 중… 잠시만 기다려 주세요.',false);
+    uploadToImgbb(dataUrl,function(url,err){
+      if(url) cb(url,'imgbb에 업로드했어요. 이미지 링크로 저장돼요.',false);
+      else cb(dataUrl,'imgbb 업로드에 실패해서 이 기기에만 저장했어요. ('+((err&&err.message)||'네트워크 오류')+')',true);
+    });
+  });
+}
 document.querySelectorAll('[data-char-form]').forEach(function(form){
   form.addEventListener('submit',function(e){
     e.preventDefault();
     var idx=+form.dataset.charForm, c=characters[idx];
     var fileInp=form.querySelector('[data-f="imgfile"]');
-    function save(imgData){
+    var saveBtn=form.querySelector('[data-char-save]');
+    function save(imgData,statusMsg,isErr){
       form.querySelectorAll('[data-f]').forEach(function(inp){
         var f=inp.dataset.f; if(f==='imgfile') return;
         c[f]=inp.value.trim();
       });
       if(!c.name) c.name=idx===0?'캐릭터 A':'캐릭터 B';
       if(imgData) c.img=imgData;
+      if(saveBtn){ saveBtn.disabled=false; saveBtn.textContent='저장'; }
       renderCharacters();
+      /* renderCharacters refills the form (and resets the status line), so set the status after it */
+      if(statusMsg) setCharImgStatus(form,statusMsg,isErr);
+      if(fileInp) fileInp.value='';
       if(typeof renderBlogAll==='function') renderBlogAll();
-      showBubble(c.name+' 프로필을 저장했어요.');
+      showBubble(statusMsg||(c.name+' 프로필을 저장했어요.'));
     }
-    if(fileInp && fileInp.files && fileInp.files[0]) readImageFile(fileInp.files[0],save);
+    if(fileInp && fileInp.files && fileInp.files[0]){
+      if(saveBtn){ saveBtn.disabled=true; saveBtn.textContent='업로드 중…'; }
+      setCharImgStatus(form,'이미지를 준비하는 중…',false);
+      handleCharImageUpload(fileInp.files[0],form,function(imgData,statusMsg,isErr){ save(imgData,statusMsg,isErr); });
+    }
     else save(null);
   });
 });
@@ -1724,6 +1953,7 @@ function openPost(id){
 function renderBlogAll(){
   renderChips(); renderPostsList(); renderBoard(); renderNotices(); renderGallery(); renderTags();
   if(document.getElementById('bigSearchInput').value.trim()) runBigSearch();
+  try{ if(typeof calCur!=='undefined'&&calCur&&typeof renderCal==='function') renderCal(); }catch(e){}
 }
 renderBlogAll();
 runBigSearch();
