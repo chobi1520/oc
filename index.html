@@ -146,7 +146,30 @@ table.cal td.sun{color:#ff9d8a}
 .gal-item{aspect-ratio:1.2;border:2px solid #161616;display:grid;place-items:center;font-size:34px;text-align:center;padding:6px}
 .post-row{display:block;width:100%;text-align:left;background:none;border:none;border-bottom:1px solid #3d3d3d;color:#eee;padding:11px 4px;font-size:13.5px}
 .post-row small{display:block;color:var(--muted);margin-top:2px}
-textarea.memo{width:100%;min-height:150px;background:#171717;border:1px solid #555;color:#eee;padding:10px;border-radius:3px;resize:vertical;line-height:1.6}
+textarea.memo{width:100%;min-height:118px;background:#171717;border:1px solid #555;color:#eee;padding:10px;border-radius:3px;resize:vertical;line-height:1.6}
+.field{width:100%;background:#171717;border:1px solid #555;color:#eee;padding:9px;border-radius:3px;min-height:38px}
+.field:focus,.memo:focus{outline:2px solid var(--accent2);outline-offset:0}
+.crud-form{display:flex;flex-direction:column;gap:6px;background:#222;border:1px solid #444;padding:10px;margin-top:12px}
+.crud-form label{font-size:12px;color:var(--muted);font-weight:700}
+.crud-form .form-btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
+.btn.danger{background:#6e2a22;border-color:#a5503f}
+.btn.ghost{background:transparent}
+.memo-list{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+.memo-item{display:flex;gap:6px;align-items:stretch}
+.memo-open{flex:1;min-width:0;text-align:left;background:#1e1e1e;border:1px solid #4a4a4a;color:#eee;padding:9px 10px}
+.memo-open:hover{background:#2c2c2c}
+.memo-open.active{border-color:var(--accent2);background:#2c2418}
+.memo-open b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.memo-open small{display:block;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.mini-btn{flex:none;width:38px;min-height:38px;background:#1e1e1e;border:1px solid #555;color:#ccc;font-size:14px;padding:0}
+.mini-btn:hover{background:#3a3a3a;color:#fff}
+.mini-btn.confirm{background:#b03a2e;border-color:#222;color:#fff;width:auto;padding:0 10px;font-size:12px;font-weight:800}
+.memo-editor-head{display:flex;gap:6px;align-items:center}
+.memo-editor-head .field{flex:1;min-width:0;font-weight:700}
+.dday-row .dday-info{flex:1;min-width:0}
+.dday-row .dday-info small{display:block;color:var(--muted);font-size:11.5px}
+.dday-row{align-items:center}
+.empty-note{border:1px dashed #555;color:var(--muted);padding:14px 10px;text-align:center;font-size:12.5px}
 .profile-box{display:flex;gap:12px;align-items:center}
 .avatar{width:74px;height:74px;flex:none;border:2px solid #161616;background:#f6e3b4;display:grid;place-items:center;font-size:40px}
 
@@ -284,11 +307,22 @@ textarea.memo{width:100%;min-height:150px;background:#171717;border:1px solid #5
   <section class="window green" id="win-dday" data-title="D-day" style="right:26px;top:47%;width:320px">
     <div class="titlebar"><span class="ttl">D-day</span><span class="wbtns"><button data-act="min" aria-label="최소화">_</button><button data-act="max" aria-label="최대화">▢</button><button data-act="close" class="close" aria-label="닫기">✕</button></span></div>
     <div class="winbody">
-      <div class="dday-hero"><div class="who">JEONSAN ACCOUNTING LV.1</div><div class="num" id="ddayMain">D-?</div><div style="font-size:12px;opacity:.85">2027. 01. 30 제130회 시험</div></div>
-      <div class="dday-row"><span>슈퍼단간론파 2x2 발매</span><b data-dday="2027-01-14">D-?</b></div>
-      <div class="dday-row"><span>페르소나4 리바이벌 (PC)</span><b data-dday="2027-02-18">D-?</b></div>
-      <div class="dday-row"><span>페르소나4 리바이벌 (스위치2)</span><b data-dday="2027-05-20">D-?</b></div>
-      <div class="dday-row"><span>함께한 날 (2026. 12. 14부터)</span><b id="plusDay">D+1</b></div>
+      <div class="dday-hero"><div class="who" id="ddayHeroWho">가장 가까운 일정</div><div class="num" id="ddayMain">D-?</div><div style="font-size:12px;opacity:.85" id="ddayHeroSub">일정을 불러오는 중…</div></div>
+      <div id="ddayList"></div>
+      <form class="crud-form" id="ddayForm">
+        <label for="ddayNameInput" id="ddayFormTitle">새 디데이 추가</label>
+        <input class="field" id="ddayNameInput" placeholder="이름 (예: 생일, 시험일)" maxlength="40" autocomplete="off">
+        <input class="field" id="ddayDateInput" type="date" aria-label="날짜">
+        <select class="field" id="ddayTypeInput" aria-label="세기 방식">
+          <option value="until">목표일까지 세기 (D-)</option>
+          <option value="since">시작일부터 세기 (D+)</option>
+        </select>
+        <div class="form-btns">
+          <button type="submit" class="btn primary" id="ddaySaveBtn">추가하기</button>
+          <button type="button" class="btn ghost" id="ddayCancelBtn" hidden>취소</button>
+        </div>
+        <p class="muted" style="margin:0">목록의 ✎를 누르면 수정, ✕를 누르면 삭제할 수 있어요. 바꾼 내용은 이 탭을 열어둔 동안 유지돼요.</p>
+      </form>
     </div>
   </section>
 
@@ -359,11 +393,18 @@ textarea.memo{width:100%;min-height:150px;background:#171717;border:1px solid #5
   <section class="window" id="win-memo" data-title="메모장" style="left:44%;top:52%;width:330px">
     <div class="titlebar"><span class="ttl">메모장</span><span class="wbtns"><button data-act="min" aria-label="최소화">_</button><button data-act="max" aria-label="최대화">▢</button><button data-act="close" class="close" aria-label="닫기">✕</button></span></div>
     <div class="winbody">
-      <textarea class="memo" id="memoText" placeholder="여기에 메모를 적어보세요…">오늘의 메모
-- 전산회계 분개 30문제 풀기
-- 그림: 투시 연습
-- 푸딩 데스크톱 꾸미기</textarea>
-      <div class="rowflex" style="margin-top:8px"><button class="btn" id="memoDown">메모 내려받기 (.txt)</button><span class="muted">창을 닫으면 사라져요. 필요한 건 내려받아 두세요.</span></div>
+      <div class="memo-list" id="memoList" aria-label="메모 목록"></div>
+      <div class="memo-editor-head">
+        <input class="field" id="memoTitleInput" placeholder="메모 제목" maxlength="40" aria-label="메모 제목" autocomplete="off">
+        <button class="btn primary" id="memoNewBtn" type="button">새 메모</button>
+      </div>
+      <textarea class="memo" id="memoText" placeholder="여기에 메모를 적어보세요…" style="margin-top:6px" aria-label="메모 내용"></textarea>
+      <div class="rowflex" style="margin-top:8px">
+        <button class="btn primary" id="memoSaveBtn" type="button">저장</button>
+        <button class="btn" id="memoDown" type="button">내려받기 (.txt)</button>
+        <span class="muted" id="memoStatus">메모를 골라서 고치거나, 새 메모를 써보세요.</span>
+      </div>
+      <p class="muted" style="margin-top:6px">목록에서 메모를 누르면 아래에 열려요. 🗑를 누르면 삭제할 수 있고, 바꾼 내용은 이 탭을 열어둔 동안 유지돼요. 오래 둘 메모는 내려받아 두세요.</p>
     </div>
   </section>
 
@@ -562,15 +603,112 @@ document.getElementById('swStart').addEventListener('click',function(){
 });
 document.getElementById('swReset').addEventListener('click',function(){ if(swInt){clearInterval(swInt);swInt=null;document.getElementById('swStart').textContent='시작';} swT=0; swRender(); });
 
-/* D-day */
-function dday(target){
+/* D-day — add / edit / delete (in this tab) */
+function ddayDiff(target){
   var t=new Date(target+'T00:00:00'); var today=new Date(); today.setHours(0,0,0,0);
-  var d=Math.round((t-today)/86400000);
+  return Math.round((t-today)/86400000);
+}
+function ddayLabelFixed(item){
+  var d=ddayDiff(item.date);
+  if(item.type==='since'){ return d<=0 ? 'D+'+(Math.abs(d)+1) : 'D+1'; }
   return d>0?'D-'+d : d===0?'D-DAY':'D+'+Math.abs(d);
 }
-document.getElementById('ddayMain').textContent=dday('2027-01-30');
-document.querySelectorAll('[data-dday]').forEach(function(el){ el.textContent=dday(el.dataset.dday); });
-(function(){ var s=new Date('2026-12-14T00:00:00'), t=new Date(); t.setHours(0,0,0,0); document.getElementById('plusDay').textContent='D+'+(Math.round((t-s)/86400000)+1); })();
+function fmtDateKo(iso){
+  var p=iso.split('-'); if(p.length!==3) return iso;
+  return p[0]+'. '+p[1]+'. '+p[2];
+}
+var ddays=[
+  {id:1,name:'전산회계 1급 제130회 시험',date:'2027-01-30',type:'until'},
+  {id:2,name:'슈퍼단간론파 2x2 발매',date:'2027-01-14',type:'until'},
+  {id:3,name:'페르소나4 리바이벌 (PC)',date:'2027-02-18',type:'until'},
+  {id:4,name:'페르소나4 리바이벌 (스위치2)',date:'2027-05-20',type:'until'},
+  {id:5,name:'함께한 날',date:'2026-12-14',type:'since'}
+];
+var ddayNextId=6, ddayEditingId=null, ddayPendingDelete=null;
+function renderDdays(){
+  var box=document.getElementById('ddayList'); box.innerHTML='';
+  if(!ddays.length){
+    var empty=document.createElement('div'); empty.className='empty-note'; empty.textContent='등록된 디데이가 없어요. 아래에서 새로 추가해 보세요.';
+    box.appendChild(empty);
+  }
+  ddays.forEach(function(item){
+    var row=document.createElement('div'); row.className='dday-row';
+    var info=document.createElement('span'); info.className='dday-info';
+    var nm=document.createElement('span'); nm.textContent=item.name;
+    var dt=document.createElement('small'); dt.textContent=fmtDateKo(item.date)+(item.type==='since'?' 부터':'');
+    info.appendChild(nm); info.appendChild(dt);
+    var badge=document.createElement('b'); badge.textContent=ddayLabelFixed(item);
+    var edit=document.createElement('button'); edit.className='mini-btn'; edit.type='button'; edit.textContent='✎'; edit.setAttribute('aria-label',item.name+' 수정');
+    edit.addEventListener('click',function(){ startEditDday(item.id); });
+    var del=document.createElement('button'); del.type='button'; del.setAttribute('aria-label',item.name+' 삭제');
+    if(ddayPendingDelete===item.id){ del.className='mini-btn confirm'; del.textContent='정말 삭제?'; }
+    else { del.className='mini-btn'; del.textContent='✕'; }
+    del.addEventListener('click',function(){
+      if(ddayPendingDelete===item.id){
+        ddays=ddays.filter(function(x){return x.id!==item.id;});
+        ddayPendingDelete=null;
+        if(ddayEditingId===item.id) resetDdayForm();
+        renderDdays();
+      } else { ddayPendingDelete=item.id; renderDdays(); }
+    });
+    row.appendChild(info); row.appendChild(badge); row.appendChild(edit); row.appendChild(del);
+    box.appendChild(row);
+  });
+  /* hero: nearest upcoming 'until' item, else first item */
+  var hero=null, best=null;
+  ddays.forEach(function(item){
+    if(item.type!=='until') return;
+    var d=ddayDiff(item.date);
+    if(d>=0 && (best===null || d<best)){ best=d; hero=item; }
+  });
+  if(!hero && ddays.length) hero=ddays[0];
+  if(hero){
+    document.getElementById('ddayMain').textContent=ddayLabelFixed(hero);
+    document.getElementById('ddayHeroWho').textContent=hero.name;
+    document.getElementById('ddayHeroSub').textContent=fmtDateKo(hero.date)+(hero.type==='since'?' 부터':'');
+  } else {
+    document.getElementById('ddayMain').textContent='D-?';
+    document.getElementById('ddayHeroWho').textContent='가장 가까운 일정';
+    document.getElementById('ddayHeroSub').textContent='아래에서 디데이를 추가해 보세요.';
+  }
+}
+function resetDdayForm(){
+  ddayEditingId=null;
+  document.getElementById('ddayNameInput').value='';
+  document.getElementById('ddayDateInput').value='';
+  document.getElementById('ddayTypeInput').value='until';
+  document.getElementById('ddaySaveBtn').textContent='추가하기';
+  document.getElementById('ddayFormTitle').textContent='새 디데이 추가';
+  document.getElementById('ddayCancelBtn').hidden=true;
+}
+function startEditDday(id){
+  var item=ddays.filter(function(x){return x.id===id;})[0]; if(!item) return;
+  ddayEditingId=id; ddayPendingDelete=null;
+  document.getElementById('ddayNameInput').value=item.name;
+  document.getElementById('ddayDateInput').value=item.date;
+  document.getElementById('ddayTypeInput').value=item.type;
+  document.getElementById('ddaySaveBtn').textContent='수정 저장';
+  document.getElementById('ddayFormTitle').textContent='디데이 수정 중';
+  document.getElementById('ddayCancelBtn').hidden=false;
+  renderDdays();
+  document.getElementById('ddayNameInput').focus();
+}
+document.getElementById('ddayCancelBtn').addEventListener('click',function(){ resetDdayForm(); });
+document.getElementById('ddayForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  var name=document.getElementById('ddayNameInput').value.trim();
+  var date=document.getElementById('ddayDateInput').value;
+  var type=document.getElementById('ddayTypeInput').value;
+  if(!name || !date){ showBubble('디데이 이름과 날짜를 모두 입력해 주세요.'); return; }
+  if(ddayEditingId!==null){
+    ddays.forEach(function(x){ if(x.id===ddayEditingId){ x.name=name; x.date=date; x.type=type; } });
+  } else {
+    ddays.push({id:ddayNextId++,name:name,date:date,type:type});
+  }
+  ddayPendingDelete=null;
+  resetDdayForm(); renderDdays();
+});
+renderDdays();
 
 /* calendar */
 var calCur=new Date(); calCur.setDate(1);
@@ -694,12 +832,81 @@ document.getElementById('gameStart').addEventListener('click',function(){
   },1000);
 });
 
-/* memo download */
+/* memo — multiple notes, add / edit / delete (in this tab) */
+var memos=[
+  {id:1,title:'오늘의 메모',body:'- 전산회계 분개 30문제 풀기\n- 그림: 투시 연습\n- 푸딩 데스크톱 꾸미기'},
+  {id:2,title:'미국 여행 계획',body:'2028년, 약 2주 일정\n- 캘리포니아 디즈니랜드\n- 뉴욕\n날짜는 유연하게 정하기'},
+  {id:3,title:'공부 메모',body:'2020년 교재 기준이라 부가가치세는 최신 기출로 기준 맞추기.\n회계원리·원가회계는 그대로 써도 괜찮음.'}
+];
+var memoNextId=4, memoSelectedId=null, memoPendingDelete=null;
+function memoStatus(txt){ document.getElementById('memoStatus').textContent=txt; }
+function renderMemos(){
+  var box=document.getElementById('memoList'); box.innerHTML='';
+  if(!memos.length){
+    var empty=document.createElement('div'); empty.className='empty-note'; empty.textContent='메모가 없어요. “새 메모”를 눌러 첫 메모를 써보세요.';
+    box.appendChild(empty); return;
+  }
+  memos.forEach(function(m){
+    var wrap=document.createElement('div'); wrap.className='memo-item';
+    var open=document.createElement('button'); open.type='button';
+    open.className='memo-open'+(m.id===memoSelectedId?' active':'');
+    var b=document.createElement('b'); b.textContent=m.title||'제목 없는 메모';
+    var s=document.createElement('small'); s.textContent=(m.body||'').split('\n')[0]||'내용 없음';
+    open.appendChild(b); open.appendChild(s);
+    open.addEventListener('click',function(){ selectMemo(m.id); });
+    var del=document.createElement('button'); del.type='button'; del.setAttribute('aria-label',m.title+' 삭제');
+    if(memoPendingDelete===m.id){ del.className='mini-btn confirm'; del.textContent='정말 삭제?'; }
+    else { del.className='mini-btn'; del.textContent='🗑'; }
+    del.addEventListener('click',function(){
+      if(memoPendingDelete===m.id){
+        memos=memos.filter(function(x){return x.id!==m.id;});
+        memoPendingDelete=null;
+        if(memoSelectedId===m.id){ memoSelectedId=memos.length?memos[0].id:null; loadMemoEditor(); }
+        renderMemos(); memoStatus('메모를 삭제했어요.');
+      } else { memoPendingDelete=m.id; renderMemos(); }
+    });
+    wrap.appendChild(open); wrap.appendChild(del); box.appendChild(wrap);
+  });
+}
+function loadMemoEditor(){
+  var titleEl=document.getElementById('memoTitleInput'), bodyEl=document.getElementById('memoText');
+  var m=memos.filter(function(x){return x.id===memoSelectedId;})[0];
+  if(m){ titleEl.value=m.title; bodyEl.value=m.body; }
+  else { titleEl.value=''; bodyEl.value=''; }
+}
+function selectMemo(id){
+  memoSelectedId=id; memoPendingDelete=null;
+  loadMemoEditor(); renderMemos();
+}
+document.getElementById('memoNewBtn').addEventListener('click',function(){
+  memoSelectedId=null; memoPendingDelete=null;
+  loadMemoEditor(); renderMemos();
+  memoStatus('새 메모를 쓰는 중이에요. 제목과 내용을 적고 저장을 눌러주세요.');
+  document.getElementById('memoTitleInput').focus();
+});
+document.getElementById('memoSaveBtn').addEventListener('click',function(){
+  var title=document.getElementById('memoTitleInput').value.trim();
+  var body=document.getElementById('memoText').value;
+  if(!title && !body.trim()){ memoStatus('제목이나 내용을 먼저 적어주세요.'); return; }
+  if(!title) title='제목 없는 메모';
+  if(memoSelectedId!==null){
+    memos.forEach(function(x){ if(x.id===memoSelectedId){ x.title=title; x.body=body; } });
+    memoStatus('메모를 수정했어요.');
+  } else {
+    var nm={id:memoNextId++,title:title,body:body};
+    memos.unshift(nm); memoSelectedId=nm.id;
+    memoStatus('새 메모를 저장했어요.');
+  }
+  memoPendingDelete=null; renderMemos();
+});
 document.getElementById('memoDown').addEventListener('click',function(){
-  var blob=new Blob([document.getElementById('memoText').value],{type:'text/plain;charset=utf-8'});
-  var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='puding-memo.txt'; a.click();
+  var title=document.getElementById('memoTitleInput').value.trim()||'puding-memo';
+  var text=(title? title+'\n\n':'')+document.getElementById('memoText').value;
+  var blob=new Blob([text],{type:'text/plain;charset=utf-8'});
+  var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=title.replace(/[\\/:*?"<>|]/g,'_')+'.txt'; a.click();
   setTimeout(function(){ URL.revokeObjectURL(a.href); },2000);
 });
+memoSelectedId=memos[0].id; loadMemoEditor(); renderMemos();
 
 /* token */
 var phrases=['토큰을 눌러보세요!','오늘도 공부 화이팅!','푸딩 하나 먹고 시작할까요?','전산회계 1급, 할 수 있어요!','그림 연습도 잊지 마세요.','캡슐머신에서 운을 시험해봐요!','타이머 25분, 집중해봐요.','바탕화면 아이콘을 눌러 창을 열어보세요.'];
