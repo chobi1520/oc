@@ -21,6 +21,13 @@ body{margin:0;font-family:"Galmuri11","Galmuri14","Malgun Gothic","Apple SD Goth
 button{font-family:inherit;cursor:pointer;min-height:36px}
 input,textarea,select{font-family:inherit}
 
+
+/* ===== LOGIN GATE (MANDATORY LOGIN BEFORE USING SITE) ===== */
+#loginGate{position:fixed;inset:0;z-index:2000;background:rgba(16,19,14,.92);display:flex;align-items:center;justify-content:center;padding:16px}
+#loginGate.unlocked{display:none}
+.gate-card{width:100%;max-width:370px;background:var(--panel);border:2px solid var(--line);box-shadow:6px 6px 0 rgba(0,0,0,.55);padding:16px}
+.gate-head{background:linear-gradient(180deg,var(--title-a),var(--title-b));color:#fff;padding:10px 12px;margin:-16px -16px 14px;border-bottom:2px solid var(--line);font-weight:900;font-size:15px;display:flex;align-items:center;gap:8px}
+
 /* ===== DESKTOP ===== */
 #desktop{position:fixed;inset:0;background-color:var(--wall);background-image:
   radial-gradient(rgba(255,255,255,.55) 1px, transparent 1.6px),
@@ -321,6 +328,23 @@ input[type=file].field{padding:6px;font-size:12px}
 </head>
 <body>
 <div id="desktop">
+  <!-- 로그인 필수 게이트 오버레이 -->
+  <div id="loginGate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+    <div class="gate-card">
+      <div class="gate-head" id="gateTitle">🔐 푸딩 데스크톱 · 로그인</div>
+      <p class="muted" style="margin-top:0">로그인한 사용자만 사이트를 이용할 수 있습니다. 아이디와 비밀번호를 입력해 주세요.</p>
+      <label for="gateId" style="font-size:12px;color:var(--muted);font-weight:700;display:block">아이디</label>
+      <input class="field" id="gateId" type="text" placeholder="아이디 (예: puding)" autocomplete="username" autocapitalize="none" spellcheck="false" style="margin:6px 0">
+      <label for="gatePassword" style="font-size:12px;color:var(--muted);font-weight:700;display:block">비밀번호</label>
+      <input class="field" id="gatePassword" type="password" placeholder="비밀번호 (6자 이상)" autocomplete="current-password" style="margin:6px 0">
+      <div class="rowflex" style="margin-top:8px">
+        <button class="btn primary" id="gateLoginBtn" type="button" style="flex:1">로그인</button>
+        <button class="btn" id="gateSignupBtn" type="button">회원가입</button>
+      </div>
+      <p class="yt-status" id="gateMsg" style="margin-top:8px"></p>
+    </div>
+  </div>
+
 
   <div class="wall-info"><b id="wallCouple">캐릭터 1 × 캐릭터 2</b><br><span>OUR ORIGINAL COUPLE</span><br><span id="wallDate">DATE&nbsp; ----.--.--</span></div>
 
@@ -1270,15 +1294,22 @@ function loadFullHtmlEditor(){
   if(ta) ta.value=getSerializedHtml();
 }
 
-document.querySelectorAll('#ownerCodeTabs button').forEach(function(btn){
-  btn.addEventListener('click',function(){
-    var target=btn.dataset.codetab;
-    document.querySelectorAll('#ownerCodeTabs button').forEach(function(b){ b.classList.toggle('on',b===btn); });
-    document.querySelectorAll('[data-codepane]').forEach(function(p){ p.hidden = p.dataset.codepane!==target; });
-    if(target==='fullhtml') loadFullHtmlEditor();
-    if(target==='menucode') loadSelectedMenuCode();
+function switchSecretTab(target){
+  var panes=document.querySelectorAll('#win-secret-code [data-codepane]');
+  var btns=document.querySelectorAll('#ownerCodeTabs button');
+  btns.forEach(function(b){ b.classList.toggle('on',b.dataset.codetab===target); });
+  panes.forEach(function(p){
+    var match=(p.dataset.codepane===target);
+    p.hidden=!match;
+    p.style.display=match?'flex':'none';
   });
+  if(target==='fullhtml') loadFullHtmlEditor();
+  if(target==='menucode') loadSelectedMenuCode();
+}
+document.querySelectorAll('#ownerCodeTabs button').forEach(function(btn){
+  btn.addEventListener('click',function(){ switchSecretTab(btn.dataset.codetab); });
 });
+switchSecretTab('menucode');
 document.getElementById('ownerMenuSelect').addEventListener('change',loadSelectedMenuCode);
 
 document.getElementById('ownerApplyMenuCodeBtn').addEventListener('click',function(){
@@ -2545,7 +2576,25 @@ function updateOwnerPrivileges(){
   renderStartSub();
 }
 
-function sbMsg(txt,err){ var el=document.getElementById('sbMsg'); if(el){ el.textContent=txt||''; el.className='yt-status'+(err?' err':''); } }
+function applyLoginGate(){
+  var gate=document.getElementById('loginGate');
+  if(!gate) return;
+  if(sbUser){
+    gate.classList.add('unlocked');
+    gate.style.display='none';
+  } else {
+    gate.classList.remove('unlocked');
+    gate.style.display='flex';
+  }
+}
+
+function sbMsg(txt,err){
+  ['sbMsg','gateMsg'].forEach(function(id){
+    var el=document.getElementById(id);
+    if(el){ el.textContent=txt||''; el.className='yt-status'+(err?' err':''); }
+  });
+}
+
 function setSyncUI(state,detail){
   var dot=document.getElementById('syncDot'), st=document.getElementById('syncState'), dt=document.getElementById('syncDetail');
   var mdot=document.getElementById('musicSyncDot'), mtxt=document.getElementById('musicSyncText');
@@ -2560,6 +2609,7 @@ function setSyncUI(state,detail){
   var lo=document.getElementById('sbLogoutBtn'); if(lo) lo.style.display=sbUser?'':'none';
   var li=document.getElementById('sbLoginBtn'); if(li) li.style.display=sbUser?'none':'';
   var su=document.getElementById('sbSignupBtn'); if(su) su.style.display=sbUser?'none':'';
+  applyLoginGate();
   updateOwnerPrivileges();
 }
 
@@ -2647,33 +2697,77 @@ function sbAfterLogin(user){
   sbUser=user; sbLastJson=dataFingerprint();
   setSyncUI('busy','로그인했어요. 데이터를 불러오는 중…');
   sbMsg('로그인했어요.');
-  sbLoad();
+  var isMob=window.innerWidth<=640; if(!document.querySelector('.window.open')){ openWin('couple'); if(!isMob){ openWin('gallery'); openWin('music'); } focusWin('couple'); } sbLoad();
 }
-function sbCredentials(){
-  var raw=(document.getElementById('sbId').value||'').trim().toLowerCase();
-  var pw=document.getElementById('sbPassword').value||'';
+function ensureSbClientReady(){
+  if(sbClient) return true;
+  if(window.supabase && window.supabase.createClient){
+    sbClient=window.supabase.createClient(SB_URL,SB_KEY);
+    return true;
+  }
+  return false;
+}
+
+function readCredsFrom(idElId,pwElId){
+  var idEl=document.getElementById(idElId), pwEl=document.getElementById(pwElId);
+  var raw=((idEl?idEl.value:'')||'').trim().toLowerCase();
+  var pw=(pwEl?pwEl.value:'')||'';
   if(!raw||!pw){ sbMsg('아이디와 비밀번호를 입력해 주세요.',true); return null; }
   if(raw.indexOf('@')>-1) raw=raw.split('@')[0];
-  if(!/^[a-z0-9._-]{3,30}$/.test(raw)){ sbMsg('아이디 형식을 확인해 주세요.',true); return null; }
-  if(!sbClient){ sbMsg('Supabase 연결 라이브러리가 아직 로드되지 않았습니다.',true); return null; }
+  if(!/^[a-z0-9._-]{3,30}$/.test(raw)){ sbMsg('아이디는 영문 소문자, 숫자, . _ - (3~30자)로 입력해 주세요.',true); return null; }
+  if(!ensureSbClientReady()){ sbMsg('연결 라이브러리를 불러오는 중입니다. 잠시 후 다시 눌러주세요.',true); return null; }
   return {email:raw+ID_DOMAIN,password:pw};
 }
-document.getElementById('sbLoginBtn').addEventListener('click',function(){
-  var c=sbCredentials(); if(!c) return;
+
+function handleLoginSubmit(idElId,pwElId){
+  var c=readCredsFrom(idElId,pwElId); if(!c) return;
   setSyncUI('busy','로그인 중…');
+  sbMsg('로그인 요청 중…');
   sbClient.auth.signInWithPassword(c).then(function(res){
-    if(res.error){ setSyncUI('off','로그인 실패'); sbMsg(res.error.message||'아이디/비밀번호를 확인해 주세요.',true); return; }
-    document.getElementById('sbPassword').value='';
+    if(res.error){
+      setSyncUI('off','로그인 실패');
+      sbMsg('로그인 실패: '+(res.error.message||'아이디와 비밀번호를 확인해 주세요.'),true);
+      return;
+    }
+    var gpw=document.getElementById('gatePassword'); if(gpw) gpw.value='';
+    var spw=document.getElementById('sbPassword'); if(spw) spw.value='';
     sbAfterLogin(res.data.user);
+  }).catch(function(err){
+    setSyncUI('off','로그인 오류');
+    sbMsg('로그인 중 오류가 발생했습니다: '+((err&&err.message)||err),true);
   });
-});
-document.getElementById('sbSignupBtn').addEventListener('click',function(){
-  var c=sbCredentials(); if(!c) return;
+}
+
+function handleSignupSubmit(idElId,pwElId){
+  var c=readCredsFrom(idElId,pwElId); if(!c) return;
+  if(c.password.length<6){ sbMsg('비밀번호는 6자 이상으로 입력해 주세요.',true); return; }
+  setSyncUI('busy','회원가입 중…');
+  sbMsg('회원가입 처리 중…');
   sbClient.auth.signUp(c).then(function(res){
-    if(res.error){ sbMsg(res.error.message||'가입 실패',true); return; }
-    if(res.data&&res.data.user) sbAfterLogin(res.data.user);
+    if(res.error){
+      setSyncUI('off','가입 실패');
+      sbMsg('가입 실패: '+(res.error.message||'다시 시도해 주세요.'),true);
+      return;
+    }
+    if(res.data&&res.data.session&&res.data.user){
+      var gpw=document.getElementById('gatePassword'); if(gpw) gpw.value='';
+      var spw=document.getElementById('sbPassword'); if(spw) spw.value='';
+      sbAfterLogin(res.data.user);
+    } else {
+      setSyncUI('off','이메일 확인 설정 확인 필요');
+      sbMsg('가입은 접수됐으나 바로 로그인되지 않았습니다. Supabase에서 Confirm email을 끄고 다시 시도해 주세요.',true);
+    }
+  }).catch(function(err){
+    setSyncUI('off','가입 오류');
+    sbMsg('가입 중 오류가 발생했습니다: '+((err&&err.message)||err),true);
   });
-});
+}
+
+document.getElementById('sbLoginBtn').addEventListener('click',function(){ handleLoginSubmit('sbId','sbPassword'); });
+document.getElementById('sbSignupBtn').addEventListener('click',function(){ handleSignupSubmit('sbId','sbPassword'); });
+document.getElementById('gateLoginBtn').addEventListener('click',function(){ handleLoginSubmit('gateId','gatePassword'); });
+document.getElementById('gateSignupBtn').addEventListener('click',function(){ handleSignupSubmit('gateId','gatePassword'); });
+document.getElementById('gatePassword').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); handleLoginSubmit('gateId','gatePassword'); } });
 document.getElementById('sbSyncNowBtn').addEventListener('click',function(){
   if(!sbUser){ sbMsg('로그인한 사용자만 동기화 기능을 사용할 수 있어요.',true); return; }
   sbPush(false);
@@ -2682,6 +2776,7 @@ document.getElementById('sbLogoutBtn').addEventListener('click',function(){
   if(!sbClient) return;
   sbClient.auth.signOut().then(function(){
     sbUser=null;
+    Object.keys(wins).forEach(closeWin);
     themeState=Object.assign({},THEME_PRESETS.pudding);
     applyTheme();
     setSyncUI('off','로그아웃했어요. 로그인한 사용자만 동기화를 사용할 수 있어요.');
@@ -2719,12 +2814,9 @@ var phI=0;
 function showBubble(txt){ document.getElementById('tokenBubble').textContent=txt; }
 document.getElementById('tokenBtn').addEventListener('click',function(){ phI=(phI+1)%phrases.length; showBubble(phrases[phI]); });
 
-/* initial windows */
+/* initial state: lock behind login gate until authenticated */
+applyLoginGate();
 updateOwnerPrivileges();
-var isMobile=window.innerWidth<=640;
-openWin('couple');
-if(!isMobile){ openWin('gallery'); openWin('music'); }
-focusWin('couple');
 });
 </script>
 </body>
