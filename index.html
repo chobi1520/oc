@@ -4,31 +4,31 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri/dist/galmuri.css">
 <link rel="icon" href="data:,">
 <title>푸딩 데스크톱</title>
 <style>
 :root{
-  --wall:#4a6741; --wall2:#3d5736; --ink:#f2f0e6; --panel:#2b2b2b; --panel2:#333;
-  --bar:#3a3a3a; --bar-light:#8aa873; --accent:#e67e22; --accent2:#f39c3c;
-  --green-btn:#a8c686; --line:#1c1c1c; --muted:#b9b9a8;
+  --wall:#5f7052; --wall2:#55684a; --ink:#e9ebe4; --panel:#2e2e2e; --panel2:#3a3d38;
+  --bar:#2e2e2e; --bar-light:#88a45c; --accent:#dd7d1e; --accent2:#eda33c;
+  --green-btn:#7c9a52; --line:#14161a; --muted:#a7aea0;
+  --title-a:#88a45c; --title-b:#6d8a46; --inset:#22241f; --paper:#26281f; --heart:#e88ca0;
   --taskbar-h:46px;
 }
 *{box-sizing:border-box}
 html,body{height:100%}
-body{margin:0;font-family:"Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;background:var(--wall);color:var(--ink);overflow:hidden}
+body{margin:0;font-family:"Galmuri11","Galmuri14","Malgun Gothic","Apple SD Gothic Neo",sans-serif;background:var(--wall);color:var(--ink);overflow:hidden}
 button{font-family:inherit;cursor:pointer;min-height:36px}
 input,textarea,select{font-family:inherit}
 
 /* ===== DESKTOP ===== */
-#desktop{position:fixed;inset:0;background:
-  radial-gradient(1px 1px at 12% 22%, rgba(255,255,255,.5) 50%, transparent 51%),
-  radial-gradient(1px 1px at 68% 12%, rgba(255,255,255,.4) 50%, transparent 51%),
-  radial-gradient(1px 1px at 84% 44%, rgba(255,255,255,.45) 50%, transparent 51%),
-  radial-gradient(1px 1px at 34% 66%, rgba(255,255,255,.35) 50%, transparent 51%),
-  radial-gradient(1px 1px at 52% 88%, rgba(255,255,255,.4) 50%, transparent 51%),
-  radial-gradient(1px 1px at 92% 78%, rgba(255,255,255,.35) 50%, transparent 51%),
-  repeating-linear-gradient(0deg, rgba(0,0,0,.05) 0 1px, transparent 1px 3px),
-  linear-gradient(160deg, var(--wall) 0%, var(--wall2) 100%);
+#desktop{position:fixed;inset:0;background-color:var(--wall);background-image:
+  radial-gradient(rgba(255,255,255,.55) 1px, transparent 1.6px),
+  radial-gradient(rgba(255,255,255,.35) 1px, transparent 1.6px),
+  radial-gradient(rgba(0,0,0,.16) 1px, transparent 1.4px),
+  linear-gradient(180deg, #677a58 0%, #5f7052 55%, #55684a 100%);
+  background-size:173px 173px, 239px 239px, 7px 7px, 100% 100%;
+  background-position:23px 41px, 97px 131px, 0 0, 0 0;
   padding-bottom:calc(var(--taskbar-h) + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
 .wall-info{position:absolute;top:14px;right:16px;text-align:right;font-size:11px;letter-spacing:.06em;color:#e8e6d5;opacity:.9;line-height:1.7;pointer-events:none}
 .wall-info b{font-size:12px;text-decoration:underline;text-underline-offset:4px}
@@ -56,16 +56,17 @@ input,textarea,select{font-family:inherit}
 @media (prefers-reduced-motion: reduce){#tokenBtn{animation:none}.disc.spin{animation:none!important}}
 
 /* ===== WINDOWS ===== */
-.window{position:absolute;width:340px;max-width:calc(100vw - 16px);background:var(--panel);border:2px solid #161616;box-shadow:5px 5px 0 rgba(0,0,0,.35);display:none;flex-direction:column;z-index:10}
+.window{position:absolute;width:340px;max-width:calc(100vw - 16px);background:var(--panel);border:2px solid var(--line);border-radius:2px;box-shadow:5px 5px 0 rgba(10,14,8,.45);display:none;flex-direction:column;z-index:10}
 .window.open{display:flex}
-.window.focused{box-shadow:7px 7px 0 rgba(0,0,0,.45)}
-.titlebar{display:flex;align-items:center;gap:6px;background:linear-gradient(180deg,#4a4a4a,#333);color:#eee;padding:5px 6px 5px 10px;font-size:13px;cursor:grab;touch-action:none;user-select:none}
+.window.focused{box-shadow:5px 5px 0 rgba(10,14,8,.55)}
+.titlebar{display:flex;align-items:center;gap:6px;background:linear-gradient(180deg,#4b4e48,#3a3d38);color:#fff;padding:5px 6px 5px 10px;font-size:13px;cursor:grab;touch-action:none;user-select:none}
 .titlebar:active{cursor:grabbing}
-.window.green .titlebar{background:linear-gradient(180deg,#9db87e,#7d9c5c);color:#1e2b16}
+.window.green .titlebar,.window.focused .titlebar{background:linear-gradient(180deg,var(--title-a),var(--title-b));color:#fff}
+.titlebar .ttl{font-weight:700;letter-spacing:.02em}
 .titlebar .ttl{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
 .wbtns{display:flex;gap:4px}
-.wbtns button{width:36px;height:28px;min-height:28px;background:#222;border:1px solid #555;color:#ddd;font-size:12px;line-height:1;padding:0}
-.wbtns button:hover{background:#444}
+.wbtns button{width:36px;height:28px;min-height:28px;background:var(--panel2);border:2px solid var(--line);box-shadow:inset 1px 1px 0 rgba(255,255,255,.14);color:var(--ink);font-size:12px;line-height:1;padding:0}
+.wbtns button:hover{background:#4a4d45}
 .wbtns button.close:hover{background:#b03a2e}
 .winbody{padding:12px;font-size:13.5px;line-height:1.6;color:#e8e8e0;max-height:52vh;overflow:auto}
 .winbody h3{margin:2px 0 8px;font-size:15px}
@@ -283,7 +284,7 @@ input[type=file].field{padding:6px;font-size:12px}
 /* ===== START MENU ===== */
 #startMenu{position:absolute;left:6px;bottom:calc(var(--taskbar-h) + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 6px);width:288px;max-width:calc(100vw - 12px);background:#242424;border:2px solid #121212;box-shadow:5px 5px 0 rgba(0,0,0,.4);display:none;z-index:900}
 #startMenu.open{display:block}
-#startMenu .sm-head{background:linear-gradient(120deg,#8aa873,#5f7d49);padding:12px;font-weight:900;color:#16210f;display:flex;gap:10px;align-items:center}
+#startMenu .sm-head{background:linear-gradient(180deg,var(--title-a),var(--title-b));padding:12px;font-weight:900;color:#fff;display:flex;gap:10px;align-items:center}
 #startMenu .sm-head .av{width:40px;height:40px;background:#f6e3b4;border:2px solid #16210f;display:grid;place-items:center;font-size:22px}
 #startMenu ul{list-style:none;margin:0;padding:6px}
 #startMenu li button{width:100%;display:flex;gap:10px;align-items:center;background:none;border:none;color:#eee;text-align:left;padding:10px 8px;font-size:14px}
@@ -291,14 +292,14 @@ input[type=file].field{padding:6px;font-size:12px}
 #startMenu .sm-foot{border-top:1px solid #444;padding:8px 12px;font-size:12px;color:var(--muted)}
 
 /* ===== TASKBAR ===== */
-#taskbar{position:fixed;left:0;right:0;bottom:0;height:calc(var(--taskbar-h) + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));background:linear-gradient(180deg,#454545,#2e2e2e);border-top:2px solid #191919;display:flex;align-items:stretch;gap:5px;padding-left:5px;padding-right:5px;z-index:1000}
-#startBtn{background:var(--green-btn);border:1px solid #161616;font-weight:900;font-size:14px;padding:0 18px;margin:5px 0;color:#1c2a12}
+#taskbar{position:fixed;left:0;right:0;bottom:0;height:calc(var(--taskbar-h) + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));background:var(--panel);border-top:2px solid var(--line);display:flex;align-items:stretch;gap:5px;padding-left:5px;padding-right:5px;z-index:1000}
+#startBtn{background:#c3cdb4;border:2px solid var(--line);box-shadow:inset 1px 1px 0 rgba(255,255,255,.35);font-weight:900;font-size:14px;padding:0 18px;margin:5px 0;color:#26331f}
 #startBtn:hover{filter:brightness(1.08)}
 #taskBtns{display:flex;gap:5px;align-items:stretch;overflow-x:auto;flex:1;scrollbar-width:none}
 #taskBtns::-webkit-scrollbar{display:none}
-.tbtn{background:#3d3d3d;border:1px solid #161616;color:#ddd;font-size:12px;padding:0 12px;margin:5px 0;white-space:nowrap;display:none;align-items:center;gap:6px}
+.tbtn{background:var(--panel2);border:2px solid var(--line);color:var(--ink);font-size:12px;padding:0 12px;margin:5px 0;white-space:nowrap;display:none;align-items:center;gap:6px}
 .tbtn.show{display:flex}
-.tbtn.active{background:#5a5a5a;border-bottom:3px solid var(--accent2)}
+.tbtn.active{background:var(--title-a);color:#fff;border-bottom:3px solid var(--accent2)}
 .tbtn.min{opacity:.55}
 #tray{display:flex;align-items:center;gap:5px}
 #tray .moon{background:var(--green-btn);border:1px solid #161616;width:40px;margin:5px 0;font-size:14px}
@@ -313,6 +314,25 @@ input[type=file].field{padding:6px;font-size:12px}
   .toast.t1{display:none}
   .wall-info{display:none}
 }
+
+/* ===== DOS skin alignment with puding-deseukeutob-2 ===== */
+.btn,.ctl button,.cal-head button,.tabs button,.pager button,.mini-btn{background:var(--panel2);border:2px solid var(--line);box-shadow:inset 1px 1px 0 rgba(255,255,255,.14);color:var(--ink)}
+.btn.primary{background:var(--accent);border-color:var(--line);color:#fff}
+.btn.danger{background:#6e2a22}
+.field,textarea.memo,.todo-add input,.rowflex input[type=number]{background:var(--inset);border:2px solid var(--line);box-shadow:inset 2px 2px 0 rgba(0,0,0,.35);color:var(--ink)}
+.field:focus,.memo:focus{outline:2px solid var(--title-a)}
+.crud-form,.sync-box,.char-profile,.reader-body{background:var(--paper);border-color:var(--line)}
+.sync-dot.on{background:var(--title-a)}
+.winbody{scrollbar-width:thin;scrollbar-color:#6d7268 var(--inset)}
+.winbody::-webkit-scrollbar{width:10px}
+.winbody::-webkit-scrollbar-track{background:var(--inset)}
+.winbody::-webkit-scrollbar-thumb{background:#6d7268;border:2px solid var(--inset)}
+.chips button.on,.tabs button.on{background:var(--title-a);color:#fff;border-color:var(--line)}
+.badge.cat{background:#3d5226}
+#tray .moon{background:#c3cdb4;border:2px solid var(--line);color:#26331f}
+#trayClock{background:var(--inset);border:2px solid var(--line)}
+.toast{background:var(--accent);border-color:var(--line)}
+#token .bubble{background:var(--title-b)}
 </style>
 </head>
 <body>
@@ -422,11 +442,9 @@ input[type=file].field{padding:6px;font-size:12px}
           <span class="muted" style="flex:none">대표 이모지</span><input class="field" data-f="emoji" maxlength="4" style="width:70px;flex:none;text-align:center" aria-label="대표 이모지">
           <span class="muted" style="flex:none">테마색</span><input class="field" data-f="color" type="color" style="width:70px;flex:none" aria-label="테마색">
         </div>
-        <label>imgbb API 키 (이 브라우저에만 저장돼요 — 페이지 소스에는 들어 있지 않아요)</label>
-        <input class="field" data-imgbb-key type="password" placeholder="imgbb API 키를 붙여넣어 주세요" autocomplete="off" aria-label="imgbb API 키">
-        <label>캐릭터 이미지 (그림 파일 — imgbb에 올려 링크로 저장해요)</label>
+        <label>캐릭터 이미지 (그림 파일 — 함께 쓰는 저장 공간에 같이 저장돼요)</label>
         <input class="field" data-f="imgfile" type="file" accept="image/*" aria-label="캐릭터 이미지 파일">
-        <p class="yt-status" data-imgbb-status aria-live="polite" style="margin:0">키를 넣고 이미지를 고른 뒤 저장을 누르면 imgbb에 업로드돼요. 키가 없거나 실패하면 이 기기에 임시로 저장해요.</p>
+        <p class="yt-status" data-char-img-status aria-live="polite" style="margin:0">이미지를 고른 뒤 저장을 누르면 함께 쓰는 저장 공간에 같이 저장돼요.</p>
         <div class="form-btns">
           <button type="submit" class="btn primary" data-char-save>저장</button>
           <button type="button" class="btn ghost" data-clear-img="0">이미지 지우기</button>
@@ -465,11 +483,9 @@ input[type=file].field{padding:6px;font-size:12px}
           <span class="muted" style="flex:none">대표 이모지</span><input class="field" data-f="emoji" maxlength="4" style="width:70px;flex:none;text-align:center" aria-label="대표 이모지">
           <span class="muted" style="flex:none">테마색</span><input class="field" data-f="color" type="color" style="width:70px;flex:none" aria-label="테마색">
         </div>
-        <label>imgbb API 키 (이 브라우저에만 저장돼요 — 페이지 소스에는 들어 있지 않아요)</label>
-        <input class="field" data-imgbb-key type="password" placeholder="imgbb API 키를 붙여넣어 주세요" autocomplete="off" aria-label="imgbb API 키">
-        <label>캐릭터 이미지 (그림 파일 — imgbb에 올려 링크로 저장해요)</label>
+        <label>캐릭터 이미지 (그림 파일 — 함께 쓰는 저장 공간에 같이 저장돼요)</label>
         <input class="field" data-f="imgfile" type="file" accept="image/*" aria-label="캐릭터 이미지 파일">
-        <p class="yt-status" data-imgbb-status aria-live="polite" style="margin:0">키를 넣고 이미지를 고른 뒤 저장을 누르면 imgbb에 업로드돼요. 키가 없거나 실패하면 이 기기에 임시로 저장해요.</p>
+        <p class="yt-status" data-char-img-status aria-live="polite" style="margin:0">이미지를 고른 뒤 저장을 누르면 함께 쓰는 저장 공간에 같이 저장돼요.</p>
         <div class="form-btns">
           <button type="submit" class="btn primary" data-char-save>저장</button>
           <button type="button" class="btn ghost" data-clear-img="1">이미지 지우기</button>
@@ -616,7 +632,7 @@ input[type=file].field{padding:6px;font-size:12px}
     <div class="titlebar"><span class="ttl">계정 · 로그인</span><span class="wbtns"><button data-act="min" aria-label="최소화">_</button><button data-act="max" aria-label="최대화">▢</button><button data-act="close" class="close" aria-label="닫기">✕</button></span></div>
     <div class="winbody">
       <div class="sync-box"><b><span class="sync-dot" id="syncDot"></span><span id="syncState">로그인 안 됨</span></b>
-      <p class="muted" id="syncDetail" style="margin:6px 0 0">실제 이메일은 필요 없어요. 원하는 아이디와 비밀번호로 가입하고 로그인하면 캐릭터·커플 설정, 재생목록, 메모, D-day, 게시글, 투두가 함께 쓰는 저장 공간에 저장돼요. 친구와 각자 자기 아이디로 로그인하면 PC·모바일 어디서 열어도 서로의 내용이 함께 보여요. 캐릭터 이미지는 imgbb에 올려 그 링크만 함께 저장해요.</p>
+      <p class="muted" id="syncDetail" style="margin:6px 0 0">실제 이메일은 필요 없어요. 원하는 아이디와 비밀번호로 가입하고 로그인하면 캐릭터·커플 설정, 재생목록, 메모, D-day, 게시글, 투두가 함께 쓰는 저장 공간에 저장돼요. 친구와 각자 자기 아이디로 로그인하면 PC·모바일 어디서 열어도 서로의 내용이 함께 보여요. 캐릭터 이미지도 같은 저장 공간에 함께 저장돼요.</p>
       <p class="muted" id="sbUserInfo" style="margin:6px 0 0"></p></div>
       <label for="sbId" style="font-size:12px;color:var(--muted);font-weight:700">아이디</label>
       <input class="field" id="sbId" type="text" placeholder="아이디 (예: puding)" autocomplete="username" autocapitalize="none" spellcheck="false" style="margin:6px 0" aria-label="아이디">
@@ -630,11 +646,6 @@ input[type=file].field{padding:6px;font-size:12px}
       </div>
       <p class="yt-status" id="sbMsg"></p>
       <p class="muted">로그인하면 먼저 저장된 내용을 불러와 이 화면에 적용해요. 그 뒤로는 내용을 바꿀 때마다 자동으로 저장돼요. 로그아웃하면 이후 변경은 이 기기에서만 유지돼요. 아이디는 영문 소문자·숫자·. _ - 로 3~30자까지 쓸 수 있어요. 비밀글은 아이디 <b>puding</b> 으로 로그인했을 때만 쓸 수 있어요.</p>
-      <div class="sync-box" style="margin-top:12px"><b>이미지 저장 · imgbb</b>
-      <p class="muted" style="margin:6px 0 0">캐릭터 이미지는 imgbb에 올려 링크로 저장해요. API 키는 페이지 소스에 넣지 않고, 아래나 각 캐릭터 프로필 창에서 직접 입력한 키를 이 브라우저에만 저장해서 써요.</p>
-      <label for="imgbbKeySyncInput" style="font-size:12px;color:var(--muted);font-weight:700;display:block;margin-top:8px">imgbb API 키</label>
-      <input class="field" id="imgbbKeySyncInput" data-imgbb-key type="password" placeholder="imgbb API 키를 붙여넣어 주세요" autocomplete="off" style="margin:6px 0" aria-label="imgbb API 키 (연동 창)">
-      <p class="yt-status" data-imgbb-key-status aria-live="polite" style="margin:0"></p></div>
     </div>
   </section>
 
@@ -1640,21 +1651,6 @@ function renderCharacters(){
   document.getElementById('coupleStoryInput').value=couple.story||'';
   try{ if(typeof calCur!=='undefined'&&calCur&&typeof renderCal==='function') renderCal(); }catch(e){}
 }
-/* imgbb key: entered by the user in the page, kept only in this browser. Never hardcoded in source. */
-var imgbbKey=''; try{ imgbbKey=localStorage.getItem('puding_imgbb_key')||''; }catch(e){}
-function syncImgbbKeyInputs(source){
-  document.querySelectorAll('[data-imgbb-key]').forEach(function(inp){ if(inp!==source) inp.value=imgbbKey; });
-  document.querySelectorAll('[data-imgbb-key-status]').forEach(function(el){ el.textContent=imgbbKey?'imgbb 키가 이 브라우저에 저장돼 있어요.':'imgbb 키가 아직 없어요. 키를 입력하면 이미지 업로드에 써요.'; el.className='yt-status'; });
-}
-document.querySelectorAll('[data-imgbb-key]').forEach(function(inp){
-  inp.value=imgbbKey;
-  inp.addEventListener('input',function(){
-    imgbbKey=inp.value.trim();
-    try{ if(imgbbKey) localStorage.setItem('puding_imgbb_key',imgbbKey); else localStorage.removeItem('puding_imgbb_key'); }catch(e){}
-    syncImgbbKeyInputs(inp);
-  });
-});
-syncImgbbKeyInputs(null);
 function readImageFile(file,cb){
   if(!file) { cb(null); return; }
   var rd=new FileReader();
@@ -1674,37 +1670,14 @@ function readImageFile(file,cb){
 }
 function setCharImgStatus(form,txt,isErr){
   if(!form) return;
-  var el=form.querySelector('[data-imgbb-status]');
+  var el=form.querySelector('[data-char-img-status]');
   if(el){ el.textContent=txt||''; el.className='yt-status'+(isErr?' err':''); }
-}
-function uploadToImgbb(dataUrl,cb){
-  var base64=String(dataUrl||'').split(',')[1]||'';
-  if(!base64){ cb(null,new Error('업로드할 이미지가 없어요.')); return; }
-  if(!imgbbKey){ cb(null,new Error('imgbb API 키가 없어요. 캐릭터 창에서 키를 먼저 입력해 주세요.')); return; }
-  var fd=new FormData();
-  fd.append('key',imgbbKey);
-  fd.append('image',base64);
-  fd.append('name','puding-character-'+Date.now());
-  fetch('https://api.imgbb.com/1/upload',{method:'POST',body:fd})
-    .then(function(r){ return r.json().then(function(j){ return {ok:r.ok,json:j}; }); })
-    .then(function(res){
-      var url=res.json&&res.json.data&&(res.json.data.url||res.json.data.display_url||res.json.data.image&&res.json.data.image.url);
-      if(res.ok&&res.json&&res.json.success&&url) cb(url,null);
-      else {
-        var msg=(res.json&&res.json.error&&res.json.error.message)||(res.json&&res.json.status_txt)||'imgbb 업로드에 실패했어요.';
-        cb(null,new Error(msg));
-      }
-    })
-    .catch(function(err){ cb(null,err); });
 }
 function handleCharImageUpload(file,form,cb){
   readImageFile(file,function(dataUrl){
     if(!dataUrl){ cb(null,'이미지를 읽지 못했어요. 다른 파일을 골라보세요.',true); return; }
-    setCharImgStatus(form,'imgbb에 업로드하는 중… 잠시만 기다려 주세요.',false);
-    uploadToImgbb(dataUrl,function(url,err){
-      if(url) cb(url,'imgbb에 업로드했어요. 이미지 링크로 저장돼요.',false);
-      else cb(dataUrl,'imgbb 업로드에 실패해서 이 기기에만 저장했어요. ('+((err&&err.message)||'네트워크 오류')+')',true);
-    });
+    setCharImgStatus(form,'이미지를 저장하는 중… 잠시만 기다려 주세요.',false);
+    cb(dataUrl,'이미지를 저장했어요. 로그인하면 함께 쓰는 저장 공간에도 저장돼요.',false);
   });
 }
 document.querySelectorAll('[data-char-form]').forEach(function(form){
@@ -1729,7 +1702,7 @@ document.querySelectorAll('[data-char-form]').forEach(function(form){
       showBubble(statusMsg||(c.name+' 프로필을 저장했어요.'));
     }
     if(fileInp && fileInp.files && fileInp.files[0]){
-      if(saveBtn){ saveBtn.disabled=true; saveBtn.textContent='업로드 중…'; }
+      if(saveBtn){ saveBtn.disabled=true; saveBtn.textContent='저장 중…'; }
       setCharImgStatus(form,'이미지를 준비하는 중…',false);
       handleCharImageUpload(fileInp.files[0],form,function(imgData,statusMsg,isErr){ save(imgData,statusMsg,isErr); });
     }
