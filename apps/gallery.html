@@ -19,13 +19,6 @@
 </style>
 </head>
 <body>
-<div class="couple-banner">
-  <span class="cf" id="galFaceA"></span>
-  <span style="color:#e8a2b4;font-weight:900">×</span>
-  <span class="cf" id="galFaceB"></span>
-  <span><b id="galCoupleTitle">갤러리 아카이브</b><br><span class="muted">그림을 누르면 상세 보기와 수정이 가능해요</span></span>
-</div>
-
 <!-- 창 제목 톱니바퀴(⚙️) 클릭 시 열리는 카테고리 관리 패널 -->
 <div class="cat-mgr-panel" id="galCatMgrPanel" hidden>
   <div class="cat-mgr-head">
@@ -109,13 +102,6 @@ document.getElementById('galAlphaInput').addEventListener('input',function(){
 });
 
 function render(st){
-  var cp=C.currentCouple(st);
-  if(cp){
-    C.faceHTML(document.getElementById('galFaceA'),C.findCharById(st,cp.charAId));
-    C.faceHTML(document.getElementById('galFaceB'),C.findCharById(st,cp.charBId));
-    document.getElementById('galCoupleTitle').textContent=C.coupleDisplayTitle(st,cp)+' 갤러리';
-  }
-
   var cats=(st.galleryCats&&st.galleryCats.length)?st.galleryCats.slice():C.DEFAULT_GALLERY_CATS.slice();
   var items=C.sortedPosts(st).filter(C.isGalleryPost);
   var byCat={};
