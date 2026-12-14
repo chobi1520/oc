@@ -19,8 +19,10 @@
 .embed-frame{width:100%;height:380px;border:none;background:#fff;display:block}
 .trpg-log-box{margin-top:10px;border:1px solid #4a4a4a;background:#191b17}
 .trpg-log-head{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 8px;background:#232520;border-bottom:1px solid #444;font-size:12px;color:var(--accent2);font-weight:700}
-.trpg-log-frame{width:100%;height:360px;border:none;background:#f7f7f5;display:block}
-.trpg-log-text{padding:10px;max-height:360px;overflow:auto;white-space:pre-wrap;line-height:1.65;font-size:13px;color:#e8e8e0}
+.trpg-log-head a{color:var(--muted);text-decoration:none;font-size:11.5px}
+.trpg-log-head a:hover{color:#fff}
+.trpg-log-frame{width:100%;height:380px;border:none;background:#f7f7f5;display:block}
+.trpg-log-text{padding:10px;max-height:380px;overflow:auto;white-space:pre-wrap;line-height:1.65;font-size:13px;color:#e8e8e0}
 </style>
 </head>
 <body>
@@ -74,7 +76,7 @@ function renderEditForm(box,st,p){
 
   var catSel=document.createElement('select');
   catSel.className='field';
-  var secSel=null;
+  var secSel=null, secPwInp=null;
   if(isGal){
     var gCats=(st.galleryCats&&st.galleryCats.length)?st.galleryCats:C.DEFAULT_GALLERY_CATS;
     gCats.forEach(function(gc){
@@ -96,10 +98,21 @@ function renderEditForm(box,st,p){
     secSel.value=p.secret?'1':'0';
     row.appendChild(catSel); row.appendChild(secSel);
     form.appendChild(row);
+
+    secPwInp=document.createElement('input');
+    secPwInp.className='field'; secPwInp.type='password'; secPwInp.maxLength=30; secPwInp.autocomplete='off';
+    secPwInp.placeholder='비밀글 비밀번호 (비워두면 기본값: 푸딩)';
+    secPwInp.value=p.secretPw||'';
+    secPwInp.hidden=(secSel.value!=='1');
+    secSel.addEventListener('change',function(){
+      secPwInp.hidden=(secSel.value!=='1');
+      if(secSel.value!=='1') secPwInp.value='';
+    });
+    form.appendChild(secPwInp);
   }
 
   var imgFileInp=null, imgUrlInp=null, colorInp=null, alphaInp=null, statusP=null;
-  var embedInp=null, logFileInp=null, newLogData=null, clearLogFlag=false;
+  var embedInp=null, logFileInp=null, savedSel=null, newRemoteLog=null, clearLogFlag=false;
 
   if(isGal){
     var imgLbl=document.createElement('label'); imgLbl.textContent='그림 이미지 변경 (파일 선택 시 imgbb 자동 업로드)';
@@ -143,37 +156,79 @@ function renderEditForm(box,st,p){
     form.appendChild(embLbl); form.appendChild(embedInp);
 
     var logLbl=document.createElement('label');
-    logLbl.textContent='TRPG 로그 파일 교체 (.html / .txt)'+(p.logName?(' · 현재: '+p.logName):'');
+    logLbl.textContent='외부 저장소 파일 교체 (.html / .txt)'+(p.logName?(' · 현재: '+p.logName):'');
     logFileInp=document.createElement('input'); logFileInp.className='field'; logFileInp.type='file'; logFileInp.accept='.html,.htm,.txt';
     logFileInp.addEventListener('change',function(){
       var f=this.files&&this.files[0];
-      if(!f){ newLogData=null; return; }
-      var rd=new FileReader();
-      rd.onload=function(){
-        var raw=String(rd.result||'');
-        var isH=/\.html?$/i.test(f.name) || /<(?:div|p|span|body|table|br)\b/i.test(raw);
-        var cleanHtml='', plainText='';
-        if(isH){
-          cleanHtml=raw.replace(/<script[\s\S]*?<\/script>/gi,'').replace(/<iframe[\s\S]*?<\/iframe>/gi,'').replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi,'');
-          var d=document.createElement('div'); d.innerHTML=cleanHtml;
-          plainText=(d.textContent||d.innerText||'').replace(/\n{3,}/g,'\n\n').trim();
-        } else {
-          plainText=raw.replace(/\r\n/g,'\n').trim();
-        }
-        newLogData={name:f.name,html:cleanHtml,text:plainText};
+      if(!f) return;
+      saveBtn.disabled=true;
+      statusP.textContent='☁️ "'+f.name+'" 파일을 외부 저장소에 업로드하는 중…';
+      statusP.className='yt-status';
+      var prevPromise=new Promise(function(resolve){
+        var rd=new FileReader();
+        rd.onload=function(){
+          var raw=String(rd.result||'');
+          var isH=/\.html?$/i.test(f.name) || /<(?:div|p|span|body|table|br)\b/i.test(raw);
+          var txt=raw;
+          if(isH){
+            var d=document.createElement('div');
+            d.innerHTML=raw.replace(/<script[\s\S]*?<\/script>/gi,'').replace(/<style[\s\S]*?<\/style>/gi,'');
+            txt=(d.textContent||d.innerText||'');
+          }
+          resolve({isHtml:isH,preview:txt.replace(/\s+/g,' ').trim().slice(0,3000)});
+        };
+        rd.onerror=function(){ resolve({isHtml:/\.html?$/i.test(f.name),preview:''}); };
+        rd.readAsText(f,'utf-8');
+      });
+      Promise.all([C.uploadTextFileToStorage(f,'board'), prevPromise]).then(function(arr){
+        var up=arr[0], meta=arr[1];
+        saveBtn.disabled=false;
+        var arcId='bf_'+Date.now();
+        var now=new Date();
+        var dateStr=now.getFullYear()+'-'+C.pad(now.getMonth()+1)+'-'+C.pad(now.getDate());
+        C.save(function(s){
+          if(!Array.isArray(s.boardArchiveFiles)) s.boardArchiveFiles=[];
+          s.boardArchiveFiles.unshift({id:arcId,name:f.name,url:up.url,isHtml:meta.isHtml,preview:meta.preview,date:dateStr});
+        });
+        newRemoteLog={name:f.name,url:up.url,isHtml:meta.isHtml,preview:meta.preview};
         clearLogFlag=false;
-      };
-      rd.readAsText(f,'utf-8');
+        statusP.textContent='✅ "'+f.name+'" 외부 저장소 업로드 완료!';
+        statusP.className='yt-status';
+      }).catch(function(err){
+        saveBtn.disabled=false;
+        statusP.textContent=err.message||'외부 저장소 업로드에 실패했어요.';
+        statusP.className='yt-status err';
+      });
     });
     form.appendChild(logLbl); form.appendChild(logFileInp);
 
-    if(p.logName || p.logHtml || p.logText){
+    var savedFiles=(st.boardArchiveFiles||[]);
+    if(savedFiles.length){
+      savedSel=document.createElement('select'); savedSel.className='field';
+      savedSel.innerHTML='<option value="">☁️ 또는 저장된 파일 목록에서 선택…</option>';
+      savedFiles.forEach(function(af){
+        var o=document.createElement('option'); o.value=af.id; o.textContent='📄 '+af.name+(af.date?(' ('+af.date+')'):'');
+        savedSel.appendChild(o);
+      });
+      savedSel.addEventListener('change',function(){
+        var found=savedFiles.filter(function(x){return x.id===savedSel.value;})[0];
+        if(found){
+          newRemoteLog={name:found.name,url:found.url,isHtml:!!found.isHtml,preview:found.preview||''};
+          clearLogFlag=false;
+          statusP.textContent='☁️ 저장소 파일 "'+found.name+'" 연결됨!';
+          statusP.className='yt-status';
+        }
+      });
+      form.appendChild(savedSel);
+    }
+
+    if(p.logName || p.logUrl || p.logHtml || p.logText){
       var rmLogBtn=document.createElement('button'); rmLogBtn.type='button'; rmLogBtn.className='btn ghost';
       rmLogBtn.style.alignSelf='flex-start';
-      rmLogBtn.textContent='첨부된 TRPG 로그 삭제';
+      rmLogBtn.textContent='첨부된 백업 로그 해제';
       rmLogBtn.addEventListener('click',function(){
-        clearLogFlag=true; newLogData=null; logFileInp.value='';
-        rmLogBtn.textContent='저장 시 TRPG 로그가 삭제돼요';
+        clearLogFlag=true; newRemoteLog=null; logFileInp.value='';
+        rmLogBtn.textContent='저장 시 백업 로그 연결이 해제돼요';
         rmLogBtn.disabled=true;
       });
       form.appendChild(rmLogBtn);
@@ -195,7 +250,7 @@ function renderEditForm(box,st,p){
     var newTitle=titleInp.value.trim(), newBody=bodyTa.value.trim();
     var newEmb=(!isGal && embedInp)?embedInp.value.trim():'';
     if(newEmb && !/^https?:\/\//i.test(newEmb)) newEmb='https://'+newEmb;
-    var hasLogAfter=!isGal && (!!newLogData || (!clearLogFlag && !!(p.logHtml||p.logText)));
+    var hasLogAfter=!isGal && (!!newRemoteLog || (!clearLogFlag && !!(p.logUrl||p.logHtml||p.logText)));
     if(!newTitle || (!newBody && !newEmb && !hasLogAfter)){
       statusP.textContent='제목과 내용을 모두 입력해 주세요.'; statusP.className='yt-status err'; return;
     }
@@ -216,14 +271,18 @@ function renderEditForm(box,st,p){
           } else {
             item.cat=catSel.value;
             item.secret=(secSel.value==='1');
+            if(item.secret) item.secretPw=(secPwInp&&secPwInp.value.trim())||'푸딩';
+            else delete item.secretPw;
             item.pinned=(catSel.value==='공지');
             if(newEmb) item.embedUrl=newEmb; else delete item.embedUrl;
             if(clearLogFlag){
-              delete item.logName; delete item.logHtml; delete item.logText;
-            } else if(newLogData){
-              item.logName=newLogData.name;
-              if(newLogData.html) item.logHtml=newLogData.html; else delete item.logHtml;
-              if(newLogData.text) item.logText=newLogData.text; else delete item.logText;
+              delete item.logName; delete item.logUrl; delete item.logIsHtml; delete item.logHtml; delete item.logText;
+            } else if(newRemoteLog){
+              item.logName=newRemoteLog.name;
+              item.logUrl=newRemoteLog.url;
+              item.logIsHtml=!!newRemoteLog.isHtml;
+              delete item.logHtml;
+              if(newRemoteLog.preview) item.logText=newRemoteLog.preview; else delete item.logText;
             }
           }
         });
@@ -254,6 +313,27 @@ function renderEditForm(box,st,p){
   box.appendChild(form);
 }
 
+function renderLogContent(container,isHtml,rawText,title){
+  container.innerHTML='';
+  if(isHtml){
+    var cleanHtml=String(rawText||'')
+      .replace(/<script[\s\S]*?<\/script>/gi,'')
+      .replace(/<iframe[\s\S]*?<\/iframe>/gi,'')
+      .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi,'');
+    var lFrame=document.createElement('iframe');
+    lFrame.className='trpg-log-frame';
+    lFrame.setAttribute('sandbox','allow-same-origin');
+    lFrame.title=title||'백업 로그';
+    lFrame.srcdoc='<!doctype html><html lang="ko"><head><meta charset="utf-8"><style>body{font-family:"Malgun Gothic",sans-serif;font-size:13.5px;line-height:1.65;padding:12px;margin:0;word-break:break-word;color:#191919;background:#f7f7f5}img{max-width:100%}</style></head><body>'+cleanHtml+'</body></html>';
+    container.appendChild(lFrame);
+  } else {
+    var lText=document.createElement('div');
+    lText.className='trpg-log-text';
+    lText.textContent=String(rawText||'');
+    container.appendChild(lText);
+  }
+}
+
 function render(st){
   var box=document.getElementById('readerBody');
   var p=(st.blogPosts||[]).filter(function(x){return x.id===postId;})[0]||st.blogPosts[0];
@@ -268,7 +348,7 @@ function render(st){
   }
 
   box.innerHTML='';
-  var locked=!!(p.secret&&!unlocked[p.id]);
+  var locked=!!(p.secret && !unlocked[p.id] && !C.isUnlocked());
 
   var head=document.createElement('div'); head.className='reader-head';
   var h=document.createElement('h3');
@@ -321,11 +401,17 @@ function render(st){
   box.appendChild(info);
 
   if(locked){
+    var expectedPw=(p.secretPw && p.secretPw.trim())?p.secretPw.trim():'푸딩';
     var lock=document.createElement('div'); lock.className='lock-box';
-    lock.innerHTML='<p>비밀번호를 입력하세요 (힌트: 푸딩)</p>';
-    var inp=document.createElement('input'); inp.className='field'; inp.type='password';
+    lock.innerHTML='<p>'+(expectedPw==='푸딩'?'비밀번호를 입력하세요 (기본값: 푸딩)':'비밀글 비밀번호를 입력하세요')+'</p>';
+    var inp=document.createElement('input'); inp.className='field'; inp.type='password'; inp.placeholder='비밀번호 입력';
     var ub=document.createElement('button'); ub.type='button'; ub.className='btn primary'; ub.textContent='열기'; ub.style.marginTop='6px';
-    function tryUnlock(){ if(inp.value.trim()==='푸딩'){ unlocked[p.id]=true; render(C.getState()); } else { C.toast('비밀번호가 맞지 않아요.'); } }
+    function tryUnlock(){
+      var val=inp.value.trim();
+      var editPw=(st.editPassword||C.DEFAULT_EDIT_PASSWORD||'puding');
+      if(val===expectedPw || val===editPw){ unlocked[p.id]=true; render(C.getState()); }
+      else { C.toast('비밀번호가 맞지 않아요.'); }
+    }
     ub.addEventListener('click',tryUnlock);
     inp.addEventListener('keydown',function(e){ if(e.key==='Enter') tryUnlock(); });
     lock.appendChild(inp); lock.appendChild(ub); box.appendChild(lock);
@@ -335,28 +421,38 @@ function render(st){
       var body=document.createElement('div'); body.className='reader-body'; body.textContent=C.substNames(st,p.body); box.appendChild(body);
     }
 
-    // TRPG 백업 로그 뷰어 (.html 또는 .txt)
-    if(p.logHtml || p.logText){
+    // 외부 저장소 백업 로그 또는 기존 인라인 로그 뷰어
+    if(p.logUrl || p.logHtml || p.logText){
       var logBox=document.createElement('div'); logBox.className='trpg-log-box';
       var logHead=document.createElement('div'); logHead.className='trpg-log-head';
-      var logTtl=document.createElement('span'); logTtl.textContent='🎲 백업 로그 · '+(p.logName||'세션 로그');
+      var logTtl=document.createElement('span'); logTtl.textContent='☁️ 백업 로그 · '+(p.logName||'세션 로그');
       logHead.appendChild(logTtl);
+      if(p.logUrl){
+        var openHref=p.logUrl.indexOf('gas://')===0
+          ? ('https://drive.google.com/file/d/'+encodeURIComponent(decodeURIComponent(p.logUrl.slice(6)))+'/view')
+          : p.logUrl;
+        var rawA=document.createElement('a'); rawA.href=openHref; rawA.target='_blank'; rawA.rel='noopener noreferrer'; rawA.textContent='드라이브 원본 ↗';
+        logHead.appendChild(rawA);
+      }
       logBox.appendChild(logHead);
 
-      if(p.logHtml){
-        var lFrame=document.createElement('iframe');
-        lFrame.className='trpg-log-frame';
-        lFrame.setAttribute('sandbox','allow-same-origin');
-        lFrame.title=p.logName||'TRPG 로그';
-        lFrame.srcdoc='<!doctype html><html lang="ko"><head><meta charset="utf-8"><style>body{font-family:"Malgun Gothic",sans-serif;font-size:13.5px;line-height:1.65;padding:12px;margin:0;word-break:break-word;color:#191919;background:#f7f7f5}img{max-width:100%}</style></head><body>'+p.logHtml+'</body></html>';
-        logBox.appendChild(lFrame);
-      } else {
-        var lText=document.createElement('div');
-        lText.className='trpg-log-text';
-        lText.textContent=p.logText;
-        logBox.appendChild(lText);
-      }
+      var logBodyWrap=document.createElement('div');
+      logBox.appendChild(logBodyWrap);
       box.appendChild(logBox);
+
+      if(p.logUrl){
+        logBodyWrap.innerHTML='<div class="trpg-log-text muted">☁️ 외부 저장소에서 로그를 불러오는 중…</div>';
+        C.fetchTextFromUrl(p.logUrl).then(function(txt){
+          var isH=(typeof p.logIsHtml==='boolean')?p.logIsHtml:(/\.html?$/i.test(p.logName||'') || /<(?:div|p|span|body|table|br)\b/i.test(txt));
+          renderLogContent(logBodyWrap,isH,txt,p.logName);
+        }).catch(function(err){
+          logBodyWrap.innerHTML='<div class="trpg-log-text" style="color:#ff9d8a">불러오기 실패: '+(err.message||err)+'</div>';
+        });
+      } else if(p.logHtml){
+        renderLogContent(logBodyWrap,true,p.logHtml,p.logName);
+      } else {
+        renderLogContent(logBodyWrap,false,p.logText,p.logName);
+      }
     }
 
     // 티스토리 등 외부 백업 페이지 임베딩
@@ -381,16 +477,14 @@ function render(st){
 }
 
 C.onLockChange(function(ok){
-  if(!ok) return;
-  if(pendingEditAfterUnlock){
+  if(ok && pendingEditAfterUnlock){
     pendingEditAfterUnlock=false;
     isEditing=true;
-    render(C.getState());
-  } else if(pendingDeleteAfterUnlock){
+  } else if(ok && pendingDeleteAfterUnlock){
     pendingDeleteAfterUnlock=false;
     pendingDeleteConfirm=true;
-    render(C.getState());
   }
+  render(C.getState());
 });
 C.subscribe(render);
 });
