@@ -1,0 +1,909 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>러브아파트 · 푸딩 데스크톱</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri/dist/galmuri.css">
+<link rel="stylesheet" href="../shared/app-base.css">
+<style>
+html, body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+body {
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+  color: var(--ink);
+}
+.la-header {
+  background: #232520;
+  border-bottom: 1px solid #444;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.la-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.la-title {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.la-title small {
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 11.5px;
+}
+.la-ctrls {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.la-ctrls .btn {
+  padding: 4px 8px;
+  min-height: 30px;
+  font-size: 11.5px;
+}
+.month-tabs-wrap {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.tab-arrow {
+  background: #1b1d19;
+  border: 1px solid #4c4f47;
+  color: #ccc;
+  width: 26px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0;
+  font-size: 11px;
+  flex-shrink: 0;
+}
+.tab-arrow:hover {
+  background: #33372e;
+  color: #fff;
+}
+.month-tabs {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  white-space: nowrap;
+  flex: 1;
+  scrollbar-width: thin;
+}
+.month-tabs::-webkit-scrollbar {
+  height: 4px;
+}
+.month-tabs::-webkit-scrollbar-thumb {
+  background: #555;
+}
+.month-tab-btn {
+  background: #1b1d19;
+  border: 1px solid #4c4f47;
+  color: #ccc;
+  padding: 4px 10px;
+  font-size: 11.5px;
+  min-height: 28px;
+  flex-shrink: 0;
+}
+.month-tab-btn:hover {
+  background: #2f332b;
+  color: #fff;
+}
+.month-tab-btn.active {
+  background: var(--title-a);
+  color: #fff;
+  font-weight: 800;
+  border-color: var(--line);
+}
+.la-sub {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.la-sub .field {
+  min-height: 32px;
+  padding: 5px 8px;
+  font-size: 12px;
+}
+.la-search-box {
+  display: flex;
+  align-items: center;
+  background: #171717;
+  border: 1px solid #555;
+  border-radius: 3px;
+  padding: 0 5px;
+  flex: 1.25;
+  min-width: 0;
+}
+.la-search-box:focus-within {
+  outline: 2px solid var(--accent2);
+}
+.la-search-box input {
+  width: 100%;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: #eee;
+  font-size: 12px;
+  padding: 6px 4px;
+  min-height: 30px;
+}
+.search-nav {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.search-nav button {
+  background: none;
+  border: none;
+  color: #ddd;
+  font-size: 11px;
+  padding: 2px 5px;
+  min-height: 24px;
+}
+.search-nav button:hover {
+  background: #333;
+}
+
+/* 대화 본문 */
+.chat-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.chat-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 10px 54px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  background: var(--inset);
+  scroll-behavior: smooth;
+}
+.drop-guide {
+  margin: auto;
+  text-align: center;
+  background: #232520;
+  border: 1px dashed #666;
+  padding: 22px 16px;
+  max-width: 88%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.drop-guide p {
+  font-size: 12.5px;
+  color: #d6dad0;
+  line-height: 1.6;
+  margin: 0;
+}
+.date-divider {
+  align-self: center;
+  background: #2e322a;
+  border: 1px solid #4c5245;
+  color: var(--accent2);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 12px;
+  margin: 10px 0 4px;
+  scroll-margin-top: 8px;
+}
+.sys-msg {
+  align-self: center;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--muted);
+  font-size: 11.5px;
+  padding: 3px 10px;
+  margin: 2px 0;
+}
+.message-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  max-width: 85%;
+}
+.msg-content {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.msg-sender {
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 3px;
+  font-weight: 700;
+}
+.bubble {
+  padding: 8px 11px;
+  border: 1px solid #14161a;
+  border-radius: 4px;
+  font-size: 13px;
+  line-height: 1.5;
+  word-break: break-word;
+  white-space: pre-wrap;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.25);
+}
+.time {
+  font-size: 10px;
+  color: var(--muted);
+  margin-bottom: 2px;
+  white-space: nowrap;
+}
+.message-row.other {
+  align-self: flex-start;
+  flex-direction: row;
+}
+.message-row.other .avatar {
+  width: 34px;
+  height: 34px;
+  border: 1px solid #14161a;
+  background: #4b3d63;
+  color: #f3e9ff;
+  font-size: 11.5px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  align-self: flex-start;
+}
+.message-row.other .bubble {
+  background: #2f322c;
+  color: #eef0ea;
+}
+.message-row.me {
+  align-self: flex-end;
+  flex-direction: row-reverse;
+}
+.message-row.me .avatar,
+.message-row.me .msg-sender {
+  display: none;
+}
+.message-row.me .bubble {
+  background: var(--title-a);
+  color: #ffffff;
+}
+mark.highlight {
+  background: #ffd600;
+  color: #111;
+  padding: 0 2px;
+}
+mark.highlight.active {
+  background: var(--accent);
+  color: #fff;
+  font-weight: 800;
+}
+
+/* 우측 하단 이동 버튼 */
+.scroll-nav-btns {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  gap: 6px;
+  z-index: 15;
+}
+.scroll-btn {
+  width: 34px;
+  height: 34px;
+  min-height: 34px;
+  background: var(--panel2);
+  border: 2px solid var(--line);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 800;
+  padding: 0;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.4);
+}
+.scroll-btn:hover {
+  background: var(--title-a);
+  color: #fff;
+}
+
+/* 설정 오버레이 창 */
+.modal-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(14, 16, 12, 0.82);
+  z-index: 30;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+}
+.modal-card {
+  background: var(--panel);
+  border: 2px solid var(--line);
+  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.5);
+  width: 100%;
+  height: 86%;
+  display: flex;
+  flex-direction: column;
+  padding: 10px;
+}
+.modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: linear-gradient(180deg, var(--title-a), var(--title-b));
+  color: #fff;
+  padding: 7px 10px;
+  margin: -10px -10px 10px;
+  border-bottom: 2px solid var(--line);
+}
+.modal-head h3 {
+  margin: 0;
+  font-size: 13.5px;
+}
+.modal-head .close-btn {
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  width: 28px;
+  height: 26px;
+  min-height: 26px;
+  padding: 0;
+  font-size: 12px;
+}
+.settings-tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+.settings-tab-btn {
+  flex: 1;
+  background: #1b1d19;
+  border: 1px solid #555;
+  color: #ccc;
+  padding: 6px 0;
+  font-size: 12px;
+  min-height: 32px;
+}
+.settings-tab-btn.active {
+  background: var(--green-btn);
+  color: #1c2a12;
+  font-weight: 800;
+  border-color: #222;
+}
+.settings-display {
+  flex: 1;
+  overflow-y: auto;
+  background: #191b17;
+  border: 1px solid #444;
+  padding: 12px;
+  font-size: 13px;
+  line-height: 1.65;
+  color: #e8e8e0;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.settings-display img {
+  max-width: 100%;
+  border: 1px solid #444;
+  margin: 8px 0;
+  display: block;
+}
+</style>
+</head>
+<body>
+<header class="la-header">
+  <div class="la-top">
+    <div class="la-title" id="roomTitle">🏠 러브아파트 <small>(2)</small></div>
+    <div class="la-ctrls">
+      <input type="file" id="fileInput" accept=".html,.txt" style="display:none">
+      <button type="button" class="btn" id="btnOpenFile" title="대화 파일 열기">📂 열기</button>
+      <button type="button" class="btn" id="btnSettingsToggle" title="캐릭터 설정 보기">📝 설정</button>
+      <button type="button" class="btn" id="btnToggle" title="내 말풍선 기준 인물 변경">시점: <span id="currentMe">사이하라</span></button>
+    </div>
+  </div>
+
+  <div class="month-tabs-wrap">
+    <button type="button" class="tab-arrow" id="btnTabLeft" aria-label="왼쪽 스크롤">◀</button>
+    <nav class="month-tabs" id="monthTabs"></nav>
+    <button type="button" class="tab-arrow" id="btnTabRight" aria-label="오른쪽 스크롤">▶</button>
+  </div>
+
+  <div class="la-sub">
+    <select class="field" id="dateSelect" style="flex:1;min-width:0" aria-label="날짜 이동">
+      <option value="">📅 날짜 이동...</option>
+    </select>
+    <div class="la-search-box">
+      <input type="text" id="searchInput" placeholder="대화 내용 검색...">
+      <div class="search-nav" id="searchNav" style="display:none">
+        <span id="searchIndex">0/0</span>
+        <button type="button" id="btnPrev" aria-label="이전">▲</button>
+        <button type="button" id="btnNext" aria-label="다음">▼</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="chat-wrap" id="chatApp">
+  <main class="chat-body" id="chatBody">
+    <div class="drop-guide" id="dropGuide">
+      <span style="font-size:28px">📥</span>
+      <p><strong>러브아파트 txt</strong> 파일을<br>여기로 끌어다 놓거나,<br>상단의 <strong>[📂 열기]</strong> 버튼을 눌러주세요.</p>
+    </div>
+  </main>
+
+  <div class="scroll-nav-btns">
+    <button type="button" class="scroll-btn" id="btnScrollTop" title="맨 위로">▲</button>
+    <button type="button" class="scroll-btn" id="btnScrollBottom" title="맨 아래로">▼</button>
+  </div>
+
+  <div class="modal-overlay" id="settingsModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>📝 캐릭터 설정</h3>
+        <button type="button" class="close-btn" id="btnCloseSettings" aria-label="닫기">✕</button>
+      </div>
+      <div class="settings-tabs" id="settingsTabs">
+        <button type="button" class="settings-tab-btn active" data-category="전체">전체</button>
+        <button type="button" class="settings-tab-btn" data-category="오마">오마</button>
+        <button type="button" class="settings-tab-btn" data-category="사이하라">사이하라</button>
+        <button type="button" class="settings-tab-btn" data-category="그 외">그 외</button>
+      </div>
+      <div class="la-search-box" style="flex:none;margin-bottom:8px">
+        <input type="text" id="settingsSearchInput" placeholder="현재 카테고리 내 검색...">
+      </div>
+      <div class="settings-display" id="settingsDisplay"></div>
+    </div>
+  </div>
+</div>
+
+<script src="../shared/app-core.js"></script>
+<script>
+window.addEventListener('DOMContentLoaded',function(){
+"use strict";
+var C=window.PuddingCore;
+var LA_CACHE_KEY='puding_loveapart_chat_v1';
+
+var DEFAULT_CHAT_DATA="";
+
+var CHARACTER_SETTINGS={
+  "오마":`
+[오마 코키치]
+- TMI
+1) 부모님의 유산과 주식 투자 등으로 번 자산이 있음
+
+https://picsum.photos/400/201.jpg
+`,
+  "사이하라":`
+[사이하라 슈이치]
+- 그저 오마 코키치 좋음 청년
+- TMI
+1) 카페인이 잘 안듣는다. 그러나 습관적으로 커피를 섭취한다. (맛+루틴)
+ㄴ오마군 : 그냥 중독이잖아..
+2) 매달 10월에 월급을 받음
+3) 대학은 범죄학 전공. 2027년에 졸업 예정
+4) 14세에 숙부님 집에 맡겨졌다. (숙부님 결혼 5년차일때) 그리고 조카가 태어나고 1년뒤, 고등학생이(17세) 된 걸 계기로 독립했다.
+
+[사이하라家 구성원]
+아버지 : 46세 작가. 갈발. 아내를 부르는 호칭은 이름+상. 배우자에게 존댓말 사용
+어머니 : 41세 배우. 파워E. 성인이 되기전부터 아버지를 쫓아다니다 성인이 되자마자 결혼에 골인. 사이하라와 닮은 외모. 흑발. 남편을 부르는 호칭은 이름 or 달링 or 당신. 숙모님을 ㅇㅇ쨩이라고 허물없이 부른다.
+숙부님 : 47세 탐정. 사이하라의 롤모델. 늦둥이 딸을 애지중지한다.
+숙모님 : 40세 주부. 현모양처. 배우인 사이하라 어머니를 남몰래 덕질중. 속으로 최애를 ㅇㅇ쨩 마지텐시라고 생각한다.
+조카 : 6세 귀여움. 슈이찌랑 결혼할래! 상태.
+`,
+  "그 외":`
+- 베니쟈케단AU로 호감도 맥스찍고 같이 졸업한 상태
+- 오마사이는 2006년생으로 260911기준 만 20세
+- 러브아파트에서는 먼저 일어난 사람이 커피를 내린다.
+- 도쿄 미나토구 히로오에 위치한 고급 타워맨션 503호에 거주중(오마 명의)
+- 260813 최초 발행한 총통포인트는 260910 기준 4,879P
+- 260820 평화조약의 날 : 싸워도 잠은 꼭 같이 자고 이틀 안에 대화로 풀려고 노력하기!
+
+이미지 백업은 링크 참고
+https://loveapart62197.notion.site/d7da60d89e0d838d9cbd817cf5c9ecd1?v=4f0a60d89e0d83bd8d5f88ef6b60def6&pvs=149
+`
+};
+
+var parsedData=[];
+var meSender="사이하라 슈이치";
+var selectedMonth="all";
+var currentSettingsCategory="전체";
+
+var chatApp=document.getElementById('chatApp');
+var chatBody=document.getElementById('chatBody');
+var dropGuide=document.getElementById('dropGuide');
+var fileInput=document.getElementById('fileInput');
+var dateSelect=document.getElementById('dateSelect');
+var monthTabsContainer=document.getElementById('monthTabs');
+var btnTabLeft=document.getElementById('btnTabLeft');
+var btnTabRight=document.getElementById('btnTabRight');
+var btnToggle=document.getElementById('btnToggle');
+var currentMeSpan=document.getElementById('currentMe');
+var btnScrollTop=document.getElementById('btnScrollTop');
+var btnScrollBottom=document.getElementById('btnScrollBottom');
+
+var settingsModal=document.getElementById('settingsModal');
+var btnSettingsToggle=document.getElementById('btnSettingsToggle');
+var btnCloseSettings=document.getElementById('btnCloseSettings');
+var settingsSearchInput=document.getElementById('settingsSearchInput');
+var settingsDisplay=document.getElementById('settingsDisplay');
+
+function escapeHtml(text){
+  return String(text||'')
+    .replace(/&/g,"&amp;")
+    .replace(/</g,"&lt;")
+    .replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;")
+    .replace(/'/g,"&#039;");
+}
+
+document.getElementById('btnOpenFile').addEventListener('click',function(){ fileInput.click(); });
+
+btnSettingsToggle.addEventListener('click',function(){
+  settingsModal.style.display='flex';
+  settingsSearchInput.value='';
+  document.querySelectorAll('.settings-tab-btn').forEach(function(btn){
+    btn.classList.toggle('active',btn.dataset.category==="전체");
+  });
+  currentSettingsCategory="전체";
+  renderSettings('');
+});
+btnCloseSettings.addEventListener('click',function(){ settingsModal.style.display='none'; });
+settingsModal.addEventListener('click',function(e){ if(e.target===settingsModal) settingsModal.style.display='none'; });
+
+document.querySelectorAll('.settings-tab-btn').forEach(function(btn){
+  btn.addEventListener('click',function(e){
+    document.querySelectorAll('.settings-tab-btn').forEach(function(b){ b.classList.remove('active'); });
+    e.target.classList.add('active');
+    currentSettingsCategory=e.target.dataset.category;
+    settingsSearchInput.value='';
+    renderSettings('');
+  });
+});
+settingsSearchInput.addEventListener('input',function(e){ renderSettings(e.target.value.trim()); });
+
+function renderSettings(keyword){
+  var currentText=(currentSettingsCategory==="전체")
+    ? Object.keys(CHARACTER_SETTINGS).map(function(k){ return CHARACTER_SETTINGS[k]; }).join('\n\n━━━━━━━━━━━━━━━━━━━━\n\n')
+    : (CHARACTER_SETTINGS[currentSettingsCategory]||'');
+
+  if(!currentText.trim()){
+    settingsDisplay.innerHTML='<span class="muted">입력된 캐릭터 설정이 없어요.</span>';
+    return;
+  }
+  var safeText=escapeHtml(currentText);
+  var imgRegex=/(https?:\/\/[^\s<]+?\.(?:png|jpe?g|gif|webp)(?:\?[^\s<]*)?)/ig;
+  var imgTags=[];
+  safeText=safeText.replace(imgRegex,function(match){
+    imgTags.push('<img src="'+match+'" alt="설정 이미지" loading="lazy">');
+    return '__IMG_PLACEHOLDER_'+(imgTags.length-1)+'__';
+  });
+  if(keyword){
+    var escapedKeyword=keyword.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+    var regex=new RegExp('('+escapedKeyword+')','gi');
+    safeText=safeText.replace(regex,'<mark class="highlight active">$1</mark>');
+  }
+  safeText=safeText.replace(/__IMG_PLACEHOLDER_(\d+)__/g,function(m,p1){ return imgTags[p1]; });
+  settingsDisplay.innerHTML=safeText;
+  if(keyword){
+    var firstMatch=settingsDisplay.querySelector('mark.highlight');
+    if(firstMatch) firstMatch.scrollIntoView({behavior:'smooth',block:'center'});
+  }
+}
+
+btnScrollTop.addEventListener('click',function(){ chatBody.scrollTo({top:0,behavior:'smooth'}); });
+btnScrollBottom.addEventListener('click',function(){ chatBody.scrollTo({top:chatBody.scrollHeight,behavior:'smooth'}); });
+
+monthTabsContainer.addEventListener('wheel',function(e){
+  if(e.deltaY!==0){ e.preventDefault(); monthTabsContainer.scrollLeft+=e.deltaY*0.8; }
+},{passive:false});
+btnTabLeft.addEventListener('click',function(){ monthTabsContainer.scrollBy({left:-140,behavior:'smooth'}); });
+btnTabRight.addEventListener('click',function(){ monthTabsContainer.scrollBy({left:140,behavior:'smooth'}); });
+
+fileInput.addEventListener('change',function(e){
+  var file=e.target.files&&e.target.files[0];
+  if(file) readFile(file);
+});
+chatApp.addEventListener('dragover',function(e){ e.preventDefault(); e.stopPropagation(); });
+chatApp.addEventListener('drop',function(e){
+  e.preventDefault(); e.stopPropagation();
+  if(e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0]) readFile(e.dataTransfer.files[0]);
+});
+
+function readFile(file){
+  var reader=new FileReader();
+  reader.onload=function(e){
+    var content=e.target.result||'';
+    if(content.indexOf('const rawData = `')>-1){
+      var match=content.match(/const\s+rawData\s*=\s*`([\s\S]*?)`;/);
+      if(match) content=match[1];
+    }
+    try{ localStorage.setItem(LA_CACHE_KEY,content); }catch(err){}
+    processChatText(content);
+    C.toast('러브아파트 대화 파일을 불러왔어요.');
+  };
+  reader.readAsText(file,'utf-8');
+}
+
+function processChatText(text){
+  parseChatText(text);
+  if(dropGuide) dropGuide.style.display='none';
+  selectedMonth="all";
+  initMonthTabs();
+  updateDateSelect();
+  renderMessages();
+}
+
+function parseChatText(text){
+  parsedData=[];
+  var lines=String(text||'').split('\n');
+  var curDate='', curMonth='', curMsg=null;
+
+  function checkDateChange(dStr){
+    if(dStr && dStr!==curDate){
+      curDate=dStr;
+      var mMatch=curDate.match(/^(\d{4}년\s*\d{1,2}월)/);
+      curMonth=mMatch?mMatch[1]:'기타';
+      parsedData.push({type:'date',date:curDate,month:curMonth,id:'date-'+parsedData.length});
+      curMsg=null;
+    }
+  }
+
+  lines.forEach(function(line){
+    var trimmed=line.replace(/\r$/,'').replace(/\s+$/,'');
+    if(!trimmed) return;
+
+    var formatBDate=trimmed.match(/^[-]{3,}\s*(.*?)\s*[-]{3,}$/);
+    if(formatBDate){ checkDateChange(formatBDate[1]); return; }
+
+    var standaloneDateMatch=trimmed.match(/^(\d{4}년\s*\d{1,2}월\s*\d{1,2}일)(?:\s+(?:오전|오후)\s*\d{1,2}:\d{2})?$/);
+    if(standaloneDateMatch){ checkDateChange(standaloneDateMatch[1]); return; }
+
+    var formatAMsg=trimmed.match(/^(\d{4}년\s*\d{1,2}월\s*\d{1,2}일)\s+((?:오전|오후)\s*\d{1,2}:\d{2}),\s*([^:]+?)\s*:\s*(.*)$/);
+    if(formatAMsg){
+      checkDateChange(formatAMsg[1]);
+      curMsg={type:'msg',month:curMonth,date:curDate,sender:formatAMsg[3].trim(),time:formatAMsg[2].trim(),text:formatAMsg[4]};
+      parsedData.push(curMsg);
+      return;
+    }
+
+    var formatASys=trimmed.match(/^(\d{4}년\s*\d{1,2}월\s*\d{1,2}일)\s+((?:오전|오후)\s*\d{1,2}:\d{2}),\s*(.*?(?:들어왔습니다|나갔습니다|삭제되었습니다).*)$/);
+    if(formatASys){
+      checkDateChange(formatASys[1]);
+      curMsg=null;
+      parsedData.push({type:'sys',month:curMonth,text:formatASys[3].trim()});
+      return;
+    }
+
+    var formatBMsg=trimmed.match(/^\[(.*?)\]\s*\[((?:오전|오후)\s*\d{1,2}:\d{2})\]\s*(.*)$/);
+    if(formatBMsg){
+      curMsg={type:'msg',month:curMonth,date:curDate,sender:formatBMsg[1].trim(),time:formatBMsg[2].trim(),text:formatBMsg[3]};
+      parsedData.push(curMsg);
+      return;
+    }
+
+    if(curMsg && curMsg.type==='msg'){
+      curMsg.text+='\n'+trimmed;
+    }
+  });
+}
+
+function initMonthTabs(){
+  monthTabsContainer.innerHTML='';
+  var seen={}, months=[];
+  parsedData.forEach(function(item){
+    if(item.month && !seen[item.month]){ seen[item.month]=1; months.push(item.month); }
+  });
+
+  var allBtn=document.createElement('button');
+  allBtn.type='button';
+  allBtn.className='month-tab-btn active';
+  allBtn.textContent='전체보기';
+  allBtn.addEventListener('click',function(){ onSelectMonth('all',allBtn); });
+  monthTabsContainer.appendChild(allBtn);
+
+  months.forEach(function(month){
+    var btn=document.createElement('button');
+    btn.type='button';
+    btn.className='month-tab-btn';
+    btn.textContent=month;
+    btn.addEventListener('click',function(){ onSelectMonth(month,btn); });
+    monthTabsContainer.appendChild(btn);
+  });
+}
+
+function onSelectMonth(month,clickedBtn){
+  selectedMonth=month;
+  document.querySelectorAll('.month-tab-btn').forEach(function(b){ b.classList.remove('active'); });
+  clickedBtn.classList.add('active');
+  clickedBtn.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});
+  updateDateSelect();
+  renderMessages(searchInput.value.trim());
+}
+
+function updateDateSelect(){
+  dateSelect.innerHTML='<option value="">📅 날짜 이동...</option>';
+  parsedData.filter(function(item){
+    if(item.type!=='date') return false;
+    return selectedMonth==='all' || item.month===selectedMonth;
+  }).forEach(function(d){
+    var opt=document.createElement('option');
+    opt.value=d.id;
+    opt.textContent=d.date;
+    dateSelect.appendChild(opt);
+  });
+}
+
+dateSelect.addEventListener('change',function(e){
+  if(!e.target.value) return;
+  var target=document.getElementById(e.target.value);
+  if(target) target.scrollIntoView({behavior:'smooth',block:'start'});
+});
+
+btnToggle.addEventListener('click',function(){
+  if(meSender==="사이하라 슈이치"){
+    meSender="오마 코키치";
+    currentMeSpan.textContent="오마";
+  } else {
+    meSender="사이하라 슈이치";
+    currentMeSpan.textContent="사이하라";
+  }
+  renderMessages(searchInput.value.trim());
+});
+
+function renderMessages(keyword){
+  keyword=keyword||"";
+  chatBody.innerHTML='';
+  var displayData=parsedData.filter(function(item){
+    return selectedMonth==='all' || item.month===selectedMonth;
+  });
+
+  displayData.forEach(function(item){
+    if(item.type==='date'){
+      var dateDiv=document.createElement('div');
+      dateDiv.className='date-divider';
+      dateDiv.id=item.id;
+      dateDiv.textContent=item.date;
+      chatBody.appendChild(dateDiv);
+    } else if(item.type==='sys'){
+      var sysDiv=document.createElement('div');
+      sysDiv.className='sys-msg';
+      sysDiv.textContent=item.text;
+      chatBody.appendChild(sysDiv);
+    } else if(item.type==='msg'){
+      var isMe=item.sender.indexOf(meSender.slice(0,2))>-1;
+      var row=document.createElement('div');
+      row.className='message-row '+(isMe?'me':'other');
+
+      if(!isMe){
+        var avatar=document.createElement('div');
+        avatar.className='avatar';
+        avatar.textContent=item.sender.slice(0,2);
+        row.appendChild(avatar);
+      }
+
+      var content=document.createElement('div');
+      content.className='msg-content';
+
+      if(!isMe){
+        var sender=document.createElement('div');
+        sender.className='msg-sender';
+        sender.textContent=item.sender;
+        content.appendChild(sender);
+      }
+
+      var bubble=document.createElement('div');
+      bubble.className='bubble';
+      if(keyword){
+        var escaped=keyword.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+        var regex=new RegExp('('+escaped+')','gi');
+        bubble.innerHTML=escapeHtml(item.text).replace(regex,'<mark class="highlight">$1</mark>');
+      } else {
+        bubble.textContent=item.text;
+      }
+      content.appendChild(bubble);
+      row.appendChild(content);
+
+      var time=document.createElement('div');
+      time.className='time';
+      time.textContent=item.time;
+      row.appendChild(time);
+
+      chatBody.appendChild(row);
+    }
+  });
+
+  updateSearchMatches();
+}
+
+var searchInput=document.getElementById('searchInput');
+var searchNav=document.getElementById('searchNav');
+var searchIndex=document.getElementById('searchIndex');
+var btnPrev=document.getElementById('btnPrev');
+var btnNext=document.getElementById('btnNext');
+var matches=[], currentMatchIdx=-1;
+
+searchInput.addEventListener('input',function(e){
+  var query=e.target.value.trim();
+  renderMessages(query);
+  if(query){
+    searchNav.style.display='flex';
+    if(matches.length>0){
+      currentMatchIdx=0;
+      focusMatch(currentMatchIdx);
+    } else {
+      currentMatchIdx=-1;
+      searchIndex.textContent='0/0';
+    }
+  } else {
+    searchNav.style.display='none';
+    currentMatchIdx=-1;
+  }
+});
+
+function updateSearchMatches(){
+  matches=Array.prototype.slice.call(chatBody.querySelectorAll('mark.highlight'));
+  if(matches.length>0 && currentMatchIdx>=0){
+    if(currentMatchIdx>=matches.length) currentMatchIdx=0;
+    focusMatch(currentMatchIdx);
+  } else if(matches.length===0){
+    searchIndex.textContent='0/0';
+  }
+}
+
+function focusMatch(idx){
+  matches.forEach(function(m){ m.classList.remove('active'); });
+  if(idx>=0 && idx<matches.length){
+    var target=matches[idx];
+    target.classList.add('active');
+    target.scrollIntoView({behavior:'smooth',block:'center'});
+    searchIndex.textContent=(idx+1)+'/'+matches.length;
+  }
+}
+
+btnNext.addEventListener('click',function(){
+  if(!matches.length) return;
+  currentMatchIdx=(currentMatchIdx+1)%matches.length;
+  focusMatch(currentMatchIdx);
+});
+btnPrev.addEventListener('click',function(){
+  if(!matches.length) return;
+  currentMatchIdx=(currentMatchIdx-1+matches.length)%matches.length;
+  focusMatch(currentMatchIdx);
+});
+searchInput.addEventListener('keydown',function(e){
+  if(e.key==='Enter'){
+    e.preventDefault();
+    if(e.shiftKey) btnPrev.click();
+    else btnNext.click();
+  }
+});
+
+var cachedChat='';
+try{ cachedChat=localStorage.getItem(LA_CACHE_KEY)||''; }catch(e){}
+if(DEFAULT_CHAT_DATA.trim()!=="") processChatText(DEFAULT_CHAT_DATA);
+else if(cachedChat.trim()!=="") processChatText(cachedChat);
+});
+</script>
+</body>
+</html>
