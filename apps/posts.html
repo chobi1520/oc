@@ -7,22 +7,41 @@
 <title>글 보기 · 검색 · 푸딩 데스크톱</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri/dist/galmuri.css">
 <link rel="stylesheet" href="../shared/app-base.css">
+<style>
+.filter-fold{background:#222;border:1px solid #444;padding:7px 9px;margin-top:8px}
+.filter-fold summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;font-weight:800;color:var(--ink);user-select:none}
+.filter-fold summary::-webkit-details-marker{display:none}
+.filter-fold summary .fold-left{display:flex;align-items:center;gap:5px}
+.filter-fold summary .fold-arrow{display:inline-block;width:12px;color:var(--accent2);font-size:11px}
+.filter-fold summary .fold-meta{font-size:11.5px;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60%}
+.filter-fold .chips{margin:8px 0 2px}
+.filter-fold .tag-row{margin:8px 0 2px}
+</style>
 </head>
 <body>
-<div class="couple-banner">
-  <span class="cf" id="postFaceA"></span>
-  <span style="color:#e8a2b4;font-weight:900">×</span>
-  <span class="cf" id="postFaceB"></span>
-  <span><b id="postCoupleTitle">커플의 기록</b><br><span class="muted">게시판 · 갤러리 · D-day · 투두 · 메모장 통합 검색</span></span>
-</div>
 <div class="search-row">
   <input class="field" id="postSearchInput" placeholder="게시판·갤러리·D-day·투두·메모장 검색" autocomplete="off">
   <button class="btn primary" id="postSearchBtn" type="button">검색</button>
   <button class="btn ghost" id="postSearchResetBtn" type="button">초기화</button>
 </div>
-<div class="tag-row" id="tagRow"></div>
-<div class="chips" id="postChips"></div>
-<p class="muted" id="postCount" style="margin:4px 0"></p>
+
+<details class="filter-fold" id="catFold">
+  <summary>
+    <span class="fold-left"><span class="fold-arrow" id="catFoldArrow">▸</span><span>카테고리</span></span>
+    <span class="fold-meta" id="catFoldMeta">전체</span>
+  </summary>
+  <div class="chips" id="postChips"></div>
+</details>
+
+<details class="filter-fold" id="tagFold">
+  <summary>
+    <span class="fold-left"><span class="fold-arrow" id="tagFoldArrow">▸</span><span>태그</span></span>
+    <span class="fold-meta" id="tagFoldMeta">0개</span>
+  </summary>
+  <div class="tag-row" id="tagRow"></div>
+</details>
+
+<p class="muted" id="postCount" style="margin:8px 0 4px"></p>
 <div id="postList"></div>
 <div class="pager"><button id="postPrev" type="button">이전</button><span id="postPageInfo"></span><button id="postNext" type="button">다음</button></div>
 
@@ -35,33 +54,43 @@ var filter={cat:C.getParam('cat')||'전체',q:C.getParam('q')||'',page:1}, PER_P
 function getBoardCatNames(st){ return C.getBoardCats(st).map(function(c){return c.name;}); }
 document.getElementById('postSearchInput').value=filter.q;
 
+function bindFoldArrow(foldId,arrowId){
+  var el=document.getElementById(foldId), ar=document.getElementById(arrowId);
+  if(!el||!ar) return;
+  function sync(){ ar.textContent=el.open?'▾':'▸'; }
+  el.addEventListener('toggle',sync);
+  sync();
+}
+bindFoldArrow('catFold','catFoldArrow');
+bindFoldArrow('tagFold','tagFoldArrow');
+
 function badge(txt,cls){ var s=document.createElement('span'); s.className='badge '+cls; s.textContent=txt; return s; }
 
 function render(st){
-  var cp=C.currentCouple(st);
-  if(cp){
-    C.faceHTML(document.getElementById('postFaceA'),C.findCharById(st,cp.charAId));
-    C.faceHTML(document.getElementById('postFaceB'),C.findCharById(st,cp.charBId));
-    document.getElementById('postCoupleTitle').textContent=C.coupleDisplayTitle(st,cp)+'의 기록';
-  }
-
   var allSorted=C.sortedPosts(st);
   var boardPosts=allSorted.filter(C.isBoardPost);
   var galleryPosts=allSorted.filter(C.isGalleryPost);
 
-  // Popular tags from both board and gallery
+  // Tags
   var tagBox=document.getElementById('tagRow'); tagBox.innerHTML=''; var seen={};
   allSorted.forEach(function(p){ (p.tags||[]).forEach(function(t){ if(t) seen[t]=1; }); });
-  Object.keys(seen).forEach(function(t){
-    var b=document.createElement('button'); b.type='button'; b.textContent='#'+t;
-    b.addEventListener('click',function(){ document.getElementById('postSearchInput').value=t; filter.q=t; filter.page=1; render(C.getState()); });
-    tagBox.appendChild(b);
-  });
+  var tagList=Object.keys(seen);
+  document.getElementById('tagFoldMeta').textContent=tagList.length?(tagList.length+'개'):'없음';
+  if(!tagList.length){
+    tagBox.innerHTML='<span class="muted" style="font-size:12px">등록된 태그가 없어요.</span>';
+  } else {
+    tagList.forEach(function(t){
+      var b=document.createElement('button'); b.type='button'; b.textContent='#'+t;
+      b.addEventListener('click',function(){ document.getElementById('postSearchInput').value=t; filter.q=t; filter.page=1; render(C.getState()); });
+      tagBox.appendChild(b);
+    });
+  }
 
-  // Category chips (dynamic board categories + gallery/dday/todo/memo)
+  // Category chips
   var boardCatNames=getBoardCatNames(st);
   var allChips=['전체'].concat(boardCatNames).concat(['갤러리','D-day','투두','메모장']);
   if(allChips.indexOf(filter.cat)===-1) filter.cat='전체';
+  document.getElementById('catFoldMeta').textContent=filter.cat;
   var chipBox=document.getElementById('postChips'); chipBox.innerHTML='';
   allChips.forEach(function(name){
     var b=document.createElement('button'); b.type='button'; b.textContent=name; if(filter.cat===name) b.className='on';
@@ -130,9 +159,9 @@ function render(st){
 
     if(entry.kind==='board'){
       var p=entry.data;
-      if(p.pinned) meta.appendChild(badge('📌 고정','pin'));
+      if(p.pinned && p.cat==='공지') meta.appendChild(badge('고정','pin'));
       meta.appendChild(badge('게시판·'+p.cat,'cat'));
-      if(p.secret) meta.appendChild(badge('🔒 비밀글','secret'));
+      if(p.secret) meta.appendChild(badge('비밀글','secret'));
       var ttl=document.createElement('span'); ttl.className='ttl-line'; ttl.textContent=p.secret?'비밀글입니다':C.substNames(st,p.title);
       var tagsTxt=(p.tags&&p.tags.length)?(' · '+p.tags.map(function(t){return '#'+t;}).join(' ')):'';
       var sm=document.createElement('small'); sm.textContent=C.fmtDateKo(p.date)+tagsTxt;
@@ -148,7 +177,7 @@ function render(st){
 
     } else if(entry.kind==='gallery'){
       var g=entry.data;
-      meta.appendChild(badge('🖼️ 갤러리','type'));
+      meta.appendChild(badge('갤러리','type'));
       meta.appendChild(badge(g.galCat||'갤러리','cat'));
       var gTtl=document.createElement('span'); gTtl.className='ttl-line'; gTtl.textContent=C.substNames(st,g.title);
       var gTags=(g.tags&&g.tags.length)?(' · '+g.tags.map(function(t){return '#'+t;}).join(' ')):'';
@@ -167,7 +196,7 @@ function render(st){
 
     } else if(entry.kind==='dday'){
       var d=entry.data;
-      meta.appendChild(badge('🤍 D-day','type'));
+      meta.appendChild(badge('D-day','type'));
       meta.appendChild(badge(entry.label,'pin'));
       var dTtl=document.createElement('span'); dTtl.className='ttl-line'; dTtl.textContent=d.name;
       var dSm=document.createElement('small'); dSm.textContent=C.fmtDateKo(d.date)+(d.type==='since'?' 부터':' 목표');
@@ -177,7 +206,7 @@ function render(st){
 
     } else if(entry.kind==='todo'){
       var td=entry.data;
-      meta.appendChild(badge('✅ 투두','type'));
+      meta.appendChild(badge('투두','type'));
       meta.appendChild(badge(td.done?'완료':'진행중',td.done?'cat':'secret'));
       var tdTtl=document.createElement('span'); tdTtl.className='ttl-line'; tdTtl.textContent=td.t;
       if(td.done) tdTtl.style.textDecoration='line-through';
@@ -188,7 +217,7 @@ function render(st){
 
     } else if(entry.kind==='memo'){
       var m=entry.data;
-      meta.appendChild(badge('📝 메모장','type'));
+      meta.appendChild(badge('메모장','type'));
       var mTtl=document.createElement('span'); mTtl.className='ttl-line'; mTtl.textContent=m.title||'제목 없는 메모';
       var pv=(m.body||'').replace(/\s+/g,' ').trim(); if(pv.length>45) pv=pv.slice(0,45)+'…';
       var mSm=document.createElement('small'); mSm.textContent=pv||'내용 없음';
