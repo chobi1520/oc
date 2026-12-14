@@ -368,8 +368,17 @@ input[type=file].field{padding:6px;font-size:12px}
         <!-- 서브탭 C: 시작 메뉴 순서 조정 (카테고리 순서 + 카테고리 내 메뉴 순서) -->
         <div data-apppane="start" style="display:none;flex-direction:column;gap:8px" hidden>
           <div>
-            <label style="margin:0 0 4px;display:block">1) 시작 메뉴 카테고리 순서</label>
+            <label style="margin:0 0 4px;display:block">1) 시작 메뉴 카테고리 순서 · 이름 수정</label>
             <div id="startCatOrderList" class="apps-mgr-list" style="max-height:160px"></div>
+            <div class="sub-panel" id="startCatEditBox" style="margin-top:6px" hidden>
+              <input type="hidden" id="startCatEditId">
+              <label for="startCatNameInput" id="startCatEditLabel" style="color:var(--accent2)">카테고리 이름 수정</label>
+              <div class="rowflex">
+                <input class="field" id="startCatNameInput" placeholder="카테고리 이름 (예: 💗 커플 · 캐릭터)" maxlength="30" style="flex:1" autocomplete="off">
+                <button type="button" class="btn primary" id="startCatSaveBtn">저장</button>
+                <button type="button" class="btn ghost" id="startCatCancelBtn">취소</button>
+              </div>
+            </div>
           </div>
           <div style="border-top:1px solid #444;padding-top:8px">
             <label for="startOrderCatSelect" style="margin:0 0 5px;display:block">2) 선택한 카테고리 안의 메뉴 순서</label>
@@ -551,6 +560,12 @@ function bindWindowControls(key,w){
       var act=btn.dataset.act;
       if(act==='close') closeWin(key);
       else if(act==='min') minWin(key);
+      else if(act==='catmgr'){
+        var frC=w.querySelector('iframe.app-frame');
+        if(frC && frC.contentWindow){
+          try{ frC.contentWindow.postMessage({type:'pudding:toggleCatMgr'},'*'); }catch(err){}
+        }
+      }
       else if(act==='reload'){
         var fr=w.querySelector('iframe.app-frame');
         if(fr && fr.src){ fr.src=fr.src; showBubble('창을 새로고침했어요.'); }
@@ -615,7 +630,8 @@ function ensureAppWindow(app){
   w.style.left=app.left||'18%';
   w.style.top=app.top||'10%';
   w.style.width=(app.w||390)+'px';
-  w.innerHTML='<div class="titlebar"><span class="ttl"></span><span class="wbtns"><button type="button" data-act="reload" title="새로고침" aria-label="새로고침">↻</button><button type="button" data-act="min" aria-label="최소화">_</button><button type="button" data-act="max" aria-label="최대화">▢</button><button type="button" data-act="close" class="close" aria-label="닫기">✕</button></span></div><div class="winbody iframe-wrap"><iframe class="app-frame" loading="lazy"></iframe></div>';
+  var catMgrBtnHtml=(app.key==='board'||app.key==='gallery')?'<button type="button" data-act="catmgr" title="카테고리 관리" aria-label="카테고리 관리">⚙️</button>':'';
+  w.innerHTML='<div class="titlebar"><span class="ttl"></span><span class="wbtns">'+catMgrBtnHtml+'<button type="button" data-act="reload" title="새로고침" aria-label="새로고침">↻</button><button type="button" data-act="min" aria-label="최소화">_</button><button type="button" data-act="max" aria-label="최대화">▢</button><button type="button" data-act="close" class="close" aria-label="닫기">✕</button></span></div><div class="winbody iframe-wrap"><iframe class="app-frame" loading="lazy"></iframe></div>';
   w.querySelector('.titlebar .ttl').textContent=app.barTitle||app.title;
   w.querySelector('iframe.app-frame').title=app.title;
   winLayer.appendChild(w);
@@ -753,12 +769,16 @@ function renderStartCats(){
   var cats=startCatOrderList();
   if(cats.indexOf(activeSmCat)===-1) activeSmCat=cats[0]||'oc';
   box.innerHTML='';
+  var st=C.getState();
   cats.forEach(function(cid){
-    var meta=C.START_CAT_META[cid]; if(!meta) return;
+    if(!C.START_CAT_META[cid]) return;
+    var lbl=C.getStartCatLabel(st,cid);
     var b=document.createElement('button'); b.type='button';
     b.className='sm-cat-btn'+(cid===activeSmCat?' on':'');
     b.dataset.smcat=cid;
-    b.innerHTML='<span>'+meta.label+'</span><span>▸</span>';
+    var sp1=document.createElement('span'); sp1.textContent=lbl;
+    var sp2=document.createElement('span'); sp2.textContent='▸';
+    b.appendChild(sp1); b.appendChild(sp2);
     b.addEventListener('mouseenter',function(){ activeSmCat=cid; renderStartSub(); });
     b.addEventListener('click',function(e){ e.stopPropagation(); activeSmCat=cid; renderStartSub(); });
     box.appendChild(b);
@@ -837,7 +857,7 @@ setTimeout(function(){ var t=document.getElementById('toast2'); if(t) t.classLis
 
 /* Desktop Wallpaper & Clock */
 function applyDesktopTheme(st){
-  var t=st.themeState||C.THEME_PRESETS.pudding;
+  var t=C.getEffectiveTheme();
   C.applyThemeVars(t);
   var desk=document.getElementById('desktop');
   desk.classList.toggle('no-pattern',!t.pattern);
@@ -1343,19 +1363,33 @@ function renderDesktopOrderManager(){
   });
 }
 
+function syncAppCatDropdown(){
+  var caSel=document.getElementById('caCatInput'); if(!caSel) return;
+  var prev=caSel.value||'apps', st=C.getState();
+  caSel.innerHTML='';
+  startCatOrderList().forEach(function(cid){
+    if(!C.START_CAT_META[cid]) return;
+    var o=document.createElement('option'); o.value=cid; o.textContent=C.getStartCatLabel(st,cid);
+    if(cid===prev) o.selected=true;
+    caSel.appendChild(o);
+  });
+}
+
 function renderStartOrderManager(){
   var catBox=document.getElementById('startCatOrderList');
   var sel=document.getElementById('startOrderCatSelect');
   var itemBox=document.getElementById('startItemOrderList');
   if(!catBox||!sel||!itemBox) return;
 
+  var stCur=C.getState();
   var cats=startCatOrderList();
   catBox.innerHTML='';
   cats.forEach(function(cid,idx){
-    var meta=C.START_CAT_META[cid]; if(!meta) return;
+    if(!C.START_CAT_META[cid]) return;
+    var lbl=C.getStartCatLabel(stCur,cid);
     var row=document.createElement('div'); row.className='custom-app-row';
     var info=document.createElement('div'); info.className='info';
-    var bEl=document.createElement('b'); bEl.textContent=(idx+1)+'. '+meta.label;
+    var bEl=document.createElement('b'); bEl.textContent=(idx+1)+'. '+lbl;
     info.appendChild(bEl);
     var upB=document.createElement('button'); upB.type='button'; upB.className='mini-btn'; upB.textContent='▲'; upB.disabled=(idx===0);
     upB.addEventListener('click',function(){
@@ -1377,18 +1411,29 @@ function renderStartOrderManager(){
       });
       setSecretStatus('시작 메뉴 카테고리 순서를 변경했어요.');
     });
-    row.appendChild(info); row.appendChild(upB); row.appendChild(dnB);
+    var editB=document.createElement('button'); editB.type='button'; editB.className='mini-btn'; editB.textContent='✎'; editB.title='카테고리 이름 수정';
+    editB.addEventListener('click',function(){
+      var box=document.getElementById('startCatEditBox');
+      document.getElementById('startCatEditId').value=cid;
+      document.getElementById('startCatEditLabel').textContent='카테고리 이름 수정 · '+lbl;
+      var inp=document.getElementById('startCatNameInput');
+      inp.value=lbl;
+      box.hidden=false;
+      inp.focus();
+    });
+    row.appendChild(info); row.appendChild(upB); row.appendChild(dnB); row.appendChild(editB);
     catBox.appendChild(row);
   });
 
   var prevCat=sel.value;
   sel.innerHTML='';
   cats.forEach(function(cid){
-    var meta=C.START_CAT_META[cid]; if(!meta) return;
-    var o=document.createElement('option'); o.value=cid; o.textContent=meta.label;
+    if(!C.START_CAT_META[cid]) return;
+    var o=document.createElement('option'); o.value=cid; o.textContent=C.getStartCatLabel(stCur,cid);
     if(cid===prevCat) o.selected=true;
     sel.appendChild(o);
   });
+  syncAppCatDropdown();
   var chosenCat=sel.value||cats[0]||'oc';
 
   var items=startAppsInCat(chosenCat);
@@ -1430,6 +1475,23 @@ function renderStartOrderManager(){
   });
 }
 document.getElementById('startOrderCatSelect').addEventListener('change',renderStartOrderManager);
+function saveStartCatName(){
+  var cid=document.getElementById('startCatEditId').value;
+  var nw=document.getElementById('startCatNameInput').value.trim();
+  if(!cid||!nw){ setSecretStatus('카테고리 이름을 입력해 주세요.',true); return; }
+  if(C.save(function(st){
+    if(!st.startCatNames||typeof st.startCatNames!=='object') st.startCatNames=C.defaultStartCatNames();
+    st.startCatNames[cid]=nw;
+  })){
+    document.getElementById('startCatEditBox').hidden=true;
+    setSecretStatus('시작 메뉴 카테고리 이름을 "'+nw+'"(으)로 수정했어요.');
+  }
+}
+document.getElementById('startCatSaveBtn').addEventListener('click',saveStartCatName);
+document.getElementById('startCatCancelBtn').addEventListener('click',function(){ document.getElementById('startCatEditBox').hidden=true; });
+document.getElementById('startCatNameInput').addEventListener('keydown',function(e){
+  if(e.key==='Enter'){ e.preventDefault(); saveStartCatName(); }
+});
 
 function renderAllAppsManager(){
   var listEl=document.getElementById('allAppsManagerList'); if(!listEl) return;
@@ -1499,6 +1561,7 @@ function switchSecretTab(target){
 }
 function refreshSecretUI(){
   renderGhConfigUI();
+  syncAppCatDropdown();
   renderAllAppsManager();
   renderDesktopOrderManager();
   renderStartOrderManager();
@@ -1589,6 +1652,7 @@ document.getElementById('restoreDefaultAppsBtn').addEventListener('click',functi
       st.desktopOrder=st.appsList.filter(function(a){return a.desktop;}).map(function(a){return a.key;});
       st.startOrder=st.appsList.map(function(a){return a.key;});
       st.startCatOrder=C.DEFAULT_START_CAT_ORDER.slice();
+      st.startCatNames=C.defaultStartCatNames();
     }
   })){
     resetAppManagerForm();
@@ -1655,6 +1719,12 @@ window.addEventListener('message',function(e){
   else if(d.type==='pudding:requestUnlock') openEditLockModal(d.msg||'편집하려면 비밀번호를 입력해 주세요.');
   else if(d.type==='pudding:queryLock'){
     try{ if(e.source) e.source.postMessage({type:'pudding:lockState',unlocked:C.isUnlocked()},'*'); }catch(err){}
+  }
+  else if(d.type==='pudding:theme'){
+    applyDesktopTheme(C.getState());
+    document.querySelectorAll('iframe.app-frame').forEach(function(fr){
+      try{ if(fr.contentWindow) fr.contentWindow.postMessage({type:'pudding:theme'},'*'); }catch(err){}
+    });
   }
   else if(d.type==='pudding:mutated'){ C.reloadFromLocal(); scheduleCloudPush(); }
 });
