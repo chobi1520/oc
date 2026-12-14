@@ -1,0 +1,376 @@
+(function(global){
+"use strict";
+
+var IMGBB_API_KEY='92bfa550d1f90081661770c6ebd4f100';
+var SB_URL='https://olcwtysrnosgkilvwxii.supabase.co';
+var SB_KEY='sb_publishable_9pNiHlo3l31uoOjKiFkvTA_qFrPZFm_';
+var STORAGE_KEY='puding_desktop_sync_v15';
+var LEGACY_KEY='puding_desktop_sync_v14';
+var EDIT_SESSION_KEY='puding_edit_unlocked_v1';
+var DEFAULT_EDIT_PASSWORD='puding';
+
+var THEME_PRESETS={
+  pudding:{wall:'#5f7052',wall2:'#55684a',panel:'#2e2e2e',panel2:'#3a3d38',titleA:'#88a45c',titleB:'#6d8a46',accent:'#dd7d1e',accent2:'#eda33c',pattern:true,bgUrl:''},
+  win95:{wall:'#008080',wall2:'#006666',panel:'#2b2d30',panel2:'#3c4045',titleA:'#000080',titleB:'#1084d0',accent:'#c0392b',accent2:'#f1c40f',pattern:false,bgUrl:''},
+  berry:{wall:'#7c4d5b',wall2:'#663c49',panel:'#322429',panel2:'#453138',titleA:'#c96f8b',titleB:'#a8526e',accent:'#e06d53',accent2:'#f7b267',pattern:true,bgUrl:''},
+  night:{wall:'#1a1c2c',wall2:'#121420',panel:'#222536',panel2:'#2e3248',titleA:'#3a4f8a',titleB:'#293866',accent:'#e07a5f',accent2:'#f2cc8f',pattern:true,bgUrl:''}
+};
+
+var POST_CATS=[
+  {name:'공지',icon:'📢',desc:'안내와 새 소식'},
+  {name:'커플',icon:'💗',desc:'두 사람의 이야기와 에피소드'},
+  {name:'캐릭터',icon:'🌸',desc:'캐릭터 설정 정리'},
+  {name:'일상',icon:'🍮',desc:'소소한 기록'}
+];
+
+function defaultState(){
+  return {
+    app:'puding-desktop',
+    v:15,
+    updatedAt:0,
+    characters:[
+      {id:'c1',name:'캐릭터 1',role:'',age:'',height:'',personality:'',likes:'',relation:'',profile:'',emoji:'🌸',color:'#e8a2b4',img:''},
+      {id:'c2',name:'캐릭터 2',role:'',age:'',height:'',personality:'',likes:'',relation:'',profile:'',emoji:'🌙',color:'#8fb8d8',img:''}
+    ],
+    couples:[
+      {id:'cp1',charAId:'c1',charBId:'c2',name:'',since:'',relation:'',quote:'',story:''}
+    ],
+    selectedCoupleId:'cp1',
+    ytQueue:[],
+    memos:[
+      {id:1,title:'오늘의 메모',body:'- 전산회계 분개 30문제 풀기\n- 그림: 투시 연습\n- 푸딩 데스크톱 꾸미기'},
+      {id:2,title:'미국 여행 계획',body:'2028년, 약 2주 일정\n- 캘리포니아 디즈니랜드\n- 뉴욕'}
+    ],
+    ddays:[
+      {id:1,name:'전산회계 1급 제130회 시험',date:'2027-01-30',type:'until'},
+      {id:2,name:'슈퍼단간론파 2x2 발매',date:'2027-01-14',type:'until'},
+      {id:3,name:'페르소나4 리바이벌 (PC)',date:'2027-02-18',type:'until'},
+      {id:4,name:'페르소나4 리바이벌 (스위치2)',date:'2027-05-20',type:'until'},
+      {id:5,name:'함께한 날',date:'2026-12-14',type:'since'}
+    ],
+    blogPosts:[
+      {id:1,place:'board',title:'우리 커플을 소개합니다',cat:'커플',type:'글',date:'2026-12-14',pinned:true,secret:false,tags:['커플','소개'],color:'#e8a2b4',body:'이곳은 자작캐릭터 커플 이야기를 전시하는 공간이에요.'},
+      {id:2,place:'board',title:'게시판 이용 안내',cat:'공지',type:'글',date:'2026-12-14',pinned:true,secret:false,tags:['공지'],color:'#f0b269',body:'카테고리와 검색을 통해 글을 찾아볼 수 있어요.'},
+      {id:6,place:'gallery',title:'벚꽃 아래 두 사람',cat:'그림',galCat:'갤러리/BICOO',type:'그림',date:'2026-12-12',pinned:false,secret:false,tags:['그림','커플'],color:'#e8a2b4',alpha:100,img:'',body:'벚꽃이 흩날리는 길에서 나란히 걷는 두 사람.'},
+      {id:10,place:'board',title:'둘만의 비밀 메모',cat:'일상',type:'글',date:'2026-12-10',pinned:false,secret:true,tags:['비밀'],color:'#b9b9a8',body:'비밀번호 힌트는 블로그 주인 이름(푸딩)이에요.'}
+    ],
+    todos:[
+      {t:'전산회계 분개 30문제',done:false},
+      {t:'그림 - 인체·투시 연습 20분',done:false},
+      {t:'JLPT 한자 복습',done:true}
+    ],
+    themeState:Object.assign({},THEME_PRESETS.pudding),
+    editPassword:DEFAULT_EDIT_PASSWORD,
+    ghConfig:{owner:'',repo:'',branch:'main',path:'index.html',message:'Update via 푸딩 데스크톱'},
+    customApps:[]
+  };
+}
+
+function normalizeState(raw){
+  var base=defaultState();
+  if(!raw||typeof raw!=='object') return base;
+  var out=Object.assign({},base);
+  if(typeof raw.updatedAt==='number') out.updatedAt=raw.updatedAt;
+  if(raw.clientId) out.clientId=raw.clientId;
+  if(Array.isArray(raw.characters)&&raw.characters.length) out.characters=raw.characters;
+  if(Array.isArray(raw.couples)&&raw.couples.length) out.couples=raw.couples;
+  if(raw.selectedCoupleId && out.couples.some(function(cp){return cp.id===raw.selectedCoupleId;})){
+    out.selectedCoupleId=raw.selectedCoupleId;
+  } else {
+    out.selectedCoupleId=out.couples[0].id;
+  }
+  if(Array.isArray(raw.ytQueue)) out.ytQueue=raw.ytQueue;
+  if(Array.isArray(raw.memos)) out.memos=raw.memos;
+  if(Array.isArray(raw.ddays)) out.ddays=raw.ddays;
+  if(Array.isArray(raw.blogPosts)&&raw.blogPosts.length) out.blogPosts=raw.blogPosts;
+  if(Array.isArray(raw.todos)) out.todos=raw.todos;
+  var t=raw.themeState||(raw.userThemes&&(raw.userThemes.puding||raw.userThemes[Object.keys(raw.userThemes)[0]]))||null;
+  if(t && typeof t==='object') out.themeState=Object.assign({},THEME_PRESETS.pudding,t);
+  if(typeof raw.editPassword==='string' && raw.editPassword.length>=2) out.editPassword=raw.editPassword;
+  if(raw.ghConfig && typeof raw.ghConfig==='object'){
+    out.ghConfig=Object.assign({},base.ghConfig,{
+      owner:raw.ghConfig.owner||'',
+      repo:raw.ghConfig.repo||'',
+      branch:raw.ghConfig.branch||'main',
+      path:raw.ghConfig.path||'index.html',
+      message:raw.ghConfig.message||'Update via 푸딩 데스크톱'
+    });
+  }
+  if(Array.isArray(raw.customApps)) out.customApps=raw.customApps;
+  return out;
+}
+
+function readEnvelope(){
+  try{
+    var s=localStorage.getItem(STORAGE_KEY);
+    if(s){
+      var env=JSON.parse(s);
+      if(env && env.data) return {dirty:!!env.dirty,data:normalizeState(env.data)};
+    }
+    var leg=localStorage.getItem(LEGACY_KEY);
+    if(leg){
+      var lenv=JSON.parse(leg);
+      if(lenv && lenv.data) return {dirty:!!lenv.dirty,data:normalizeState(lenv.data)};
+    }
+  }catch(e){}
+  return {dirty:false,data:defaultState()};
+}
+
+function writeEnvelope(data,dirtyFlag){
+  var norm=normalizeState(data);
+  try{
+    localStorage.setItem(STORAGE_KEY,JSON.stringify({dirty:!!dirtyFlag,data:norm}));
+  }catch(e){}
+  return norm;
+}
+
+var bus=null;
+try{
+  if(typeof BroadcastChannel!=='undefined') bus=new BroadcastChannel('pudding_desktop_bus');
+}catch(e){}
+
+var listeners=[];
+var state=readEnvelope().data;
+
+function applyThemeVars(t){
+  t=Object.assign({},THEME_PRESETS.pudding,t||{});
+  var r=document.documentElement.style;
+  r.setProperty('--wall',t.wall);
+  r.setProperty('--wall2',t.wall2||t.wall);
+  r.setProperty('--panel',t.panel);
+  r.setProperty('--panel2',t.panel2);
+  r.setProperty('--title-a',t.titleA);
+  r.setProperty('--title-b',t.titleB||t.titleA);
+  r.setProperty('--accent',t.accent);
+  r.setProperty('--accent2',t.accent2);
+}
+
+function notifyAll(){
+  applyThemeVars(state.themeState);
+  listeners.forEach(function(fn){ try{ fn(state); }catch(e){ console.warn(e); } });
+}
+
+function isInDesktop(){
+  try{ return window.parent && window.parent!==window; }catch(e){ return false; }
+}
+
+function isUnlocked(){
+  try{ return sessionStorage.getItem(EDIT_SESSION_KEY)==='1'; }catch(e){ return false; }
+}
+
+function setUnlocked(flag){
+  try{
+    if(flag) sessionStorage.setItem(EDIT_SESSION_KEY,'1');
+    else sessionStorage.removeItem(EDIT_SESSION_KEY);
+  }catch(e){}
+}
+
+function requireUnlock(msg){
+  if(isUnlocked()) return true;
+  if(isInDesktop()){
+    try{ window.parent.postMessage({type:'pudding:requestUnlock',msg:msg||'편집하려면 비밀번호를 입력해 주세요.'},'*'); }catch(e){}
+    return false;
+  }
+  var entered=window.prompt(msg||'편집 비밀번호를 입력해 주세요:');
+  if(entered===null) return false;
+  if(String(entered)===String(state.editPassword||DEFAULT_EDIT_PASSWORD)){
+    setUnlocked(true);
+    return true;
+  }
+  window.alert('비밀번호가 맞지 않아요.');
+  return false;
+}
+
+function broadcastState(source){
+  var msg={type:'pudding:state',source:source||'app',updatedAt:state.updatedAt};
+  try{ if(bus) bus.postMessage(msg); }catch(e){}
+  if(isInDesktop()){
+    try{ window.parent.postMessage({type:'pudding:mutated',updatedAt:state.updatedAt},'*'); }catch(e){}
+  }
+}
+
+function save(mutator,opts){
+  opts=opts||{};
+  if(!opts.skipLock && !requireUnlock(opts.lockMsg)) return false;
+  var next=readEnvelope().data;
+  if(typeof mutator==='function') mutator(next);
+  next.updatedAt=Date.now();
+  state=writeEnvelope(next,true);
+  notifyAll();
+  broadcastState('local');
+  return true;
+}
+
+function replaceFromCloud(remoteData){
+  state=writeEnvelope(remoteData,false);
+  notifyAll();
+  try{ if(bus) bus.postMessage({type:'pudding:state',source:'cloud',updatedAt:state.updatedAt}); }catch(e){}
+}
+
+function reloadFromLocal(){
+  state=readEnvelope().data;
+  notifyAll();
+}
+
+if(bus){
+  bus.onmessage=function(){ reloadFromLocal(); };
+}
+window.addEventListener('storage',function(e){
+  if(e.key===STORAGE_KEY) reloadFromLocal();
+});
+window.addEventListener('message',function(e){
+  var d=e&&e.data;
+  if(!d||typeof d!=='object') return;
+  if(d.type==='pudding:sync' || d.type==='pudding:state') reloadFromLocal();
+});
+
+function toast(text){
+  if(isInDesktop()){
+    try{ window.parent.postMessage({type:'pudding:toast',text:String(text||'')},'*'); return; }catch(e){}
+  }
+  console.log('[Pudding]',text);
+}
+
+function openApp(key,params){
+  if(isInDesktop()){
+    try{ window.parent.postMessage({type:'pudding:open',key:key,params:params||null},'*'); return; }catch(e){}
+  }
+  var q='';
+  if(params && typeof params==='object'){
+    var parts=[];
+    Object.keys(params).forEach(function(k){
+      if(params[k]!==undefined && params[k]!==null && params[k]!=='') parts.push(encodeURIComponent(k)+'='+encodeURIComponent(params[k]));
+    });
+    if(parts.length) q='?'+parts.join('&');
+  }
+  window.location.href=key+'.html'+q;
+}
+
+function getParam(name){
+  try{ return new URLSearchParams(window.location.search).get(name)||''; }catch(e){ return ''; }
+}
+
+function uploadToImgbb(file){
+  return new Promise(function(resolve,reject){
+    if(!file){ reject(new Error('파일이 선택되지 않았습니다.')); return; }
+    var fd=new FormData();
+    fd.append('key',IMGBB_API_KEY);
+    fd.append('image',file);
+    fetch('https://api.imgbb.com/1/upload',{method:'POST',body:fd})
+      .then(function(r){ return r.json(); })
+      .then(function(res){
+        if(res && res.success && res.data && (res.data.display_url || res.data.url)){
+          resolve(res.data.display_url || res.data.url);
+        } else {
+          var errMsg=(res && res.error && res.error.message)?res.error.message:'imgbb 업로드 실패';
+          reject(new Error(errMsg));
+        }
+      })
+      .catch(function(err){ reject(err||new Error('네트워크 오류로 업로드에 실패했습니다.')); });
+  });
+}
+
+function pad(n){ return (n<10?'0':'')+n; }
+function fmtDateKo(iso){ var p=String(iso||'').split('-'); return p.length===3 ? (p[0]+'. '+p[1]+'. '+p[2]) : String(iso||''); }
+function ddayDiff(target){ var t=new Date(target+'T00:00:00'), today=new Date(); today.setHours(0,0,0,0); return Math.round((t-today)/86400000); }
+function ddayLabelFixed(item){
+  var d=ddayDiff(item.date);
+  if(item.type==='since') return d<=0 ? 'D+'+(Math.abs(d)+1) : 'D+1';
+  return d>0?'D-'+d : d===0?'D-DAY':'D+'+Math.abs(d);
+}
+function hexToRgba(hex,alphaPct){
+  var clean=(hex||'#f6e3b4').replace('#','');
+  if(clean.length===3) clean=clean[0]+clean[0]+clean[1]+clean[1]+clean[2]+clean[2];
+  var num=parseInt(clean,16); if(isNaN(num)) num=0xf6e3b4;
+  var r=(num>>16)&255, g=(num>>8)&255, b=num&255;
+  var a=Math.max(0,Math.min(100,+alphaPct||0))/100;
+  return 'rgba('+r+','+g+','+b+','+a.toFixed(2)+')';
+}
+function nextNumId(arr,prop){
+  var m=0; (arr||[]).forEach(function(it){ var v=parseInt(it&&it[prop||'id'],10); if(!isNaN(v)&&v>m) m=v; }); return m+1;
+}
+function nextPrefixId(arr,prefix){
+  var m=0, re=new RegExp('^'+prefix+'(\\d+)$');
+  (arr||[]).forEach(function(it){ var mt=it&&typeof it.id==='string'&&it.id.match(re); if(mt){ var n=parseInt(mt[1],10); if(!isNaN(n)&&n>m) m=n; } });
+  return prefix+(m+1);
+}
+function findCharById(st,id){
+  var list=(st&&st.characters)||[];
+  for(var i=0;i<list.length;i++){ if(list[i].id===id) return list[i]; }
+  return list[0]||{id:'',name:'캐릭터',emoji:'🙂',color:'#444',img:''};
+}
+function currentCouple(st){
+  var list=(st&&st.couples)||[];
+  for(var i=0;i<list.length;i++){ if(list[i].id===st.selectedCoupleId) return list[i]; }
+  return list[0]||null;
+}
+function coupleDisplayTitle(st,cp){
+  if(!cp) return '커플 소개';
+  if(cp.name && cp.name.trim()) return cp.name.trim();
+  return (findCharById(st,cp.charAId).name||'캐릭터 1')+' × '+(findCharById(st,cp.charBId).name||'캐릭터 2');
+}
+function substNames(st,txt){
+  var out=String(txt==null?'':txt), cs=(st&&st.characters)||[];
+  if(cs[0]) out=out.split('캐릭터 A').join(cs[0].name).split('캐릭터 1').join(cs[0].name);
+  if(cs[1]) out=out.split('캐릭터 B').join(cs[1].name).split('캐릭터 2').join(cs[1].name);
+  return out;
+}
+function faceHTML(el,c){
+  if(!el) return; el.innerHTML=''; el.style.background=(c&&c.color)||'#444';
+  if(c&&c.img){ var im=document.createElement('img'); im.src=c.img; im.alt=c.name||''; el.appendChild(im); }
+  else el.textContent=(c&&c.emoji)||'🙂';
+}
+function isGalleryPost(p){ return (p.place||((p.type==='그림'||p.cat==='그림')?'gallery':'board'))==='gallery'; }
+function isBoardPost(p){ return !isGalleryPost(p); }
+function sortedPosts(st){
+  return ((st&&st.blogPosts)||[]).slice().sort(function(a,b){
+    if(!!a.pinned!==!!b.pinned) return a.pinned?-1:1;
+    return a.date<b.date?1:a.date>b.date?-1:b.id-a.id;
+  });
+}
+
+applyThemeVars(state.themeState);
+
+global.PuddingCore={
+  SB_URL:SB_URL,
+  SB_KEY:SB_KEY,
+  STORAGE_KEY:STORAGE_KEY,
+  EDIT_SESSION_KEY:EDIT_SESSION_KEY,
+  DEFAULT_EDIT_PASSWORD:DEFAULT_EDIT_PASSWORD,
+  THEME_PRESETS:THEME_PRESETS,
+  POST_CATS:POST_CATS,
+  defaultState:defaultState,
+  normalizeState:normalizeState,
+  readEnvelope:readEnvelope,
+  writeEnvelope:writeEnvelope,
+  getState:function(){ return state; },
+  subscribe:function(fn){ listeners.push(fn); try{ fn(state); }catch(e){ console.warn(e); } },
+  save:save,
+  replaceFromCloud:replaceFromCloud,
+  reloadFromLocal:reloadFromLocal,
+  applyThemeVars:applyThemeVars,
+  isInDesktop:isInDesktop,
+  isUnlocked:isUnlocked,
+  setUnlocked:setUnlocked,
+  requireUnlock:requireUnlock,
+  toast:toast,
+  openApp:openApp,
+  getParam:getParam,
+  uploadToImgbb:uploadToImgbb,
+  pad:pad,
+  fmtDateKo:fmtDateKo,
+  ddayDiff:ddayDiff,
+  ddayLabelFixed:ddayLabelFixed,
+  hexToRgba:hexToRgba,
+  nextNumId:nextNumId,
+  nextPrefixId:nextPrefixId,
+  findCharById:findCharById,
+  currentCouple:currentCouple,
+  coupleDisplayTitle:coupleDisplayTitle,
+  substNames:substNames,
+  faceHTML:faceHTML,
+  isGalleryPost:isGalleryPost,
+  isBoardPost:isBoardPost,
+  sortedPosts:sortedPosts
+};
+})(window);
