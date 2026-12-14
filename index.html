@@ -449,7 +449,7 @@ input[type=file].field{padding:6px;font-size:12px}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
-<script src="./shared/app-core.js"></script>
+<script src="./shared/app-core.js?v=12"></script>
 <script>
 window.addEventListener('DOMContentLoaded',function(){
 "use strict";
@@ -1857,29 +1857,42 @@ if(!initCloud()){
 document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible' && !C.readEnvelope().dirty) sbLoad(true); });
 setInterval(function(){ if(document.visibilityState==='visible' && !C.readEnvelope().dirty && !sbPushing) sbLoad(true); },15000);
 
-/* React to State Changes */
-C.subscribe(function(st){
-  applyDesktopTheme(st);
-  renderDesktopIcons();
-  renderDesktopTokens(st);
-  renderStartSub();
-  if(wins['secret-menu'].classList.contains('open')) refreshSecretUI();
-  if(C.readEnvelope().dirty && C.isUnlocked()) scheduleCloudPush();
-});
-
-/* ===== DESKTOP TOKENS (Long-press Menu, Move, Image Change, Add) ===== */
+/* ===== DESKTOP TOKENS (Long-press Menu, Move, imgbb Image Change, Add) ===== */
 var DEFAULT_TOKEN_SVG='<svg width="104" height="96" viewBox="0 0 104 96" aria-hidden="true"><ellipse cx="52" cy="88" rx="34" ry="5" fill="rgba(0,0,0,.25)"/><path d="M22 44c0-4 3-7 7-7h46c4 0 7 3 7 7l-4 30c-.6 5-4 8-9 8H35c-5 0-8.4-3-9-8z" fill="#fdf3d0" stroke="#7a5a1e" stroke-width="2.5"/><path d="M20 44c0-9 6-13 12-13 3-7 10-11 20-11s17 4 20 11c6 0 12 4 12 13-8 4-16-2-22-2s-10 3-16 3-12-4-16-3c-4 .8-7 2-10 2z" fill="#c97b2d" stroke="#7a4416" stroke-width="2.5"/><circle cx="42" cy="58" r="3.4" fill="#3a2a12"/><circle cx="62" cy="58" r="3.4" fill="#3a2a12"/><path d="M47 68q5 4 10 0" fill="none" stroke="#3a2a12" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="33" cy="65" rx="5" ry="3" fill="#f5a98b" opacity=".8"/><ellipse cx="71" cy="65" rx="5" ry="3" fill="#f5a98b" opacity=".8"/><path d="M52 8v8M46 11l4 5M58 11l-4 5" stroke="#5f7d49" stroke-width="2.4" stroke-linecap="round"/><circle cx="52" cy="7" r="3.4" fill="#7a9a3f"/></svg>';
+var TOKENS_LOCAL_KEY='puding_desktop_tokens_v1';
 var phrases=['토큰을 눌러보세요!','각 메뉴가 개별 HTML 파일로 분리돼 훨씬 안정적이에요!','비밀 메뉴에서 GitHub 파일 추가·수정·삭제와 아이콘 관리를 할 수 있어요.','바탕화면 우클릭으로 빠른 메뉴를 열 수 있어요!'], phI=0;
 var tokenMenuEl=document.getElementById('tokenMenu');
 var tokenImgInp=document.getElementById('tokenImgFileInput');
 var activeMenuTokenId=null;
 var movingTokenId=null;
 
+function getTokensList(st){
+  if(st && Array.isArray(st.desktopTokens) && st.desktopTokens.length) return st.desktopTokens;
+  try{
+    var loc=JSON.parse(localStorage.getItem(TOKENS_LOCAL_KEY)||'null');
+    if(Array.isArray(loc) && loc.length) return loc;
+  }catch(e){}
+  return [{id:'tok_1',xPct:null,yPct:null,img:''}];
+}
+
+function saveTokensList(mutator){
+  var cur=getTokensList(C.getState()).map(function(t){ return Object.assign({},t); });
+  var next=mutator(cur)||cur;
+  if(!Array.isArray(next)||!next.length) next=[{id:'tok_1',xPct:null,yPct:null,img:''}];
+  try{ localStorage.setItem(TOKENS_LOCAL_KEY,JSON.stringify(next)); }catch(e){}
+  var ok=C.save(function(st){ st.desktopTokens=next; });
+  if(ok){
+    renderDesktopTokens(C.getState());
+    if(typeof sbPush==='function') sbPush(true);
+  }
+  return ok;
+}
+
 function openTokenMenu(tok,x,y){
   activeMenuTokenId=tok.id;
   startMenu.classList.remove('open');
   ctxMenu.classList.remove('open');
-  var list=(C.getState().desktopTokens||[]);
+  var list=getTokensList(C.getState());
   document.getElementById('tokMenuResetImg').hidden=!tok.img;
   document.getElementById('tokMenuDel').hidden=(list.length<=1);
   tokenMenuEl.classList.add('open');
@@ -1890,15 +1903,19 @@ function openTokenMenu(tok,x,y){
 
 function renderDesktopTokens(st){
   var layer=document.getElementById('tokenLayer'); if(!layer) return;
-  var list=(st&&Array.isArray(st.desktopTokens)&&st.desktopTokens.length)?st.desktopTokens:[{id:'tok_1',xPct:null,yPct:null,img:''}];
+  var list=getTokensList(st);
+  try{ localStorage.setItem(TOKENS_LOCAL_KEY,JSON.stringify(list)); }catch(e){}
   layer.innerHTML='';
   list.forEach(function(tok,idx){
     var wrap=document.createElement('div');
-    wrap.className='desk-token'+(tok.xPct!==null&&tok.yPct!==null?' custom-pos':'')+(movingTokenId===tok.id?' moving':'');
+    var hasPos=(typeof tok.xPct==='number' && isFinite(tok.xPct) && typeof tok.yPct==='number' && isFinite(tok.yPct));
+    wrap.className='desk-token'+(hasPos?' custom-pos':'')+(movingTokenId===tok.id?' moving':'');
     wrap.dataset.tokid=tok.id;
-    if(tok.xPct!==null && tok.yPct!==null){
+    if(hasPos){
       wrap.style.left=tok.xPct+'%';
       wrap.style.top=tok.yPct+'%';
+      wrap.style.right='auto';
+      wrap.style.bottom='auto';
     }
 
     var bub=document.createElement('div');
@@ -1944,6 +1961,8 @@ function renderDesktopTokens(st){
         wrap.classList.add('custom-pos');
         wrap.style.left=r.left+'px';
         wrap.style.top=r.top+'px';
+        wrap.style.right='auto';
+        wrap.style.bottom='auto';
         btn.setPointerCapture(e.pointerId);
         return;
       }
@@ -1968,7 +1987,7 @@ function renderDesktopTokens(st){
       }
     });
 
-    function finishPointer(e){
+    function finishPointer(){
       if(lpId){ clearTimeout(lpId); lpId=null; }
       if(dragActive){
         dragActive=false;
@@ -1976,10 +1995,11 @@ function renderDesktopTokens(st){
         var xPct=Math.round((Math.min(Math.max(0,r.left),window.innerWidth-60)/Math.max(1,window.innerWidth))*1000)/10;
         var yPct=Math.round((Math.min(Math.max(0,r.top),window.innerHeight-80)/Math.max(1,window.innerHeight))*1000)/10;
         movingTokenId=null;
-        C.save(function(s){
-          (s.desktopTokens||[]).forEach(function(item){
+        saveTokensList(function(arr){
+          arr.forEach(function(item){
             if(item.id===tok.id){ item.xPct=xPct; item.yPct=yPct; }
           });
+          return arr;
         });
         showBubble('토큰 위치를 저장했어요!',tok.id);
       }
@@ -2017,21 +2037,21 @@ document.querySelectorAll('#tokenMenu [data-tact]').forEach(function(b){
       tokenImgInp.dataset.tokid=targetId;
       tokenImgInp.click();
     } else if(act==='resetImg'){
-      if(C.save(function(st){
-        (st.desktopTokens||[]).forEach(function(it){ if(it.id===targetId) it.img=''; });
+      if(saveTokensList(function(arr){
+        arr.forEach(function(it){ if(it.id===targetId) it.img=''; });
+        return arr;
       })) showBubble('기본 푸딩 토큰으로 복원했어요!',targetId);
     } else if(act==='add'){
       var newId='tok_'+Date.now();
-      if(C.save(function(st){
-        if(!Array.isArray(st.desktopTokens)) st.desktopTokens=[{id:'tok_1',xPct:null,yPct:null,img:''}];
-        var n=st.desktopTokens.length;
-        st.desktopTokens.push({id:newId,xPct:Math.min(76,22+(n*10)%50),yPct:Math.min(72,46+(n*7)%24),img:''});
+      if(saveTokensList(function(arr){
+        var n=arr.length;
+        arr.push({id:newId,xPct:Math.min(72,26+(n*9)%42),yPct:Math.min(68,36+(n*8)%28),img:''});
+        return arr;
       })) showBubble('새 토큰을 추가했어요! 꾹 눌러서 위치와 이미지를 바꿀 수 있어요.',newId);
     } else if(act==='del'){
       if(!window.confirm('이 토큰을 삭제할까요?')) return;
-      if(C.save(function(st){
-        st.desktopTokens=(st.desktopTokens||[]).filter(function(it){ return it.id!==targetId; });
-        if(!st.desktopTokens.length) st.desktopTokens=[{id:'tok_1',xPct:null,yPct:null,img:''}];
+      if(saveTokensList(function(arr){
+        return arr.filter(function(it){ return it.id!==targetId; });
       })) showBubble('토큰을 삭제했어요.');
     }
   });
@@ -2042,14 +2062,25 @@ tokenImgInp.addEventListener('change',function(){
   var targetId=this.dataset.tokid;
   this.value='';
   if(!f||!targetId) return;
-  showBubble('토큰 이미지를 업로드하는 중…',targetId);
+  showBubble('imgbb에 토큰 이미지를 업로드하는 중…',targetId);
   C.uploadToImgbb(f).then(function(url){
-    if(C.save(function(st){
-      (st.desktopTokens||[]).forEach(function(it){ if(it.id===targetId) it.img=url; });
-    })) showBubble('토큰 이미지를 변경했어요!',targetId);
+    if(saveTokensList(function(arr){
+      arr.forEach(function(it){ if(it.id===targetId) it.img=url; });
+      return arr;
+    })) showBubble('imgbb 업로드 완료! 토큰 이미지를 변경했어요.',targetId);
   }).catch(function(err){
-    showBubble('이미지 업로드 실패: '+(err.message||err),targetId);
+    showBubble('imgbb 업로드 실패: '+(err.message||err),targetId);
   });
+});
+
+/* React to State Changes */
+C.subscribe(function(st){
+  applyDesktopTheme(st);
+  renderDesktopIcons();
+  renderDesktopTokens(st);
+  renderStartSub();
+  if(wins['secret-menu'].classList.contains('open')) refreshSecretUI();
+  if(C.readEnvelope().dirty && C.isUnlocked()) scheduleCloudPush();
 });
 
 if(findApp('couple')) openWin('couple');
