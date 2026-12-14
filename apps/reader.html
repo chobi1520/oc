@@ -10,6 +10,17 @@
 <style>
 .reader-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:4px}
 .reader-head h3{margin:2px 0;flex:1;min-width:0;word-break:break-word}
+.reader-actions{display:flex;gap:4px;flex:none}
+.reader-actions .btn{padding:4px 9px;min-height:30px;font-size:12px}
+.embed-box{margin-top:10px;border:1px solid #4a4a4a;background:#191b17}
+.embed-head{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 8px;background:#232520;border-bottom:1px solid #444;font-size:12px}
+.embed-head a{color:var(--accent2);text-decoration:none;font-weight:700}
+.embed-head a:hover{text-decoration:underline}
+.embed-frame{width:100%;height:380px;border:none;background:#fff;display:block}
+.trpg-log-box{margin-top:10px;border:1px solid #4a4a4a;background:#191b17}
+.trpg-log-head{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 8px;background:#232520;border-bottom:1px solid #444;font-size:12px;color:var(--accent2);font-weight:700}
+.trpg-log-frame{width:100%;height:360px;border:none;background:#f7f7f5;display:block}
+.trpg-log-text{padding:10px;max-height:360px;overflow:auto;white-space:pre-wrap;line-height:1.65;font-size:13px;color:#e8e8e0}
 </style>
 </head>
 <body>
@@ -23,6 +34,26 @@ var postId=parseInt(C.getParam('id'),10)||0;
 var unlocked={};
 var isEditing=false;
 var pendingEditAfterUnlock=false;
+var pendingDeleteConfirm=false;
+var pendingDeleteAfterUnlock=false;
+
+function executeDelete(p){
+  var isGal=C.isGalleryPost(p);
+  var ok=C.save(function(s){
+    s.blogPosts=s.blogPosts.filter(function(x){return x.id!==p.id;});
+  });
+  if(ok){
+    pendingDeleteConfirm=false;
+    C.toast(isGal?'갤러리 글을 삭제했어요.':'게시글을 삭제했어요.');
+    var rem=C.getState().blogPosts||[];
+    if(rem.length){
+      postId=rem[0].id;
+      render(C.getState());
+    } else {
+      document.getElementById('readerBody').innerHTML='<div class="empty-note">삭제되었어요. 표시할 글이 없어요.</div>';
+    }
+  }
+}
 
 function renderEditForm(box,st,p){
   var isGal=C.isGalleryPost(p);
@@ -43,6 +74,7 @@ function renderEditForm(box,st,p){
 
   var catSel=document.createElement('select');
   catSel.className='field';
+  var secSel=null;
   if(isGal){
     var gCats=(st.galleryCats&&st.galleryCats.length)?st.galleryCats:C.DEFAULT_GALLERY_CATS;
     gCats.forEach(function(gc){
@@ -59,7 +91,7 @@ function renderEditForm(box,st,p){
       if(p.cat===c.name) o.selected=true;
       catSel.appendChild(o);
     });
-    var secSel=document.createElement('select'); secSel.className='field'; secSel.style.flex='1';
+    secSel=document.createElement('select'); secSel.className='field'; secSel.style.flex='1';
     secSel.innerHTML='<option value="0">공개 글</option><option value="1">비밀 글</option>';
     secSel.value=p.secret?'1':'0';
     row.appendChild(catSel); row.appendChild(secSel);
@@ -67,6 +99,8 @@ function renderEditForm(box,st,p){
   }
 
   var imgFileInp=null, imgUrlInp=null, colorInp=null, alphaInp=null, statusP=null;
+  var embedInp=null, logFileInp=null, newLogData=null, clearLogFlag=false;
+
   if(isGal){
     var imgLbl=document.createElement('label'); imgLbl.textContent='그림 이미지 변경 (파일 선택 시 imgbb 자동 업로드)';
     imgFileInp=document.createElement('input'); imgFileInp.className='field'; imgFileInp.type='file'; imgFileInp.accept='image/*';
@@ -101,6 +135,51 @@ function renderEditForm(box,st,p){
   tagInp.value=(p.tags||[]).join(', ');
   form.appendChild(tagInp);
 
+  if(!isGal){
+    var embLbl=document.createElement('label'); embLbl.textContent='티스토리 백업 임베딩 URL (선택)';
+    embedInp=document.createElement('input'); embedInp.className='field'; embedInp.autocomplete='off';
+    embedInp.placeholder='https://블로그주소.tistory.com/123';
+    embedInp.value=p.embedUrl||'';
+    form.appendChild(embLbl); form.appendChild(embedInp);
+
+    var logLbl=document.createElement('label');
+    logLbl.textContent='TRPG 로그 파일 교체 (.html / .txt)'+(p.logName?(' · 현재: '+p.logName):'');
+    logFileInp=document.createElement('input'); logFileInp.className='field'; logFileInp.type='file'; logFileInp.accept='.html,.htm,.txt';
+    logFileInp.addEventListener('change',function(){
+      var f=this.files&&this.files[0];
+      if(!f){ newLogData=null; return; }
+      var rd=new FileReader();
+      rd.onload=function(){
+        var raw=String(rd.result||'');
+        var isH=/\.html?$/i.test(f.name) || /<(?:div|p|span|body|table|br)\b/i.test(raw);
+        var cleanHtml='', plainText='';
+        if(isH){
+          cleanHtml=raw.replace(/<script[\s\S]*?<\/script>/gi,'').replace(/<iframe[\s\S]*?<\/iframe>/gi,'').replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi,'');
+          var d=document.createElement('div'); d.innerHTML=cleanHtml;
+          plainText=(d.textContent||d.innerText||'').replace(/\n{3,}/g,'\n\n').trim();
+        } else {
+          plainText=raw.replace(/\r\n/g,'\n').trim();
+        }
+        newLogData={name:f.name,html:cleanHtml,text:plainText};
+        clearLogFlag=false;
+      };
+      rd.readAsText(f,'utf-8');
+    });
+    form.appendChild(logLbl); form.appendChild(logFileInp);
+
+    if(p.logName || p.logHtml || p.logText){
+      var rmLogBtn=document.createElement('button'); rmLogBtn.type='button'; rmLogBtn.className='btn ghost';
+      rmLogBtn.style.alignSelf='flex-start';
+      rmLogBtn.textContent='첨부된 TRPG 로그 삭제';
+      rmLogBtn.addEventListener('click',function(){
+        clearLogFlag=true; newLogData=null; logFileInp.value='';
+        rmLogBtn.textContent='저장 시 TRPG 로그가 삭제돼요';
+        rmLogBtn.disabled=true;
+      });
+      form.appendChild(rmLogBtn);
+    }
+  }
+
   statusP=document.createElement('p'); statusP.className='yt-status'; statusP.style.margin='0';
   form.appendChild(statusP);
 
@@ -114,7 +193,12 @@ function renderEditForm(box,st,p){
   form.addEventListener('submit',function(e){
     e.preventDefault();
     var newTitle=titleInp.value.trim(), newBody=bodyTa.value.trim();
-    if(!newTitle||!newBody){ statusP.textContent='제목과 내용을 모두 입력해 주세요.'; statusP.className='yt-status err'; return; }
+    var newEmb=(!isGal && embedInp)?embedInp.value.trim():'';
+    if(newEmb && !/^https?:\/\//i.test(newEmb)) newEmb='https://'+newEmb;
+    var hasLogAfter=!isGal && (!!newLogData || (!clearLogFlag && !!(p.logHtml||p.logText)));
+    if(!newTitle || (!newBody && !newEmb && !hasLogAfter)){
+      statusP.textContent='제목과 내용을 모두 입력해 주세요.'; statusP.className='yt-status err'; return;
+    }
     var newTags=tagInp.value.split(',').map(function(t){return t.trim();}).filter(Boolean);
 
     function commitSave(finalImgUrl){
@@ -133,6 +217,14 @@ function renderEditForm(box,st,p){
             item.cat=catSel.value;
             item.secret=(secSel.value==='1');
             item.pinned=(catSel.value==='공지');
+            if(newEmb) item.embedUrl=newEmb; else delete item.embedUrl;
+            if(clearLogFlag){
+              delete item.logName; delete item.logHtml; delete item.logText;
+            } else if(newLogData){
+              item.logName=newLogData.name;
+              if(newLogData.html) item.logHtml=newLogData.html; else delete item.logHtml;
+              if(newLogData.text) item.logText=newLogData.text; else delete item.logText;
+            }
           }
         });
       });
@@ -184,11 +276,13 @@ function render(st){
   head.appendChild(h);
 
   if(!locked){
+    var acts=document.createElement('div'); acts.className='reader-actions';
+
     var editBtn=document.createElement('button');
     editBtn.type='button'; editBtn.className='btn';
-    editBtn.style.cssText='padding:4px 10px;min-height:30px;font-size:12px;flex:none';
     editBtn.textContent='✎ 수정';
     editBtn.addEventListener('click',function(){
+      pendingDeleteConfirm=false;
       if(!C.isUnlocked()){
         pendingEditAfterUnlock=true;
         C.requireUnlock('글을 수정하려면 편집 비밀번호를 입력해 주세요.');
@@ -197,7 +291,28 @@ function render(st){
       isEditing=true;
       render(C.getState());
     });
-    head.appendChild(editBtn);
+
+    var delBtn=document.createElement('button');
+    delBtn.type='button';
+    delBtn.className='btn danger';
+    delBtn.textContent=pendingDeleteConfirm?'삭제 확인?':'🗑️ 삭제';
+    delBtn.addEventListener('click',function(){
+      if(!C.isUnlocked()){
+        pendingDeleteAfterUnlock=true;
+        C.requireUnlock('글을 삭제하려면 편집 비밀번호를 입력해 주세요.');
+        return;
+      }
+      if(!pendingDeleteConfirm){
+        pendingDeleteConfirm=true;
+        render(C.getState());
+        return;
+      }
+      executeDelete(p);
+    });
+
+    acts.appendChild(editBtn);
+    acts.appendChild(delBtn);
+    head.appendChild(acts);
   }
   box.appendChild(head);
 
@@ -216,14 +331,64 @@ function render(st){
     lock.appendChild(inp); lock.appendChild(ub); box.appendChild(lock);
   } else {
     if(p.img){ var im=document.createElement('img'); im.className='reader-art'; im.src=p.img; im.alt=C.substNames(st,p.title); box.appendChild(im); }
-    var body=document.createElement('div'); body.className='reader-body'; body.textContent=C.substNames(st,p.body); box.appendChild(body);
+    if(p.body && p.body.trim()){
+      var body=document.createElement('div'); body.className='reader-body'; body.textContent=C.substNames(st,p.body); box.appendChild(body);
+    }
+
+    // TRPG 백업 로그 뷰어 (.html 또는 .txt)
+    if(p.logHtml || p.logText){
+      var logBox=document.createElement('div'); logBox.className='trpg-log-box';
+      var logHead=document.createElement('div'); logHead.className='trpg-log-head';
+      var logTtl=document.createElement('span'); logTtl.textContent='🎲 백업 로그 · '+(p.logName||'세션 로그');
+      logHead.appendChild(logTtl);
+      logBox.appendChild(logHead);
+
+      if(p.logHtml){
+        var lFrame=document.createElement('iframe');
+        lFrame.className='trpg-log-frame';
+        lFrame.setAttribute('sandbox','allow-same-origin');
+        lFrame.title=p.logName||'TRPG 로그';
+        lFrame.srcdoc='<!doctype html><html lang="ko"><head><meta charset="utf-8"><style>body{font-family:"Malgun Gothic",sans-serif;font-size:13.5px;line-height:1.65;padding:12px;margin:0;word-break:break-word;color:#191919;background:#f7f7f5}img{max-width:100%}</style></head><body>'+p.logHtml+'</body></html>';
+        logBox.appendChild(lFrame);
+      } else {
+        var lText=document.createElement('div');
+        lText.className='trpg-log-text';
+        lText.textContent=p.logText;
+        logBox.appendChild(lText);
+      }
+      box.appendChild(logBox);
+    }
+
+    // 티스토리 등 외부 백업 페이지 임베딩
+    if(p.embedUrl && /^https?:\/\//i.test(p.embedUrl)){
+      var embBox=document.createElement('div'); embBox.className='embed-box';
+      var embHead=document.createElement('div'); embHead.className='embed-head';
+      var embLbl=document.createElement('span'); embLbl.className='muted'; embLbl.textContent='🔗 외부 백업 페이지 임베딩';
+      var embLink=document.createElement('a'); embLink.href=p.embedUrl; embLink.target='_blank'; embLink.rel='noopener noreferrer'; embLink.textContent='새 창에서 열기 ↗';
+      embHead.appendChild(embLbl); embHead.appendChild(embLink);
+      embBox.appendChild(embHead);
+
+      var eFrame=document.createElement('iframe');
+      eFrame.className='embed-frame';
+      eFrame.loading='lazy';
+      eFrame.referrerPolicy='no-referrer-when-downgrade';
+      eFrame.title='외부 페이지 임베딩';
+      eFrame.src=p.embedUrl;
+      embBox.appendChild(eFrame);
+      box.appendChild(embBox);
+    }
   }
 }
 
 C.onLockChange(function(ok){
-  if(ok && pendingEditAfterUnlock){
+  if(!ok) return;
+  if(pendingEditAfterUnlock){
     pendingEditAfterUnlock=false;
     isEditing=true;
+    render(C.getState());
+  } else if(pendingDeleteAfterUnlock){
+    pendingDeleteAfterUnlock=false;
+    pendingDeleteConfirm=true;
     render(C.getState());
   }
 });
