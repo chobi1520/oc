@@ -8,10 +8,15 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri/dist/galmuri.css">
 <link rel="stylesheet" href="../shared/app-base.css">
 <style>
-.memo-open b{white-space:normal;overflow:visible;text-overflow:clip;word-break:break-word}
-.memo-open small{white-space:pre-wrap;overflow:visible;text-overflow:clip;word-break:break-word;line-height:1.5;margin-top:4px}
-#memoText{min-height:140px;overflow:hidden;resize:none}
-#memoPager{margin-top:0;margin-bottom:10px}
+body{font-size:15px}
+.memo-open{padding:11px 12px}
+.memo-open b{font-size:16px;line-height:1.45;white-space:normal;overflow:visible;text-overflow:clip;word-break:break-word}
+.memo-open small{font-size:14.5px;color:#d6dad0;white-space:pre-wrap;overflow:visible;text-overflow:clip;word-break:break-word;line-height:1.65;margin-top:5px}
+#memoTitleInput{font-size:15.5px;line-height:1.45}
+#memoText{font-size:15px;line-height:1.75;min-height:160px;overflow:hidden;resize:none}
+#memoPager{margin-top:0;margin-bottom:10px;font-size:13.5px}
+#memoPager button{font-size:13.5px}
+#memoStatus{font-size:13.5px}
 </style>
 </head>
 <body>
@@ -57,7 +62,7 @@ var pendingSaveAfterUnlock=false;
 
 function autoGrowMemo(){
   bodyEl.style.height='auto';
-  bodyEl.style.height=Math.max(140,bodyEl.scrollHeight+4)+'px';
+  bodyEl.style.height=Math.max(160,bodyEl.scrollHeight+6)+'px';
 }
 
 function setStatus(txt,isErr){
