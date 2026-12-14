@@ -9,9 +9,14 @@
 <link rel="stylesheet" href="../shared/app-base.css">
 </head>
 <body>
-<div class="couple-banner"><span class="cf" id="postFaceA"></span><span style="color:#e8a2b4;font-weight:900">×</span><span class="cf" id="postFaceB"></span><span><b id="postCoupleTitle">커플의 기록</b><br><span class="muted">게시글 제목·본문·태그 및 메모장 내용 통합 검색</span></span></div>
+<div class="couple-banner">
+  <span class="cf" id="postFaceA"></span>
+  <span style="color:#e8a2b4;font-weight:900">×</span>
+  <span class="cf" id="postFaceB"></span>
+  <span><b id="postCoupleTitle">커플의 기록</b><br><span class="muted">게시판 · 갤러리 · D-day · 투두 · 메모장 통합 검색</span></span>
+</div>
 <div class="search-row">
-  <input class="field" id="postSearchInput" placeholder="게시글·메모장 제목/내용/태그 검색" autocomplete="off">
+  <input class="field" id="postSearchInput" placeholder="게시판·갤러리·D-day·투두·메모장 검색" autocomplete="off">
   <button class="btn primary" id="postSearchBtn" type="button">검색</button>
   <button class="btn ghost" id="postSearchResetBtn" type="button">초기화</button>
 </div>
@@ -20,14 +25,19 @@
 <p class="muted" id="postCount" style="margin:4px 0"></p>
 <div id="postList"></div>
 <div class="pager"><button id="postPrev" type="button">이전</button><span id="postPageInfo"></span><button id="postNext" type="button">다음</button></div>
+
 <script src="../shared/app-core.js"></script>
 <script>
 window.addEventListener('DOMContentLoaded',function(){
 "use strict";
 var C=window.PuddingCore;
-var filter={cat:C.getParam('cat')||'전체',q:C.getParam('q')||'',page:1}, PER_PAGE=5;
+var filter={cat:C.getParam('cat')||'전체',q:C.getParam('q')||'',page:1}, PER_PAGE=6;
+var BOARD_CAT_NAMES=C.POST_CATS.map(function(c){return c.name;});
+var ALL_CHIPS=['전체'].concat(BOARD_CAT_NAMES).concat(['갤러리','D-day','투두','메모장']);
 document.getElementById('postSearchInput').value=filter.q;
+
 function badge(txt,cls){ var s=document.createElement('span'); s.className='badge '+cls; s.textContent=txt; return s; }
+
 function render(st){
   var cp=C.currentCouple(st);
   if(cp){
@@ -35,58 +45,96 @@ function render(st){
     C.faceHTML(document.getElementById('postFaceB'),C.findCharById(st,cp.charBId));
     document.getElementById('postCoupleTitle').textContent=C.coupleDisplayTitle(st,cp)+'의 기록';
   }
-  var boardPosts=C.sortedPosts(st).filter(C.isBoardPost);
+
+  var allSorted=C.sortedPosts(st);
+  var boardPosts=allSorted.filter(C.isBoardPost);
+  var galleryPosts=allSorted.filter(C.isGalleryPost);
+
+  // Popular tags from both board and gallery
   var tagBox=document.getElementById('tagRow'); tagBox.innerHTML=''; var seen={};
-  boardPosts.forEach(function(p){ (p.tags||[]).forEach(function(t){ seen[t]=1; }); });
+  allSorted.forEach(function(p){ (p.tags||[]).forEach(function(t){ if(t) seen[t]=1; }); });
   Object.keys(seen).forEach(function(t){
     var b=document.createElement('button'); b.type='button'; b.textContent='#'+t;
     b.addEventListener('click',function(){ document.getElementById('postSearchInput').value=t; filter.q=t; filter.page=1; render(C.getState()); });
     tagBox.appendChild(b);
   });
+
+  // Category chips
   var chipBox=document.getElementById('postChips'); chipBox.innerHTML='';
-  ['전체'].concat(C.POST_CATS.map(function(c){return c.name;})).concat(['메모장']).forEach(function(name){
+  ALL_CHIPS.forEach(function(name){
     var b=document.createElement('button'); b.type='button'; b.textContent=name; if(filter.cat===name) b.className='on';
     b.addEventListener('click',function(){ filter.cat=name; filter.page=1; render(C.getState()); });
     chipBox.appendChild(b);
   });
+
   var q=(filter.q||'').trim().toLowerCase(), combined=[];
-  if(filter.cat!=='메모장'){
+  var isBoardCat=BOARD_CAT_NAMES.indexOf(filter.cat)>-1;
+
+  // 1. 게시판
+  if(filter.cat==='전체'||isBoardCat){
     boardPosts.forEach(function(p){
-      var hay=C.substNames(st,p.title+' '+p.body+' '+p.cat+' '+(p.tags||[]).join(' ')).toLowerCase();
-      if((filter.cat==='전체'||p.cat===filter.cat) && (!q||hay.indexOf(q)>-1)) combined.push({kind:'post',data:p});
+      var hay=C.substNames(st,[p.title,p.body,p.cat,p.date,(p.tags||[]).join(' ')].join(' ')).toLowerCase();
+      if((filter.cat==='전체'||p.cat===filter.cat) && (!q||hay.indexOf(q)>-1)) combined.push({kind:'board',data:p});
     });
   }
+
+  // 2. 갤러리
+  if(filter.cat==='전체'||filter.cat==='갤러리'){
+    galleryPosts.forEach(function(p){
+      var hay=C.substNames(st,[p.title,p.body,p.galCat||'',p.cat,p.date,(p.tags||[]).join(' ')].join(' ')).toLowerCase();
+      if(!q||hay.indexOf(q)>-1) combined.push({kind:'gallery',data:p});
+    });
+  }
+
+  // 3. D-day
+  if(filter.cat==='전체'||filter.cat==='D-day'){
+    (st.ddays||[]).forEach(function(item){
+      var lbl=C.ddayLabelFixed(item);
+      var hay=[item.name,item.date,lbl,item.type==='since'?'부터 시작일':'목표일 디데이 d-day'].join(' ').toLowerCase();
+      if(!q||hay.indexOf(q)>-1) combined.push({kind:'dday',data:item,label:lbl});
+    });
+  }
+
+  // 4. 투두
+  if(filter.cat==='전체'||filter.cat==='투두'){
+    (st.todos||[]).forEach(function(item,idx){
+      var statusTxt=item.done?'완료':'진행중 미완료';
+      var hay=[item.t,statusTxt,'투두 할일 todo'].join(' ').toLowerCase();
+      if(!q||hay.indexOf(q)>-1) combined.push({kind:'todo',data:item,index:idx});
+    });
+  }
+
+  // 5. 메모장
   if(filter.cat==='전체'||filter.cat==='메모장'){
     (st.memos||[]).forEach(function(m){
-      var hay=((m.title||'')+' '+(m.body||'')).toLowerCase();
+      var hay=[m.title||'',m.body||'','메모장'].join(' ').toLowerCase();
       if(!q||hay.indexOf(q)>-1) combined.push({kind:'memo',data:m});
     });
   }
-  var pages=Math.max(1,Math.ceil(combined.length/PER_PAGE)); if(filter.page>pages) filter.page=pages;
-  document.getElementById('postCount').textContent='총 '+combined.length+'건 (게시글+메모)'+(filter.q?' · “'+filter.q+'” 검색 중':'')+(filter.cat!=='전체'?' · '+filter.cat:'');
+
+  var pages=Math.max(1,Math.ceil(combined.length/PER_PAGE));
+  if(filter.page>pages) filter.page=pages;
+  document.getElementById('postCount').textContent='총 '+combined.length+'건'+(filter.q?' · “'+filter.q+'” 검색 결과':'')+(filter.cat!=='전체'?' · '+filter.cat:'');
+
   var listBox=document.getElementById('postList'); listBox.innerHTML='';
-  if(!combined.length){ listBox.innerHTML='<div class="empty-note">조건에 맞는 글이나 메모가 없어요.</div>'; }
+  if(!combined.length){
+    listBox.innerHTML='<div class="empty-note">조건에 맞는 항목이 없어요.</div>';
+  }
+
   combined.slice((filter.page-1)*PER_PAGE,filter.page*PER_PAGE).forEach(function(entry){
     var wrap=document.createElement('div'); wrap.className='post-item';
     var btn=document.createElement('button'); btn.type='button'; btn.className='post-row';
     var meta=document.createElement('span'); meta.className='meta';
-    if(entry.kind==='memo'){
-      var m=entry.data; meta.appendChild(badge('📝 메모장','type'));
-      var ttl=document.createElement('span'); ttl.className='ttl-line'; ttl.textContent=m.title||'제목 없는 메모';
-      var pv=(m.body||'').replace(/\s+/g,' ').trim(); if(pv.length>45) pv=pv.slice(0,45)+'…';
-      var sm=document.createElement('small'); sm.textContent=pv||'내용 없음';
-      btn.appendChild(meta); btn.appendChild(ttl); btn.appendChild(sm);
-      btn.addEventListener('click',function(){ C.openApp('memo',{id:m.id}); });
-      wrap.appendChild(btn);
-    } else {
+
+    if(entry.kind==='board'){
       var p=entry.data;
       if(p.pinned) meta.appendChild(badge('📌 고정','pin'));
-      meta.appendChild(badge(p.cat,'cat'));
+      meta.appendChild(badge('게시판·'+p.cat,'cat'));
       if(p.secret) meta.appendChild(badge('🔒 비밀글','secret'));
-      var ttl2=document.createElement('span'); ttl2.className='ttl-line'; ttl2.textContent=p.secret?'비밀글입니다':C.substNames(st,p.title);
+      var ttl=document.createElement('span'); ttl.className='ttl-line'; ttl.textContent=p.secret?'비밀글입니다':C.substNames(st,p.title);
       var tagsTxt=(p.tags&&p.tags.length)?(' · '+p.tags.map(function(t){return '#'+t;}).join(' ')):'';
-      var sm2=document.createElement('small'); sm2.textContent=C.fmtDateKo(p.date)+tagsTxt;
-      btn.appendChild(meta); btn.appendChild(ttl2); btn.appendChild(sm2);
+      var sm=document.createElement('small'); sm.textContent=C.fmtDateKo(p.date)+tagsTxt;
+      btn.appendChild(meta); btn.appendChild(ttl); btn.appendChild(sm);
       btn.addEventListener('click',function(){ C.openApp('reader',{id:p.id}); });
       wrap.appendChild(btn);
       var tools=document.createElement('span'); tools.className='post-tools';
@@ -95,13 +143,66 @@ function render(st){
         if(C.save(function(s){ s.blogPosts=s.blogPosts.filter(function(x){return x.id!==p.id;}); })) C.toast('글을 삭제했어요.');
       });
       tools.appendChild(del); wrap.appendChild(tools);
+
+    } else if(entry.kind==='gallery'){
+      var g=entry.data;
+      meta.appendChild(badge('🖼️ 갤러리','type'));
+      meta.appendChild(badge(g.galCat||'갤러리','cat'));
+      var gTtl=document.createElement('span'); gTtl.className='ttl-line'; gTtl.textContent=C.substNames(st,g.title);
+      var gTags=(g.tags&&g.tags.length)?(' · '+g.tags.map(function(t){return '#'+t;}).join(' ')):'';
+      var gPv=C.substNames(st,g.body||'').replace(/\s+/g,' ').trim();
+      if(gPv.length>36) gPv=gPv.slice(0,36)+'…';
+      var gSm=document.createElement('small'); gSm.textContent=C.fmtDateKo(g.date)+gTags+(gPv?(' · '+gPv):'');
+      btn.appendChild(meta); btn.appendChild(gTtl); btn.appendChild(gSm);
+      btn.addEventListener('click',function(){ C.openApp('reader',{id:g.id}); });
+      wrap.appendChild(btn);
+      var gTools=document.createElement('span'); gTools.className='post-tools';
+      var gDel=document.createElement('button'); gDel.type='button'; gDel.className='mini-btn'; gDel.textContent='✕';
+      gDel.addEventListener('click',function(){
+        if(C.save(function(s){ s.blogPosts=s.blogPosts.filter(function(x){return x.id!==g.id;}); })) C.toast('갤러리 그림을 삭제했어요.');
+      });
+      gTools.appendChild(gDel); wrap.appendChild(gTools);
+
+    } else if(entry.kind==='dday'){
+      var d=entry.data;
+      meta.appendChild(badge('🤍 D-day','type'));
+      meta.appendChild(badge(entry.label,'pin'));
+      var dTtl=document.createElement('span'); dTtl.className='ttl-line'; dTtl.textContent=d.name;
+      var dSm=document.createElement('small'); dSm.textContent=C.fmtDateKo(d.date)+(d.type==='since'?' 부터':' 목표');
+      btn.appendChild(meta); btn.appendChild(dTtl); btn.appendChild(dSm);
+      btn.addEventListener('click',function(){ C.openApp('dday'); });
+      wrap.appendChild(btn);
+
+    } else if(entry.kind==='todo'){
+      var td=entry.data;
+      meta.appendChild(badge('✅ 투두','type'));
+      meta.appendChild(badge(td.done?'완료':'진행중',td.done?'cat':'secret'));
+      var tdTtl=document.createElement('span'); tdTtl.className='ttl-line'; tdTtl.textContent=td.t;
+      if(td.done) tdTtl.style.textDecoration='line-through';
+      var tdSm=document.createElement('small'); tdSm.textContent=td.done?'완료된 할 일':'아직 체크하지 않은 할 일';
+      btn.appendChild(meta); btn.appendChild(tdTtl); btn.appendChild(tdSm);
+      btn.addEventListener('click',function(){ C.openApp('todo'); });
+      wrap.appendChild(btn);
+
+    } else if(entry.kind==='memo'){
+      var m=entry.data;
+      meta.appendChild(badge('📝 메모장','type'));
+      var mTtl=document.createElement('span'); mTtl.className='ttl-line'; mTtl.textContent=m.title||'제목 없는 메모';
+      var pv=(m.body||'').replace(/\s+/g,' ').trim(); if(pv.length>45) pv=pv.slice(0,45)+'…';
+      var mSm=document.createElement('small'); mSm.textContent=pv||'내용 없음';
+      btn.appendChild(meta); btn.appendChild(mTtl); btn.appendChild(mSm);
+      btn.addEventListener('click',function(){ C.openApp('memo',{id:m.id}); });
+      wrap.appendChild(btn);
     }
+
     listBox.appendChild(wrap);
   });
+
   document.getElementById('postPageInfo').textContent=filter.page+' / '+pages;
   document.getElementById('postPrev').disabled=filter.page<=1;
   document.getElementById('postNext').disabled=filter.page>=pages;
 }
+
 document.getElementById('postPrev').addEventListener('click',function(){ if(filter.page>1){ filter.page--; render(C.getState()); } });
 document.getElementById('postNext').addEventListener('click',function(){ filter.page++; render(C.getState()); });
 document.getElementById('postSearchBtn').addEventListener('click',function(){ filter.q=document.getElementById('postSearchInput').value.trim(); filter.page=1; render(C.getState()); });
