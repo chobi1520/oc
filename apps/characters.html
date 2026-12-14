@@ -133,7 +133,7 @@ document.getElementById('charEditorForm').addEventListener('submit',function(e){
     if(stEl){ stEl.textContent='imgbb 서버로 이미지를 업로드하는 중…'; stEl.className='yt-status'; }
     C.uploadToImgbb(fileInp.files[0]).then(function(url){ fileInp.value=''; commit(url); })
       .catch(function(err){
-        if(saveBtn){ saveBtn.disabled=false; saveBtn.textContent='캐릭터 저장'; }
+        if(saveBtn){ saveBtn.disabled=false; saveBtn.textContent='저장'; }
         if(stEl){ stEl.textContent='업로드 실패: '+(err.message||err); stEl.className='yt-status err'; }
       });
   } else commit(undefined);
