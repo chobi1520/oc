@@ -137,6 +137,8 @@ function defaultState(){
     ],
     selectedCoupleId:'cp1',
     ytQueue:[],
+    loveapartFiles:[],
+    boardArchiveFiles:[],
     memos:[
       {id:1,title:'오늘의 메모',body:'- 전산회계 분개 30문제 풀기\n- 그림: 투시 연습\n- 푸딩 데스크톱 꾸미기'},
       {id:2,title:'미국 여행 계획',body:'2028년, 약 2주 일정\n- 캘리포니아 디즈니랜드\n- 뉴욕'}
@@ -187,6 +189,8 @@ function normalizeState(raw){
     out.selectedCoupleId=out.couples[0].id;
   }
   if(Array.isArray(raw.ytQueue)) out.ytQueue=raw.ytQueue;
+  if(Array.isArray(raw.loveapartFiles)) out.loveapartFiles=raw.loveapartFiles;
+  if(Array.isArray(raw.boardArchiveFiles)) out.boardArchiveFiles=raw.boardArchiveFiles;
   if(Array.isArray(raw.memos)) out.memos=raw.memos;
   if(Array.isArray(raw.ddays)) out.ddays=raw.ddays;
   if(Array.isArray(raw.blogPosts)&&raw.blogPosts.length){
