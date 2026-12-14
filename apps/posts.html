@@ -104,7 +104,7 @@ function render(st){
   // 1. 게시판
   if(filter.cat==='전체'||isBoardCat){
     boardPosts.forEach(function(p){
-      var hay=C.substNames(st,[p.title,p.body,p.cat,p.date,(p.tags||[]).join(' ')].join(' ')).toLowerCase();
+      var hay=C.substNames(st,[p.title,p.body,p.logName||'',p.logText||'',p.embedUrl||'',p.cat,p.date,(p.tags||[]).join(' ')].join(' ')).toLowerCase();
       if((filter.cat==='전체'||p.cat===filter.cat) && (!q||hay.indexOf(q)>-1)) combined.push({kind:'board',data:p});
     });
   }
@@ -168,12 +168,6 @@ function render(st){
       btn.appendChild(meta); btn.appendChild(ttl); btn.appendChild(sm);
       btn.addEventListener('click',function(){ C.openApp('reader',{id:p.id}); });
       wrap.appendChild(btn);
-      var tools=document.createElement('span'); tools.className='post-tools';
-      var del=document.createElement('button'); del.type='button'; del.className='mini-btn'; del.textContent='✕';
-      del.addEventListener('click',function(){
-        if(C.save(function(s){ s.blogPosts=s.blogPosts.filter(function(x){return x.id!==p.id;}); })) C.toast('글을 삭제했어요.');
-      });
-      tools.appendChild(del); wrap.appendChild(tools);
 
     } else if(entry.kind==='gallery'){
       var g=entry.data;
@@ -187,12 +181,6 @@ function render(st){
       btn.appendChild(meta); btn.appendChild(gTtl); btn.appendChild(gSm);
       btn.addEventListener('click',function(){ C.openApp('reader',{id:g.id}); });
       wrap.appendChild(btn);
-      var gTools=document.createElement('span'); gTools.className='post-tools';
-      var gDel=document.createElement('button'); gDel.type='button'; gDel.className='mini-btn'; gDel.textContent='✕';
-      gDel.addEventListener('click',function(){
-        if(C.save(function(s){ s.blogPosts=s.blogPosts.filter(function(x){return x.id!==g.id;}); })) C.toast('갤러리 그림을 삭제했어요.');
-      });
-      gTools.appendChild(gDel); wrap.appendChild(gTools);
 
     } else if(entry.kind==='dday'){
       var d=entry.data;
