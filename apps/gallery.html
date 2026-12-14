@@ -8,6 +8,9 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri/dist/galmuri.css">
 <link rel="stylesheet" href="../shared/app-base.css">
 <style>
+.cat-mgr-panel{background:#222;border:1px solid #6a7c52;padding:10px;margin-bottom:10px;display:flex;flex-direction:column;gap:6px}
+.cat-mgr-head{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.cat-mgr-head b{font-size:13px;color:var(--accent2)}
 .cat-mgr-row{display:flex;align-items:center;gap:5px;background:#1b1d19;border:1px solid #444;padding:6px 8px;margin-bottom:5px}
 .cat-mgr-row .name{flex:1;min-width:0;font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cat-mgr-row .cnt{color:var(--muted);font-size:11.5px;flex:none}
@@ -20,33 +23,31 @@
   <span class="cf" id="galFaceA"></span>
   <span style="color:#e8a2b4;font-weight:900">×</span>
   <span class="cf" id="galFaceB"></span>
-  <span><b id="galCoupleTitle">갤러리 아카이브</b><br><span class="muted">카테고리를 관리하고 그림을 누르면 상세 글 보기로 열려요</span></span>
+  <span><b id="galCoupleTitle">갤러리 아카이브</b><br><span class="muted">그림을 누르면 상세 보기와 수정이 가능해요</span></span>
 </div>
 
-<!-- 카테고리 관리 메뉴 (추가 · 수정 · 삭제) -->
-<details class="crud-form" id="galCatMgrBox" style="margin-top:0;margin-bottom:10px">
-  <summary style="cursor:pointer;font-size:12.5px;font-weight:800;color:var(--accent2);list-style:none;display:flex;justify-content:space-between;align-items:center">
-    <span>⚙️ 카테고리 관리 (추가 · 수정 · 삭제)</span>
-    <span class="muted" id="galCatMgrCount" style="font-weight:600">0개</span>
-  </summary>
-  <div style="margin-top:8px">
-    <div id="galCatMgrList"></div>
-    <form id="galCatMgrForm" style="display:flex;flex-direction:column;gap:6px;border-top:1px solid #444;padding-top:8px;margin-top:6px">
-      <input type="hidden" id="galCatEditOld">
-      <label for="galCatMgrInput" id="galCatMgrFormLabel">+ 새 카테고리 추가</label>
-      <div class="rowflex">
-        <input class="field" id="galCatMgrInput" placeholder="카테고리 이름 (예: 갤러리/낙서)" maxlength="40" style="flex:1" autocomplete="off">
-        <button type="submit" class="btn primary" id="galCatMgrSaveBtn">추가</button>
-        <button type="button" class="btn ghost" id="galCatMgrCancelBtn" hidden>취소</button>
-      </div>
-    </form>
-    <p class="yt-status" id="galCatMgrStatus" style="margin:4px 0 0"></p>
+<!-- 창 제목 톱니바퀴(⚙️) 클릭 시 열리는 카테고리 관리 패널 -->
+<div class="cat-mgr-panel" id="galCatMgrPanel" hidden>
+  <div class="cat-mgr-head">
+    <b>⚙️ 갤러리 카테고리 관리 (<span id="galCatMgrCount">0개</span>)</b>
+    <button type="button" class="mini-btn" id="galCatMgrCloseBtn" style="width:auto;min-height:28px;padding:0 8px;font-size:11.5px">닫기</button>
   </div>
-</details>
+  <div id="galCatMgrList"></div>
+  <form id="galCatMgrForm" style="display:flex;flex-direction:column;gap:6px;border-top:1px solid #444;padding-top:8px;margin-top:2px">
+    <input type="hidden" id="galCatEditOld">
+    <label for="galCatMgrInput" id="galCatMgrFormLabel" style="font-size:12px;color:var(--muted);font-weight:700">+ 새 카테고리 추가</label>
+    <div class="rowflex">
+      <input class="field" id="galCatMgrInput" placeholder="카테고리 이름 (예: 갤러리/낙서)" maxlength="40" style="flex:1" autocomplete="off">
+      <button type="submit" class="btn primary" id="galCatMgrSaveBtn">추가</button>
+      <button type="button" class="btn ghost" id="galCatMgrCancelBtn" hidden>취소</button>
+    </div>
+  </form>
+  <p class="yt-status" id="galCatMgrStatus" style="margin:0"></p>
+</div>
 
 <div id="galCategoryGroups"></div>
 
-<!-- 새 그림 올리기 (카테고리는 선택만 가능) -->
+<!-- 새 그림 올리기 (카테고리 선택만 가능) -->
 <form class="crud-form" id="galForm">
   <label for="galCatSelect">새 그림 올리기</label>
   <select class="field" id="galCatSelect" aria-label="갤러리 카테고리 선택"></select>
@@ -88,6 +89,18 @@ function resetCatForm(){
   document.getElementById('galCatMgrSaveBtn').textContent='추가';
   document.getElementById('galCatMgrCancelBtn').hidden=true;
 }
+function toggleCatMgr(forceState){
+  var panel=document.getElementById('galCatMgrPanel');
+  var show=(typeof forceState==='boolean')?forceState:panel.hidden;
+  panel.hidden=!show;
+  panel.style.display=show?'flex':'none';
+  if(show) window.scrollTo({top:0,behavior:'smooth'});
+}
+window.addEventListener('message',function(e){
+  var d=e&&e.data;
+  if(d && d.type==='pudding:toggleCatMgr') toggleCatMgr();
+});
+document.getElementById('galCatMgrCloseBtn').addEventListener('click',function(){ toggleCatMgr(false); });
 
 document.getElementById('galAlphaInput').addEventListener('input',function(){
   document.getElementById('galAlphaVal').textContent=this.value+'%';
@@ -111,7 +124,7 @@ function render(st){
     byCat[gCat].push(p);
   });
 
-  // 1. Update Category Select Dropdown in Upload Form (Selection only)
+  // 1. Update Category Select Dropdown in Upload Form
   var catSel=document.getElementById('galCatSelect');
   var prevSel=catSel.value;
   catSel.innerHTML='';
