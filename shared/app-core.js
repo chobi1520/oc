@@ -37,6 +37,7 @@ var DEFAULT_START_CAT_ORDER=['oc','board','apps','sys'];
 var DEFAULT_APPS=[
   {key:'couple',title:'커플 소개',barTitle:'커플 소개 · 여러 커플 이야기',cat:'oc',emoji:'💗',url:'./apps/couple.html',w:420,left:'22%',top:'7%',desktop:true,svgKey:'couple',useSvg:true},
   {key:'characters',title:'캐릭터',barTitle:'캐릭터 · 다수 캐릭터 관리',cat:'oc',emoji:'👥',url:'./apps/characters.html',w:395,left:'90px',top:'50px',desktop:true,svgKey:'characters',useSvg:true},
+  {key:'loveapart',title:'러브아파트',barTitle:'러브아파트 · 대화 뷰어',cat:'oc',emoji:'🏠',url:'./apps/loveapart.html',w:430,left:'20%',top:'6%',desktop:true,svgKey:'loveapart',useSvg:true},
   {key:'board',title:'게시판',barTitle:'게시판',cat:'board',emoji:'🗂️',url:'./apps/board.html',w:385,left:'120px',top:'85px',desktop:true,svgKey:'board',useSvg:true},
   {key:'gallery',title:'갤러리',barTitle:'갤러리',cat:'board',emoji:'🖼️',url:'./apps/gallery.html',w:380,left:'110px',top:'95px',desktop:true,svgKey:'gallery',useSvg:true},
   {key:'posts',title:'글 보기·검색',barTitle:'글 보기 · 검색',cat:'board',emoji:'📄',url:'./apps/posts.html',w:390,left:'150px',top:'75px',desktop:true,svgKey:'posts',useSvg:true},
@@ -237,8 +238,13 @@ function normalizeState(raw){
       message:raw.ghConfig.message||'Update via 푸딩 데스크톱'
     });
   }
+  if(raw.removedDefaultApps && typeof raw.removedDefaultApps==='object') out.removedDefaultApps=Object.assign({},raw.removedDefaultApps);
   if(Array.isArray(raw.appsList)){
     out.appsList=raw.appsList.map(normalizeAppEntry).filter(Boolean);
+    if(!out.appsList.some(function(a){return a.key==='loveapart';}) && !(raw.removedDefaultApps&&raw.removedDefaultApps.loveapart)){
+      var laDef=DEFAULT_APPS.filter(function(a){return a.key==='loveapart';})[0];
+      if(laDef) out.appsList.splice(Math.min(2,out.appsList.length),0,Object.assign({},laDef));
+    }
   } else {
     var merged=cloneDefaultApps();
     if(Array.isArray(raw.customApps)){
