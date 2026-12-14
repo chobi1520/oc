@@ -17,73 +17,146 @@
 <textarea class="memo" id="memoText" placeholder="여기에 메모를 적어보세요…" style="margin-top:6px"></textarea>
 <div class="rowflex" style="margin-top:8px">
   <button class="btn primary" id="memoSaveBtn" type="button">저장</button>
-  <button class="btn" id="memoDown" type="button">내려받기 (.txt)</button>
   <span class="muted" id="memoStatus">메모를 골라서 고치거나, 새 메모를 써보세요.</span>
 </div>
+
 <script src="../shared/app-core.js"></script>
 <script>
 window.addEventListener('DOMContentLoaded',function(){
 "use strict";
 var C=window.PuddingCore;
+var titleEl=document.getElementById('memoTitleInput');
+var bodyEl=document.getElementById('memoText');
+var statusEl=document.getElementById('memoStatus');
+
 var paramId=parseInt(C.getParam('id'),10)||null;
 var wantNew=C.getParam('new')==='1';
-var selectedId=wantNew?null:(paramId||(C.getState().memos[0]?C.getState().memos[0].id:null));
+var initMemos=C.getState().memos||[];
+var selectedId=wantNew?null:(paramId||(initMemos[0]?initMemos[0].id:null));
 var pendingDelete=null;
-function loadEditor(st){
-  var m=(st.memos||[]).filter(function(x){return x.id===selectedId;})[0];
-  document.getElementById('memoTitleInput').value=m?m.title:'';
-  document.getElementById('memoText').value=m?m.body:'';
+var isDirty=false;
+var pendingSaveAfterUnlock=false;
+
+function setStatus(txt,isErr){
+  statusEl.textContent=txt||'';
+  statusEl.style.color=isErr?'#ff9d8a':'';
 }
+
+function loadEditor(st){
+  var list=st.memos||[];
+  var m=(selectedId!==null)?list.filter(function(x){return x.id===selectedId;})[0]:null;
+  titleEl.value=m?(m.title||''):'';
+  bodyEl.value=m?(m.body||''):'';
+  isDirty=false;
+}
+
 function render(st){
+  var list=st.memos||[];
+  if(selectedId!==null && !isDirty && !list.some(function(x){return x.id===selectedId;})){
+    selectedId=list.length?list[0].id:null;
+  }
   var box=document.getElementById('memoList'); box.innerHTML='';
-  (st.memos||[]).forEach(function(m){
+  if(!list.length){
+    box.innerHTML='<div class="empty-note">저장된 메모가 없어요. 아래에 적고 저장해 보세요.</div>';
+  }
+  list.forEach(function(m){
     var wrap=document.createElement('div'); wrap.className='memo-item';
     var open=document.createElement('button'); open.type='button'; open.className='memo-open'+(m.id===selectedId?' active':'');
     var b=document.createElement('b'); b.textContent=m.title||'제목 없는 메모';
     var s=document.createElement('small'); s.textContent=(m.body||'').split('\n')[0]||'내용 없음';
     open.appendChild(b); open.appendChild(s);
-    open.addEventListener('click',function(){ selectedId=m.id; pendingDelete=null; loadEditor(C.getState()); render(C.getState()); });
+    open.addEventListener('click',function(){
+      selectedId=m.id; pendingDelete=null; isDirty=false;
+      loadEditor(C.getState()); render(C.getState());
+      setStatus('메모를 불러왔어요.');
+    });
     var del=document.createElement('button'); del.type='button';
     if(pendingDelete===m.id){ del.className='mini-btn confirm'; del.textContent='정말 삭제?'; }
     else { del.className='mini-btn'; del.textContent='🗑'; }
     del.addEventListener('click',function(){
-      if(!C.requireUnlock()) return;
+      if(!C.requireUnlock('메모를 삭제하려면 편집 비밀번호를 입력해 주세요.')){
+        setStatus('🔒 비밀번호를 입력해 편집 잠금을 해제해 주세요.',true);
+        return;
+      }
       if(pendingDelete===m.id){
         pendingDelete=null;
         C.save(function(s){ s.memos=s.memos.filter(function(x){return x.id!==m.id;}); });
-        var cur=C.getState().memos;
+        var cur=C.getState().memos||[];
         if(selectedId===m.id){ selectedId=cur.length?cur[0].id:null; loadEditor(C.getState()); }
-        document.getElementById('memoStatus').textContent='메모를 삭제했어요.';
-      } else { pendingDelete=m.id; render(C.getState()); }
+        setStatus('메모를 삭제했어요.');
+        C.toast('메모를 삭제했어요.');
+      } else {
+        pendingDelete=m.id;
+        render(C.getState());
+      }
     });
     wrap.appendChild(open); wrap.appendChild(del); box.appendChild(wrap);
   });
+
   var ae=document.activeElement;
-  if(ae!==document.getElementById('memoTitleInput') && ae!==document.getElementById('memoText')) loadEditor(st);
+  if(!isDirty && ae!==titleEl && ae!==bodyEl){
+    loadEditor(st);
+  }
 }
-document.getElementById('memoNewBtn').addEventListener('click',function(){
-  if(!C.requireUnlock()) return;
-  selectedId=null; pendingDelete=null; loadEditor(C.getState()); render(C.getState());
-  document.getElementById('memoStatus').textContent='새 메모를 쓰는 중이에요.';
-});
-document.getElementById('memoSaveBtn').addEventListener('click',function(){
-  var title=document.getElementById('memoTitleInput').value.trim()||'제목 없는 메모', body=document.getElementById('memoText').value;
-  var createdId=null;
-  if(C.save(function(st){
-    if(selectedId!==null) st.memos.forEach(function(x){ if(x.id===selectedId){ x.title=title; x.body=body; } });
-    else { createdId=C.nextNumId(st.memos,'id'); st.memos.unshift({id:createdId,title:title,body:body}); }
-  })){
-    if(createdId!==null) selectedId=createdId;
-    pendingDelete=null; render(C.getState());
-    document.getElementById('memoStatus').textContent='저장했어요.';
+
+function doSaveMemo(){
+  var title=titleEl.value.trim()||'제목 없는 메모';
+  var body=bodyEl.value;
+  if(!C.isUnlocked()){
+    pendingSaveAfterUnlock=true;
+    setStatus('🔒 편집 비밀번호를 입력하면 바로 저장돼요.',true);
+    C.requireUnlock('메모를 저장하려면 편집 비밀번호를 입력해 주세요.');
+    return;
+  }
+  pendingSaveAfterUnlock=false;
+  var savedId=selectedId;
+  var ok=C.save(function(st){
+    if(!Array.isArray(st.memos)) st.memos=[];
+    var found=false;
+    if(savedId!==null){
+      for(var i=0;i<st.memos.length;i++){
+        if(st.memos[i].id===savedId){
+          st.memos[i].title=title;
+          st.memos[i].body=body;
+          found=true;
+          break;
+        }
+      }
+    }
+    if(!found){
+      savedId=C.nextNumId(st.memos,'id');
+      st.memos.unshift({id:savedId,title:title,body:body});
+    }
+  });
+  if(ok){
+    selectedId=savedId;
+    isDirty=false;
+    pendingDelete=null;
+    render(C.getState());
+    setStatus('저장했어요. ('+new Date().toLocaleTimeString()+')');
     C.toast('메모를 저장했어요.');
   }
+}
+
+titleEl.addEventListener('input',function(){ isDirty=true; });
+bodyEl.addEventListener('input',function(){ isDirty=true; });
+
+document.getElementById('memoNewBtn').addEventListener('click',function(){
+  selectedId=null; pendingDelete=null; isDirty=true;
+  titleEl.value=''; bodyEl.value='';
+  render(C.getState());
+  setStatus('새 메모를 작성 중이에요. 저장 버튼을 눌러주세요.');
+  titleEl.focus();
 });
-document.getElementById('memoDown').addEventListener('click',function(){
-  var title=document.getElementById('memoTitleInput').value.trim()||'puding-memo';
-  var blob=new Blob([title+'\n\n'+document.getElementById('memoText').value],{type:'text/plain;charset=utf-8'});
-  var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=title+'.txt'; a.click();
+
+document.getElementById('memoSaveBtn').addEventListener('click',doSaveMemo);
+
+C.onLockChange(function(unlocked){
+  if(unlocked && pendingSaveAfterUnlock){
+    doSaveMemo();
+  }
 });
+
 C.subscribe(render);
 });
 </script>
