@@ -32,8 +32,7 @@ window.addEventListener('DOMContentLoaded',function(){
 "use strict";
 var C=window.PuddingCore;
 var filter={cat:C.getParam('cat')||'전체',q:C.getParam('q')||'',page:1}, PER_PAGE=6;
-var BOARD_CAT_NAMES=C.POST_CATS.map(function(c){return c.name;});
-var ALL_CHIPS=['전체'].concat(BOARD_CAT_NAMES).concat(['갤러리','D-day','투두','메모장']);
+function getBoardCatNames(st){ return C.getBoardCats(st).map(function(c){return c.name;}); }
 document.getElementById('postSearchInput').value=filter.q;
 
 function badge(txt,cls){ var s=document.createElement('span'); s.className='badge '+cls; s.textContent=txt; return s; }
@@ -59,16 +58,19 @@ function render(st){
     tagBox.appendChild(b);
   });
 
-  // Category chips
+  // Category chips (dynamic board categories + gallery/dday/todo/memo)
+  var boardCatNames=getBoardCatNames(st);
+  var allChips=['전체'].concat(boardCatNames).concat(['갤러리','D-day','투두','메모장']);
+  if(allChips.indexOf(filter.cat)===-1) filter.cat='전체';
   var chipBox=document.getElementById('postChips'); chipBox.innerHTML='';
-  ALL_CHIPS.forEach(function(name){
+  allChips.forEach(function(name){
     var b=document.createElement('button'); b.type='button'; b.textContent=name; if(filter.cat===name) b.className='on';
     b.addEventListener('click',function(){ filter.cat=name; filter.page=1; render(C.getState()); });
     chipBox.appendChild(b);
   });
 
   var q=(filter.q||'').trim().toLowerCase(), combined=[];
-  var isBoardCat=BOARD_CAT_NAMES.indexOf(filter.cat)>-1;
+  var isBoardCat=boardCatNames.indexOf(filter.cat)>-1;
 
   // 1. 게시판
   if(filter.cat==='전체'||isBoardCat){
