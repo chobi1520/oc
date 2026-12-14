@@ -92,10 +92,12 @@ function resetCatForm(){
 function toggleCatMgr(forceState){
   var panel=document.getElementById('galCatMgrPanel');
   var show=(typeof forceState==='boolean')?forceState:panel.hidden;
+  if(show && !C.requireUnlock('카테고리를 설정하려면 편집 비밀번호를 입력해 주세요.')) return;
   panel.hidden=!show;
   panel.style.display=show?'flex':'none';
   if(show) window.scrollTo({top:0,behavior:'smooth'});
 }
+C.onLockChange(function(ok){ if(!ok) toggleCatMgr(false); });
 window.addEventListener('message',function(e){
   var d=e&&e.data;
   if(d && d.type==='pudding:toggleCatMgr') toggleCatMgr();
