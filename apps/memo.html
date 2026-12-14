@@ -7,9 +7,20 @@
 <title>메모장 · 푸딩 데스크톱</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri/dist/galmuri.css">
 <link rel="stylesheet" href="../shared/app-base.css">
+<style>
+.memo-open b{white-space:normal;overflow:visible;text-overflow:clip;word-break:break-word}
+.memo-open small{white-space:pre-wrap;overflow:visible;text-overflow:clip;word-break:break-word;line-height:1.5;margin-top:4px}
+#memoText{min-height:140px;overflow:hidden;resize:none}
+#memoPager{margin-top:0;margin-bottom:10px}
+</style>
 </head>
 <body>
 <div class="memo-list" id="memoList" aria-label="메모 목록"></div>
+<div class="pager" id="memoPager" hidden>
+  <button id="memoPrev" type="button">이전</button>
+  <span id="memoPageInfo">1 / 1</span>
+  <button id="memoNext" type="button">다음</button>
+</div>
 <div class="memo-editor-head">
   <input class="field" id="memoTitleInput" placeholder="메모 제목" maxlength="40" autocomplete="off">
   <button class="btn primary" id="memoNewBtn" type="button">새 메모</button>
@@ -29,13 +40,25 @@ var titleEl=document.getElementById('memoTitleInput');
 var bodyEl=document.getElementById('memoText');
 var statusEl=document.getElementById('memoStatus');
 
+var MEMOS_PER_PAGE=5;
 var paramId=parseInt(C.getParam('id'),10)||null;
 var wantNew=C.getParam('new')==='1';
 var initMemos=C.getState().memos||[];
 var selectedId=wantNew?null:(paramId||(initMemos[0]?initMemos[0].id:null));
+var memoPage=1;
+if(paramId){
+  for(var pi=0;pi<initMemos.length;pi++){
+    if(initMemos[pi].id===paramId){ memoPage=Math.floor(pi/MEMOS_PER_PAGE)+1; break; }
+  }
+}
 var pendingDelete=null;
 var isDirty=false;
 var pendingSaveAfterUnlock=false;
+
+function autoGrowMemo(){
+  bodyEl.style.height='auto';
+  bodyEl.style.height=Math.max(140,bodyEl.scrollHeight+4)+'px';
+}
 
 function setStatus(txt,isErr){
   statusEl.textContent=txt||'';
@@ -48,6 +71,7 @@ function loadEditor(st){
   titleEl.value=m?(m.title||''):'';
   bodyEl.value=m?(m.body||''):'';
   isDirty=false;
+  autoGrowMemo();
 }
 
 function render(st){
@@ -55,15 +79,20 @@ function render(st){
   if(selectedId!==null && !isDirty && !list.some(function(x){return x.id===selectedId;})){
     selectedId=list.length?list[0].id:null;
   }
+  var pages=Math.max(1,Math.ceil(list.length/MEMOS_PER_PAGE));
+  if(memoPage>pages) memoPage=pages;
+  if(memoPage<1) memoPage=1;
+
   var box=document.getElementById('memoList'); box.innerHTML='';
   if(!list.length){
     box.innerHTML='<div class="empty-note">저장된 메모가 없어요. 아래에 적고 저장해 보세요.</div>';
   }
-  list.forEach(function(m){
+  var pageSlice=list.slice((memoPage-1)*MEMOS_PER_PAGE, memoPage*MEMOS_PER_PAGE);
+  pageSlice.forEach(function(m){
     var wrap=document.createElement('div'); wrap.className='memo-item';
     var open=document.createElement('button'); open.type='button'; open.className='memo-open'+(m.id===selectedId?' active':'');
     var b=document.createElement('b'); b.textContent=m.title||'제목 없는 메모';
-    var s=document.createElement('small'); s.textContent=(m.body||'').split('\n')[0]||'내용 없음';
+    var s=document.createElement('small'); s.textContent=(m.body&&m.body.length)?m.body:'내용 없음';
     open.appendChild(b); open.appendChild(s);
     open.addEventListener('click',function(){
       selectedId=m.id; pendingDelete=null; isDirty=false;
@@ -93,6 +122,13 @@ function render(st){
     wrap.appendChild(open); wrap.appendChild(del); box.appendChild(wrap);
   });
 
+  var pager=document.getElementById('memoPager');
+  pager.hidden=(pages<=1);
+  pager.style.display=(pages>1)?'flex':'none';
+  document.getElementById('memoPageInfo').textContent=memoPage+' / '+pages+' (총 '+list.length+'개)';
+  document.getElementById('memoPrev').disabled=(memoPage<=1);
+  document.getElementById('memoNext').disabled=(memoPage>=pages);
+
   var ae=document.activeElement;
   if(!isDirty && ae!==titleEl && ae!==bodyEl){
     loadEditor(st);
@@ -110,6 +146,7 @@ function doSaveMemo(){
   }
   pendingSaveAfterUnlock=false;
   var savedId=selectedId;
+  var wasNew=false;
   var ok=C.save(function(st){
     if(!Array.isArray(st.memos)) st.memos=[];
     var found=false;
@@ -126,24 +163,35 @@ function doSaveMemo(){
     if(!found){
       savedId=C.nextNumId(st.memos,'id');
       st.memos.unshift({id:savedId,title:title,body:body});
+      wasNew=true;
     }
   });
   if(ok){
     selectedId=savedId;
+    if(wasNew) memoPage=1;
     isDirty=false;
     pendingDelete=null;
     render(C.getState());
+    autoGrowMemo();
     setStatus('저장했어요. ('+new Date().toLocaleTimeString()+')');
     C.toast('메모를 저장했어요.');
   }
 }
 
 titleEl.addEventListener('input',function(){ isDirty=true; });
-bodyEl.addEventListener('input',function(){ isDirty=true; });
+bodyEl.addEventListener('input',function(){ isDirty=true; autoGrowMemo(); });
+
+document.getElementById('memoPrev').addEventListener('click',function(){
+  if(memoPage>1){ memoPage--; render(C.getState()); }
+});
+document.getElementById('memoNext').addEventListener('click',function(){
+  memoPage++; render(C.getState());
+});
 
 document.getElementById('memoNewBtn').addEventListener('click',function(){
   selectedId=null; pendingDelete=null; isDirty=true;
   titleEl.value=''; bodyEl.value='';
+  autoGrowMemo();
   render(C.getState());
   setStatus('새 메모를 작성 중이에요. 저장 버튼을 눌러주세요.');
   titleEl.focus();
