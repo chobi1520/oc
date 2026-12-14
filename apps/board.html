@@ -18,6 +18,19 @@
 .cat-mgr-row .cnt{color:var(--muted);font-size:11.5px;flex:none}
 .cat-mgr-row .mini-btn{min-height:30px;width:32px;font-size:12px}
 .cat-mgr-row .mini-btn.confirm{width:auto;padding:0 8px}
+
+/* 2열 카테고리 그리드 */
+.cat-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
+.cat-grid .cat-row{margin-bottom:0;padding:9px 8px;gap:7px;min-width:0}
+.cat-grid .cat-row .cat-ic{font-size:18px}
+.cat-grid .cat-row .cat-info b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cat-grid .cat-row .cat-info small{font-size:11px}
+.cat-grid .cat-row .cat-count{font-size:11px;padding:1px 6px}
+
+.extra-fold{background:#1b1d19;border:1px solid #444;padding:7px 9px}
+.extra-fold summary{cursor:pointer;list-style:none;font-size:12px;font-weight:700;color:var(--accent2);display:flex;justify-content:space-between;align-items:center;user-select:none}
+.extra-fold summary::-webkit-details-marker{display:none}
+.extra-fold .extra-body{display:flex;flex-direction:column;gap:6px;margin-top:8px}
 </style>
 </head>
 <body>
@@ -50,9 +63,9 @@
 </div>
 
 <p class="muted" style="margin-top:0">카테고리를 누르면 해당 카테고리의 글 목록이 열려요.</p>
-<div id="boardCats"></div>
+<div id="boardCats" class="cat-grid"></div>
 
-<!-- 간소화된 글쓰기 메뉴: 제목, 카테고리 선택, 공개 글 유무, 글 내용, 태그 -->
+<!-- 글쓰기 메뉴: 제목, 카테고리 선택, 공개 글 유무, 글 내용, 태그 + TRPG 로그/티스토리 임베딩 첨부 -->
 <form class="crud-form" id="postForm">
   <label for="postTitleInput">새 글 쓰기</label>
   <input class="field" id="postTitleInput" placeholder="글 제목" maxlength="60" autocomplete="off">
@@ -65,6 +78,24 @@
   </div>
   <textarea class="memo" id="postBodyInput" placeholder="글 내용을 적어보세요…" style="min-height:92px"></textarea>
   <input class="field" id="postTagInput" placeholder="태그 (쉼표로 구분)" maxlength="60" autocomplete="off">
+
+  <details class="extra-fold" id="trpgAttachFold">
+    <summary>
+      <span>🎲 TRPG 로그 백업 파일(.html/.txt) · 티스토리 임베딩 첨부</span>
+      <span class="muted" id="trpgAttachBadge">선택</span>
+    </summary>
+    <div class="extra-body">
+      <label for="postLogFileInput" style="margin:0">롤20 · 코코포리아 로그 파일 선택 (.html / .txt)</label>
+      <div class="rowflex">
+        <input class="field" id="postLogFileInput" type="file" accept=".html,.htm,.txt" style="flex:1">
+        <button type="button" class="btn ghost" id="postLogClearBtn" hidden>파일 해제</button>
+      </div>
+      <label for="postEmbedUrlInput" style="margin:0">또는 티스토리 백업 글 주소 (임베딩)</label>
+      <input class="field" id="postEmbedUrlInput" placeholder="https://블로그주소.tistory.com/123" autocomplete="off" inputmode="url">
+      <p class="muted" id="postAttachStatus" style="margin:0;font-size:11.5px">로그 파일을 올리면 글 상세보기에서 깔끔하게 읽을 수 있고, 티스토리 주소는 창 안에 바로 임베딩돼요.</p>
+    </div>
+  </details>
+
   <div class="form-btns">
     <button type="submit" class="btn primary">글 올리기</button>
   </div>
@@ -76,6 +107,7 @@ window.addEventListener('DOMContentLoaded',function(){
 "use strict";
 var C=window.PuddingCore;
 var pendingDeleteCat=null;
+var pendingLogData=null; // {name, html, text}
 
 function setCatStatus(msg,err){
   var el=document.getElementById('boardCatMgrStatus');
@@ -110,6 +142,56 @@ document.getElementById('bCatCancelBtn').addEventListener('click',function(){ re
 
 function badge(txt,cls){ var s=document.createElement('span'); s.className='badge '+cls; s.textContent=txt; return s; }
 
+/* TRPG 로그 파일(.html/.txt) 로드 및 정리 */
+function updateAttachBadge(){
+  var hasFile=!!pendingLogData;
+  var hasUrl=!!(document.getElementById('postEmbedUrlInput').value||'').trim();
+  var b=document.getElementById('trpgAttachBadge');
+  b.textContent=(hasFile&&hasUrl)?'로그+링크':(hasFile?'로그 첨부됨':(hasUrl?'링크 입력됨':'선택'));
+}
+function clearLogFile(){
+  pendingLogData=null;
+  document.getElementById('postLogFileInput').value='';
+  document.getElementById('postLogClearBtn').hidden=true;
+  document.getElementById('postAttachStatus').textContent='로그 파일을 올리면 글 상세보기에서 깔끔하게 읽을 수 있고, 티스토리 주소는 창 안에 바로 임베딩돼요.';
+  updateAttachBadge();
+}
+document.getElementById('postLogClearBtn').addEventListener('click',clearLogFile);
+document.getElementById('postEmbedUrlInput').addEventListener('input',updateAttachBadge);
+
+document.getElementById('postLogFileInput').addEventListener('change',function(){
+  var f=this.files&&this.files[0];
+  if(!f){ clearLogFile(); return; }
+  var rd=new FileReader();
+  rd.onload=function(){
+    var raw=String(rd.result||'');
+    var isHtml=/\.html?$/i.test(f.name) || /<(?:div|p|span|body|table|br)\b/i.test(raw);
+    var plainText='';
+    var cleanHtml='';
+    if(isHtml){
+      // 위험한 스크립트/외부 프레임 제거 후 원본 색상·말풍선 스타일 유지
+      cleanHtml=raw
+        .replace(/<script[\s\S]*?<\/script>/gi,'')
+        .replace(/<iframe[\s\S]*?<\/iframe>/gi,'')
+        .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi,'');
+      var tmp=document.createElement('div');
+      tmp.innerHTML=cleanHtml;
+      plainText=(tmp.textContent||tmp.innerText||'').replace(/\n{3,}/g,'\n\n').trim();
+    } else {
+      plainText=raw.replace(/\r\n/g,'\n').trim();
+    }
+    pendingLogData={name:f.name,html:cleanHtml,text:plainText};
+    document.getElementById('postLogClearBtn').hidden=false;
+    document.getElementById('postAttachStatus').textContent='✅ "'+f.name+'" 준비 완료! (글 올리기를 누르면 백업돼요)';
+    var titleInp=document.getElementById('postTitleInput');
+    if(!titleInp.value.trim()){
+      titleInp.value=f.name.replace(/\.[^.]+$/,'');
+    }
+    updateAttachBadge();
+  };
+  rd.readAsText(f,'utf-8');
+});
+
 function render(st){
   var cats=C.getBoardCats(st);
   var posts=C.sortedPosts(st).filter(C.isBoardPost);
@@ -131,7 +213,7 @@ function render(st){
     nBox.appendChild(btn);
   });
 
-  // 2. 카테고리 목록
+  // 2. 카테고리 목록 (2열 배치)
   var cBox=document.getElementById('boardCats'); cBox.innerHTML='';
   cats.forEach(function(c){
     var cnt=posts.filter(function(p){return p.cat===c.name;}).length;
@@ -139,8 +221,11 @@ function render(st){
     var icSpan=document.createElement('span'); icSpan.className='cat-ic'; icSpan.textContent=c.icon||'📁';
     var infoSpan=document.createElement('span'); infoSpan.className='cat-info';
     var bEl=document.createElement('b'); bEl.textContent=c.name;
-    var smEl=document.createElement('small'); smEl.textContent=c.desc||'';
-    infoSpan.appendChild(bEl); infoSpan.appendChild(smEl);
+    infoSpan.appendChild(bEl);
+    if(c.desc){
+      var smEl=document.createElement('small'); smEl.textContent=c.desc;
+      infoSpan.appendChild(smEl);
+    }
     var cntSpan=document.createElement('span'); cntSpan.className='cat-count'; cntSpan.textContent=cnt+' 글';
     row.appendChild(icSpan); row.appendChild(infoSpan); row.appendChild(cntSpan);
     row.addEventListener('click',function(){ C.openApp('posts',{cat:c.name}); });
@@ -250,21 +335,38 @@ document.getElementById('postForm').addEventListener('submit',function(e){
   var title=document.getElementById('postTitleInput').value.trim();
   var body=document.getElementById('postBodyInput').value.trim();
   var cat=document.getElementById('postCatInput').value;
-  if(!title||!body){ C.toast('글 제목과 내용을 모두 적어주세요.'); return; }
+  var embedUrl=document.getElementById('postEmbedUrlInput').value.trim();
+  if(embedUrl && !/^https?:\/\//i.test(embedUrl)) embedUrl='https://'+embedUrl;
+
+  if(!title || (!body && !pendingLogData && !embedUrl)){
+    C.toast('글 제목과 내용(또는 TRPG 로그 파일·임베딩 링크)을 입력해 주세요.');
+    return;
+  }
   var now=new Date();
+  var logSnapshot=pendingLogData?{name:pendingLogData.name,html:pendingLogData.html,text:pendingLogData.text}:null;
   if(C.save(function(st){
-    st.blogPosts.push({
+    var item={
       id:C.nextNumId(st.blogPosts,'id'), place:'board', title:title, body:body,
       cat:cat, type:'글', pinned:(cat==='공지'),
       secret:document.getElementById('postSecretInput').value==='1',
       date:now.getFullYear()+'-'+C.pad(now.getMonth()+1)+'-'+C.pad(now.getDate()),
       tags:document.getElementById('postTagInput').value.split(',').map(function(t){return t.trim();}).filter(Boolean)
-    });
+    };
+    if(embedUrl) item.embedUrl=embedUrl;
+    if(logSnapshot){
+      item.logName=logSnapshot.name;
+      if(logSnapshot.html) item.logHtml=logSnapshot.html;
+      if(logSnapshot.text) item.logText=logSnapshot.text;
+    }
+    st.blogPosts.push(item);
   })){
     document.getElementById('postTitleInput').value='';
     document.getElementById('postBodyInput').value='';
     document.getElementById('postTagInput').value='';
     document.getElementById('postSecretInput').value='0';
+    document.getElementById('postEmbedUrlInput').value='';
+    clearLogFile();
+    document.getElementById('trpgAttachFold').open=false;
     C.toast('글이 게시판에 올라갔어요.');
   }
 });
