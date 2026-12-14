@@ -7,48 +7,112 @@
 <title>게시판 · 푸딩 데스크톱</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri/dist/galmuri.css">
 <link rel="stylesheet" href="../shared/app-base.css">
+<style>
+.cat-mgr-panel{background:#222;border:1px solid #6a7c52;padding:10px;margin-bottom:10px;display:flex;flex-direction:column;gap:6px}
+.cat-mgr-head{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.cat-mgr-head b{font-size:13px;color:var(--accent2)}
+.cat-mgr-row{display:flex;align-items:center;gap:5px;background:#1b1d19;border:1px solid #444;padding:6px 8px;margin-bottom:5px}
+.cat-mgr-row .info{flex:1;min-width:0}
+.cat-mgr-row .info b{display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cat-mgr-row .info small{display:block;color:var(--muted);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cat-mgr-row .cnt{color:var(--muted);font-size:11.5px;flex:none}
+.cat-mgr-row .mini-btn{min-height:30px;width:32px;font-size:12px}
+.cat-mgr-row .mini-btn.confirm{width:auto;padding:0 8px}
+</style>
 </head>
 <body>
+<!-- 창 제목 톱니바퀴(⚙️) 클릭 시 열리는 카테고리 관리 패널 -->
+<div class="cat-mgr-panel" id="boardCatMgrPanel" hidden>
+  <div class="cat-mgr-head">
+    <b>⚙️ 게시판 카테고리 관리</b>
+    <button type="button" class="mini-btn" id="boardCatMgrCloseBtn" style="width:auto;min-height:28px;padding:0 8px;font-size:11.5px">닫기</button>
+  </div>
+  <div id="boardCatMgrList"></div>
+  <form id="boardCatMgrForm" style="display:flex;flex-direction:column;gap:6px;border-top:1px solid #444;padding-top:8px;margin-top:2px">
+    <input type="hidden" id="bCatEditOld">
+    <label id="bCatFormLabel" style="font-size:12px;color:var(--muted);font-weight:700">+ 새 카테고리 추가</label>
+    <div class="rowflex">
+      <input class="field" id="bCatIconInput" placeholder="이모지" value="📁" maxlength="4" style="width:68px;flex:none;text-align:center" aria-label="카테고리 아이콘">
+      <input class="field" id="bCatNameInput" placeholder="카테고리 이름" maxlength="30" style="flex:1" autocomplete="off">
+    </div>
+    <input class="field" id="bCatDescInput" placeholder="간단한 설명 (선택)" maxlength="60" autocomplete="off">
+    <div class="rowflex">
+      <button type="submit" class="btn primary" id="bCatSaveBtn">추가</button>
+      <button type="button" class="btn ghost" id="bCatCancelBtn" hidden>취소</button>
+    </div>
+  </form>
+  <p class="yt-status" id="boardCatMgrStatus" style="margin:0"></p>
+</div>
+
 <div class="board-notice-box">
   <h4>📢 공지사항</h4>
   <div id="boardNoticeList"></div>
 </div>
-<p class="muted" style="margin-top:0">카테고리를 누르면 글 보기·검색 창이 해당 카테고리로 열려요.</p>
+
+<p class="muted" style="margin-top:0">카테고리를 누르면 해당 카테고리의 글 목록이 열려요.</p>
 <div id="boardCats"></div>
-<button class="btn" id="boardAllBtn" type="button" style="width:100%">글 보기·검색 열기</button>
+
+<!-- 간소화된 글쓰기 메뉴: 제목, 카테고리 선택, 공개 글 유무, 글 내용, 태그 -->
 <form class="crud-form" id="postForm">
   <label for="postTitleInput">새 글 쓰기</label>
   <input class="field" id="postTitleInput" placeholder="글 제목" maxlength="60" autocomplete="off">
   <div class="rowflex">
-    <select class="field" id="postCatInput" style="flex:1" aria-label="카테고리">
-      <option value="공지">공지</option><option value="커플">커플</option><option value="캐릭터">캐릭터</option><option value="일상" selected>일상</option>
-    </select>
-    <select class="field" id="postTypeInput" style="flex:1" aria-label="글 종류">
-      <option value="글" selected>일반 글</option><option value="음악">음악 글</option>
-    </select>
-  </div>
-  <div class="rowflex">
-    <select class="field" id="postPinInput" style="flex:1" aria-label="고정 여부">
-      <option value="0" selected>일반 글</option><option value="1">상단 고정</option>
-    </select>
-    <select class="field" id="postSecretInput" style="flex:1" aria-label="공개 여부">
-      <option value="0" selected>공개 글</option><option value="1">비밀 글</option>
+    <select class="field" id="postCatInput" style="flex:1" aria-label="카테고리 선택"></select>
+    <select class="field" id="postSecretInput" style="flex:1" aria-label="공개 글 유무">
+      <option value="0" selected>공개 글</option>
+      <option value="1">비밀 글</option>
     </select>
   </div>
+  <textarea class="memo" id="postBodyInput" placeholder="글 내용을 적어보세요…" style="min-height:92px"></textarea>
   <input class="field" id="postTagInput" placeholder="태그 (쉼표로 구분)" maxlength="60" autocomplete="off">
-  <textarea class="memo" id="postBodyInput" placeholder="글 내용을 적어보세요…" style="min-height:84px"></textarea>
   <div class="form-btns">
     <button type="submit" class="btn primary">글 올리기</button>
   </div>
 </form>
+
 <script src="../shared/app-core.js"></script>
 <script>
 window.addEventListener('DOMContentLoaded',function(){
 "use strict";
 var C=window.PuddingCore;
+var pendingDeleteCat=null;
+
+function setCatStatus(msg,err){
+  var el=document.getElementById('boardCatMgrStatus');
+  if(!el) return;
+  el.textContent=msg||'';
+  el.className='yt-status'+(err?' err':'');
+}
+function resetCatForm(){
+  document.getElementById('bCatEditOld').value='';
+  document.getElementById('bCatIconInput').value='📁';
+  document.getElementById('bCatNameInput').value='';
+  document.getElementById('bCatDescInput').value='';
+  document.getElementById('bCatFormLabel').textContent='+ 새 카테고리 추가';
+  document.getElementById('bCatSaveBtn').textContent='추가';
+  document.getElementById('bCatCancelBtn').hidden=true;
+}
+function toggleCatMgr(forceState){
+  var panel=document.getElementById('boardCatMgrPanel');
+  var show=(typeof forceState==='boolean')?forceState:panel.hidden;
+  panel.hidden=!show;
+  panel.style.display=show?'flex':'none';
+  if(show) window.scrollTo({top:0,behavior:'smooth'});
+}
+window.addEventListener('message',function(e){
+  var d=e&&e.data;
+  if(d && d.type==='pudding:toggleCatMgr') toggleCatMgr();
+});
+document.getElementById('boardCatMgrCloseBtn').addEventListener('click',function(){ toggleCatMgr(false); });
+document.getElementById('bCatCancelBtn').addEventListener('click',function(){ resetCatForm(); setCatStatus(''); });
+
 function badge(txt,cls){ var s=document.createElement('span'); s.className='badge '+cls; s.textContent=txt; return s; }
+
 function render(st){
+  var cats=C.getBoardCats(st);
   var posts=C.sortedPosts(st).filter(C.isBoardPost);
+
+  // 1. 공지사항 박스
   var notices=posts.filter(function(p){return p.cat==='공지';});
   var nBox=document.getElementById('boardNoticeList'); nBox.innerHTML='';
   if(!notices.length){ nBox.innerHTML='<div class="muted">등록된 공지사항이 없어요.</div>'; }
@@ -57,33 +121,139 @@ function render(st){
     var meta=document.createElement('span'); meta.className='meta';
     if(p.pinned) meta.appendChild(badge('📌 고정','pin'));
     meta.appendChild(badge(p.cat,'cat'));
-    var ttl=document.createElement('span'); ttl.className='ttl-line'; ttl.textContent=p.secret?'🔒 비밀글입니다':C.substNames(st,p.title);
+    if(p.secret) meta.appendChild(badge('🔒 비밀글','secret'));
+    var ttl=document.createElement('span'); ttl.className='ttl-line'; ttl.textContent=p.secret?'비밀글입니다':C.substNames(st,p.title);
     var sm=document.createElement('small'); sm.textContent=C.fmtDateKo(p.date);
     btn.appendChild(meta); btn.appendChild(ttl); btn.appendChild(sm);
     btn.addEventListener('click',function(){ C.openApp('reader',{id:p.id}); });
     nBox.appendChild(btn);
   });
+
+  // 2. 카테고리 목록
   var cBox=document.getElementById('boardCats'); cBox.innerHTML='';
-  C.POST_CATS.forEach(function(c){
+  cats.forEach(function(c){
     var cnt=posts.filter(function(p){return p.cat===c.name;}).length;
     var row=document.createElement('button'); row.type='button'; row.className='cat-row';
-    row.innerHTML='<span class="cat-ic">'+c.icon+'</span><span class="cat-info"><b>'+c.name+'</b><small>'+c.desc+'</small></span><span class="cat-count">'+cnt+' 글</span>';
+    var icSpan=document.createElement('span'); icSpan.className='cat-ic'; icSpan.textContent=c.icon||'📁';
+    var infoSpan=document.createElement('span'); infoSpan.className='cat-info';
+    var bEl=document.createElement('b'); bEl.textContent=c.name;
+    var smEl=document.createElement('small'); smEl.textContent=c.desc||'';
+    infoSpan.appendChild(bEl); infoSpan.appendChild(smEl);
+    var cntSpan=document.createElement('span'); cntSpan.className='cat-count'; cntSpan.textContent=cnt+' 글';
+    row.appendChild(icSpan); row.appendChild(infoSpan); row.appendChild(cntSpan);
     row.addEventListener('click',function(){ C.openApp('posts',{cat:c.name}); });
     cBox.appendChild(row);
   });
+
+  // 3. 글쓰기 카테고리 드롭다운 동기화
+  var sel=document.getElementById('postCatInput');
+  var prevVal=sel.value;
+  sel.innerHTML='';
+  cats.forEach(function(c){
+    var o=document.createElement('option'); o.value=c.name; o.textContent=c.name;
+    if(c.name===prevVal) o.selected=true;
+    sel.appendChild(o);
+  });
+  if(!sel.value && cats.length){
+    var def=cats.filter(function(c){return c.name==='일상';})[0]||cats[0];
+    sel.value=def.name;
+  }
+
+  // 4. 카테고리 관리 패널 리스트
+  var mgrList=document.getElementById('boardCatMgrList'); mgrList.innerHTML='';
+  cats.forEach(function(c){
+    var cnt=posts.filter(function(p){return p.cat===c.name;}).length;
+    var row=document.createElement('div'); row.className='cat-mgr-row';
+    var info=document.createElement('div'); info.className='info';
+    var bEl=document.createElement('b'); bEl.textContent=(c.icon||'📁')+' '+c.name;
+    var smEl=document.createElement('small'); smEl.textContent=c.desc||'설명 없음';
+    info.appendChild(bEl); info.appendChild(smEl);
+    var cntEl=document.createElement('span'); cntEl.className='cnt'; cntEl.textContent='('+cnt+')';
+
+    var editB=document.createElement('button'); editB.type='button'; editB.className='mini-btn'; editB.textContent='✎'; editB.title='수정';
+    editB.addEventListener('click',function(){
+      pendingDeleteCat=null;
+      document.getElementById('bCatEditOld').value=c.name;
+      document.getElementById('bCatIconInput').value=c.icon||'📁';
+      document.getElementById('bCatNameInput').value=c.name;
+      document.getElementById('bCatDescInput').value=c.desc||'';
+      document.getElementById('bCatFormLabel').textContent='카테고리 수정 · '+c.name;
+      document.getElementById('bCatSaveBtn').textContent='수정 저장';
+      document.getElementById('bCatCancelBtn').hidden=false;
+      document.getElementById('bCatNameInput').focus();
+      render(C.getState());
+    });
+
+    var delB=document.createElement('button'); delB.type='button';
+    if(pendingDeleteCat===c.name){ delB.className='mini-btn confirm'; delB.textContent='삭제?'; }
+    else { delB.className='mini-btn'; delB.textContent='✕'; delB.title='삭제'; }
+    delB.addEventListener('click',function(){
+      if(cats.length<=1){ setCatStatus('최소 1개의 카테고리는 남겨두어야 해요.',true); return; }
+      if(pendingDeleteCat===c.name){
+        pendingDeleteCat=null;
+        var fallback='';
+        if(C.save(function(s){
+          s.boardCats=C.getBoardCats(s).filter(function(x){return x.name!==c.name;});
+          fallback=s.boardCats[0]?s.boardCats[0].name:'일상';
+          s.blogPosts.forEach(function(p){ if(C.isBoardPost(p) && p.cat===c.name) p.cat=fallback; });
+        })){
+          if(document.getElementById('bCatEditOld').value===c.name) resetCatForm();
+          setCatStatus('카테고리 "'+c.name+'"를 삭제했어요.'+(cnt?(' (글 '+cnt+'개 → "'+fallback+'" 이동)'):''));
+          C.toast('게시판 카테고리를 삭제했어요.');
+        }
+      } else {
+        pendingDeleteCat=c.name;
+        render(C.getState());
+      }
+    });
+    row.appendChild(info); row.appendChild(cntEl); row.appendChild(editB); row.appendChild(delB);
+    mgrList.appendChild(row);
+  });
 }
-document.getElementById('boardAllBtn').addEventListener('click',function(){ C.openApp('posts',{cat:'전체'}); });
+
+document.getElementById('boardCatMgrForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  var oldName=document.getElementById('bCatEditOld').value.trim();
+  var icon=document.getElementById('bCatIconInput').value.trim()||'📁';
+  var name=document.getElementById('bCatNameInput').value.trim();
+  var desc=document.getElementById('bCatDescInput').value.trim();
+  if(!name){ setCatStatus('카테고리 이름을 입력해 주세요.',true); return; }
+  var curCats=C.getBoardCats(C.getState());
+  if(!oldName){
+    if(curCats.some(function(c){return c.name===name;})){ setCatStatus('이미 같은 이름의 카테고리가 있어요.',true); return; }
+    if(C.save(function(st){ st.boardCats=C.getBoardCats(st).concat([{name:name,icon:icon,desc:desc}]); })){
+      resetCatForm();
+      setCatStatus('새 카테고리 "'+name+'"를 추가했어요.');
+      C.toast('게시판 카테고리를 추가했어요.');
+    }
+  } else {
+    if(oldName!==name && curCats.some(function(c){return c.name===name;})){ setCatStatus('이미 같은 이름의 카테고리가 있어요.',true); return; }
+    if(C.save(function(st){
+      st.boardCats=C.getBoardCats(st).map(function(c){
+        return c.name===oldName ? {name:name,icon:icon,desc:desc} : c;
+      });
+      if(oldName!==name){
+        st.blogPosts.forEach(function(p){ if(C.isBoardPost(p) && p.cat===oldName) p.cat=name; });
+      }
+    })){
+      resetCatForm();
+      setCatStatus('카테고리를 "'+name+'"(으)로 수정했어요.');
+      C.toast('게시판 카테고리를 수정했어요.');
+    }
+  }
+});
+
 document.getElementById('postForm').addEventListener('submit',function(e){
   e.preventDefault();
-  var title=document.getElementById('postTitleInput').value.trim(), body=document.getElementById('postBodyInput').value.trim();
+  var title=document.getElementById('postTitleInput').value.trim();
+  var body=document.getElementById('postBodyInput').value.trim();
+  var cat=document.getElementById('postCatInput').value;
   if(!title||!body){ C.toast('글 제목과 내용을 모두 적어주세요.'); return; }
   var now=new Date();
   if(C.save(function(st){
     st.blogPosts.push({
       id:C.nextNumId(st.blogPosts,'id'), place:'board', title:title, body:body,
-      cat:document.getElementById('postCatInput').value,
-      type:document.getElementById('postTypeInput').value,
-      pinned:document.getElementById('postPinInput').value==='1',
+      cat:cat, type:'글', pinned:false,
       secret:document.getElementById('postSecretInput').value==='1',
       date:now.getFullYear()+'-'+C.pad(now.getMonth()+1)+'-'+C.pad(now.getDate()),
       tags:document.getElementById('postTagInput').value.split(',').map(function(t){return t.trim();}).filter(Boolean)
@@ -92,9 +262,11 @@ document.getElementById('postForm').addEventListener('submit',function(e){
     document.getElementById('postTitleInput').value='';
     document.getElementById('postBodyInput').value='';
     document.getElementById('postTagInput').value='';
+    document.getElementById('postSecretInput').value='0';
     C.toast('글이 게시판에 올라갔어요.');
   }
 });
+
 C.subscribe(render);
 });
 </script>
