@@ -61,12 +61,23 @@ input,textarea,select{font-family:inherit}
 .toast.hide{display:none}
 .toast button{background:none;border:none;color:#fff;font-weight:900;margin-left:8px;min-height:28px;min-width:28px;padding:0}
 
-/* ===== TOKEN CHARACTER ===== */
-#token{position:absolute;left:185px;bottom:calc(var(--taskbar-h) + 30px);z-index:3;text-align:center;user-select:none}
-#token .bubble{display:inline-block;background:#7a9a3f;color:#fff;font-weight:800;font-size:13px;border:2px solid #222;padding:6px 12px;box-shadow:2px 2px 0 rgba(0,0,0,.3);margin-bottom:8px;max-width:240px;line-height:1.45}
-#tokenBtn{background:none;border:none;padding:4px;animation:bob 3.2s ease-in-out infinite}
+/* ===== TOKEN CHARACTERS ===== */
+#tokenLayer{position:absolute;inset:0;pointer-events:none;z-index:3}
+.desk-token{position:absolute;left:185px;bottom:calc(var(--taskbar-h) + 30px);z-index:3;text-align:center;user-select:none;-webkit-user-select:none;pointer-events:auto;touch-action:none}
+.desk-token.custom-pos{bottom:auto;right:auto}
+.desk-token.moving .token-btn{outline:2px dashed var(--accent2);outline-offset:4px;cursor:grab;animation:none}
+.desk-token.moving .token-btn:active{cursor:grabbing}
+.desk-token .bubble{display:inline-block;background:#7a9a3f;color:#fff;font-weight:800;font-size:13px;border:2px solid #222;padding:6px 12px;box-shadow:2px 2px 0 rgba(0,0,0,.3);margin-bottom:8px;max-width:240px;line-height:1.45}
+.desk-token .bubble[hidden]{display:none}
+.token-btn{background:none;border:none;padding:4px;animation:bob 3.2s ease-in-out infinite;display:inline-flex;align-items:center;justify-content:center}
+.token-btn img.token-img{width:96px;height:96px;object-fit:contain;display:block;pointer-events:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.38))}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
-@media (prefers-reduced-motion: reduce){#tokenBtn{animation:none}}
+@media (prefers-reduced-motion: reduce){.token-btn{animation:none}}
+#tokenMenu{position:fixed;min-width:195px;background:#242424;border:2px solid #121212;box-shadow:4px 4px 0 rgba(0,0,0,.45);padding:4px;display:none;z-index:960}
+#tokenMenu.open{display:flex;flex-direction:column;gap:2px}
+#tokenMenu button{width:100%;text-align:left;background:none;border:none;color:#eee;padding:8px 10px;font-size:13px;min-height:34px}
+#tokenMenu button:hover{background:var(--title-a);color:#fff}
+#tokenMenu button[hidden]{display:none}
 
 /* ===== WINDOWS ===== */
 .window{position:absolute;width:390px;max-width:calc(100vw - 16px);background:var(--panel);border:2px solid var(--line);border-radius:2px;box-shadow:5px 5px 0 rgba(10,14,8,.45);display:none;flex-direction:column;z-index:10}
@@ -166,7 +177,8 @@ input[type=file].field{padding:6px;font-size:12px}
   .dicon svg{width:44px;height:36px}
   .window{left:8px!important;right:8px!important;width:auto!important}
   .winbody.iframe-wrap{height:64vh}
-  #token{left:auto;right:12px;bottom:calc(var(--taskbar-h) + 14px);transform:scale(.82);transform-origin:bottom right}
+  .desk-token:not(.custom-pos){left:auto;right:12px;bottom:calc(var(--taskbar-h) + 14px);transform:scale(.82);transform-origin:bottom right}
+  .desk-token.custom-pos{transform:scale(.82);transform-origin:top left}
   .wall-info{display:none}
 }
 </style>
@@ -195,20 +207,14 @@ input[type=file].field{padding:6px;font-size:12px}
 
   <div class="toast t2" id="toast2">멀티 페이지 모듈 모드로 연결됐어요.<button type="button" id="closeToast2" aria-label="닫기">✕</button></div>
 
-  <div id="token">
-    <div class="bubble" id="tokenBubble">토큰을 눌러보세요!</div><br>
-    <button type="button" id="tokenBtn" aria-label="푸딩 토큰">
-      <svg width="104" height="96" viewBox="0 0 104 96" aria-hidden="true">
-        <ellipse cx="52" cy="88" rx="34" ry="5" fill="rgba(0,0,0,.25)"/>
-        <path d="M22 44c0-4 3-7 7-7h46c4 0 7 3 7 7l-4 30c-.6 5-4 8-9 8H35c-5 0-8.4-3-9-8z" fill="#fdf3d0" stroke="#7a5a1e" stroke-width="2.5"/>
-        <path d="M20 44c0-9 6-13 12-13 3-7 10-11 20-11s17 4 20 11c6 0 12 4 12 13-8 4-16-2-22-2s-10 3-16 3-12-4-16-3c-4 .8-7 2-10 2z" fill="#c97b2d" stroke="#7a4416" stroke-width="2.5"/>
-        <circle cx="42" cy="58" r="3.4" fill="#3a2a12"/><circle cx="62" cy="58" r="3.4" fill="#3a2a12"/>
-        <path d="M47 68q5 4 10 0" fill="none" stroke="#3a2a12" stroke-width="2.4" stroke-linecap="round"/>
-        <ellipse cx="33" cy="65" rx="5" ry="3" fill="#f5a98b" opacity=".8"/><ellipse cx="71" cy="65" rx="5" ry="3" fill="#f5a98b" opacity=".8"/>
-        <path d="M52 8v8M46 11l4 5M58 11l-4 5" stroke="#5f7d49" stroke-width="2.4" stroke-linecap="round"/>
-        <circle cx="52" cy="7" r="3.4" fill="#7a9a3f"/>
-      </svg>
-    </button>
+  <div id="tokenLayer" aria-label="바탕화면 토큰"></div>
+  <input type="file" id="tokenImgFileInput" accept="image/*" style="display:none">
+  <div id="tokenMenu" role="menu" aria-label="토큰 메뉴">
+    <button type="button" data-tact="move">✥ 토큰 위치 이동</button>
+    <button type="button" data-tact="img">🖼️ 토큰 이미지 변경</button>
+    <button type="button" data-tact="resetImg" id="tokMenuResetImg" hidden>🔄 기본 푸딩으로 복원</button>
+    <button type="button" data-tact="add">➕ 토큰 추가</button>
+    <button type="button" data-tact="del" id="tokMenuDel" hidden>🗑️ 이 토큰 삭제</button>
   </div>
 
   <!-- 앱 창 컨테이너 -->
@@ -478,7 +484,13 @@ var winLayer=document.getElementById('winLayer');
 var taskBtns=document.getElementById('taskBtns');
 var pendingUnlockCb=null;
 
-function showBubble(txt){ document.getElementById('tokenBubble').textContent=txt; }
+var lastBubbleText='토큰을 눌러보세요!';
+function showBubble(txt,tokId){
+  lastBubbleText=String(txt||'');
+  var el=tokId?document.querySelector('.desk-token[data-tokid="'+tokId+'"] .bubble'):document.querySelector('.desk-token .bubble');
+  if(!el) el=document.getElementById('tokenBubble');
+  if(el){ el.hidden=false; el.textContent=lastBubbleText; }
+}
 
 /* Edit Lock UI (Inside Secret Menu Only) */
 function updateEditLockUI(){
@@ -827,12 +839,12 @@ function showCtxAt(x,y){
   ctxMenu.style.top=Math.min(Math.max(6,y), window.innerHeight-mh-54)+'px';
 }
 document.getElementById('desktop').addEventListener('contextmenu',function(e){
-  if(e.target.closest('.window, #startMenu, #taskbar, #editLockModal')) return;
+  if(e.target.closest('.window, #startMenu, #taskbar, #editLockModal, .desk-token, #tokenMenu')) return;
   e.preventDefault(); startMenu.classList.remove('open'); showCtxAt(e.clientX,e.clientY);
 });
 var lpTimer=null;
 document.getElementById('desktop').addEventListener('touchstart',function(e){
-  if(e.target.closest('.window, #startMenu, #taskbar, #editLockModal, button')) return;
+  if(e.target.closest('.window, #startMenu, #taskbar, #editLockModal, .desk-token, #tokenMenu, button')) return;
   var t=e.touches[0]; if(!t) return;
   lpTimer=setTimeout(function(){ showCtxAt(t.clientX,t.clientY); },550);
 },{passive:true});
@@ -858,6 +870,7 @@ document.querySelectorAll('#ctxMenu [data-ctx]').forEach(function(b){
 document.addEventListener('click',function(e){
   if(!startMenu.contains(e.target) && e.target!==startBtn) startMenu.classList.remove('open');
   if(!ctxMenu.contains(e.target)) ctxMenu.classList.remove('open');
+  var tm=document.getElementById('tokenMenu'); if(tm && !tm.contains(e.target)) tm.classList.remove('open');
 });
 document.getElementById('moonBtn').addEventListener('click',function(){ Object.keys(wins).forEach(closeWin); showBubble('바탕화면을 정리했어요. 깨끗!'); });
 document.getElementById('closeToast2').addEventListener('click',function(){ document.getElementById('toast2').classList.add('hide'); });
@@ -1848,14 +1861,196 @@ setInterval(function(){ if(document.visibilityState==='visible' && !C.readEnvelo
 C.subscribe(function(st){
   applyDesktopTheme(st);
   renderDesktopIcons();
+  renderDesktopTokens(st);
   renderStartSub();
   if(wins['secret-menu'].classList.contains('open')) refreshSecretUI();
   if(C.readEnvelope().dirty && C.isUnlocked()) scheduleCloudPush();
 });
 
-/* Token Speech & Initial Windows */
+/* ===== DESKTOP TOKENS (Long-press Menu, Move, Image Change, Add) ===== */
+var DEFAULT_TOKEN_SVG='<svg width="104" height="96" viewBox="0 0 104 96" aria-hidden="true"><ellipse cx="52" cy="88" rx="34" ry="5" fill="rgba(0,0,0,.25)"/><path d="M22 44c0-4 3-7 7-7h46c4 0 7 3 7 7l-4 30c-.6 5-4 8-9 8H35c-5 0-8.4-3-9-8z" fill="#fdf3d0" stroke="#7a5a1e" stroke-width="2.5"/><path d="M20 44c0-9 6-13 12-13 3-7 10-11 20-11s17 4 20 11c6 0 12 4 12 13-8 4-16-2-22-2s-10 3-16 3-12-4-16-3c-4 .8-7 2-10 2z" fill="#c97b2d" stroke="#7a4416" stroke-width="2.5"/><circle cx="42" cy="58" r="3.4" fill="#3a2a12"/><circle cx="62" cy="58" r="3.4" fill="#3a2a12"/><path d="M47 68q5 4 10 0" fill="none" stroke="#3a2a12" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="33" cy="65" rx="5" ry="3" fill="#f5a98b" opacity=".8"/><ellipse cx="71" cy="65" rx="5" ry="3" fill="#f5a98b" opacity=".8"/><path d="M52 8v8M46 11l4 5M58 11l-4 5" stroke="#5f7d49" stroke-width="2.4" stroke-linecap="round"/><circle cx="52" cy="7" r="3.4" fill="#7a9a3f"/></svg>';
 var phrases=['토큰을 눌러보세요!','각 메뉴가 개별 HTML 파일로 분리돼 훨씬 안정적이에요!','비밀 메뉴에서 GitHub 파일 추가·수정·삭제와 아이콘 관리를 할 수 있어요.','바탕화면 우클릭으로 빠른 메뉴를 열 수 있어요!'], phI=0;
-document.getElementById('tokenBtn').addEventListener('click',function(){ phI=(phI+1)%phrases.length; showBubble(phrases[phI]); });
+var tokenMenuEl=document.getElementById('tokenMenu');
+var tokenImgInp=document.getElementById('tokenImgFileInput');
+var activeMenuTokenId=null;
+var movingTokenId=null;
+
+function openTokenMenu(tok,x,y){
+  activeMenuTokenId=tok.id;
+  startMenu.classList.remove('open');
+  ctxMenu.classList.remove('open');
+  var list=(C.getState().desktopTokens||[]);
+  document.getElementById('tokMenuResetImg').hidden=!tok.img;
+  document.getElementById('tokMenuDel').hidden=(list.length<=1);
+  tokenMenuEl.classList.add('open');
+  var mw=tokenMenuEl.offsetWidth||200, mh=tokenMenuEl.offsetHeight||160;
+  tokenMenuEl.style.left=Math.min(Math.max(6,x), window.innerWidth-mw-6)+'px';
+  tokenMenuEl.style.top=Math.min(Math.max(6,y), window.innerHeight-mh-54)+'px';
+}
+
+function renderDesktopTokens(st){
+  var layer=document.getElementById('tokenLayer'); if(!layer) return;
+  var list=(st&&Array.isArray(st.desktopTokens)&&st.desktopTokens.length)?st.desktopTokens:[{id:'tok_1',xPct:null,yPct:null,img:''}];
+  layer.innerHTML='';
+  list.forEach(function(tok,idx){
+    var wrap=document.createElement('div');
+    wrap.className='desk-token'+(tok.xPct!==null&&tok.yPct!==null?' custom-pos':'')+(movingTokenId===tok.id?' moving':'');
+    wrap.dataset.tokid=tok.id;
+    if(tok.xPct!==null && tok.yPct!==null){
+      wrap.style.left=tok.xPct+'%';
+      wrap.style.top=tok.yPct+'%';
+    }
+
+    var bub=document.createElement('div');
+    bub.className='bubble';
+    if(idx===0){ bub.id='tokenBubble'; bub.textContent=lastBubbleText; }
+    else { bub.hidden=true; }
+    wrap.appendChild(bub);
+    wrap.appendChild(document.createElement('br'));
+
+    var btn=document.createElement('button');
+    btn.type='button';
+    btn.className='token-btn';
+    btn.setAttribute('aria-label','바탕화면 토큰');
+    if(tok.img){
+      var im=document.createElement('img');
+      im.className='token-img';
+      im.src=tok.img;
+      im.alt='토큰';
+      btn.appendChild(im);
+    } else {
+      btn.innerHTML=DEFAULT_TOKEN_SVG;
+    }
+
+    var lpId=null, lpFired=false, startX=0, startY=0;
+    var dragActive=false, dragOffX=0, dragOffY=0, movedDrag=false;
+
+    btn.addEventListener('contextmenu',function(e){
+      e.preventDefault(); e.stopPropagation();
+      openTokenMenu(tok,e.clientX,e.clientY);
+    });
+
+    btn.addEventListener('pointerdown',function(e){
+      if(e.button===2) return;
+      e.stopPropagation();
+      startX=e.clientX; startY=e.clientY;
+      lpFired=false; movedDrag=false;
+
+      if(movingTokenId===tok.id){
+        dragActive=true;
+        var r=wrap.getBoundingClientRect();
+        dragOffX=e.clientX-r.left;
+        dragOffY=e.clientY-r.top;
+        wrap.classList.add('custom-pos');
+        wrap.style.left=r.left+'px';
+        wrap.style.top=r.top+'px';
+        btn.setPointerCapture(e.pointerId);
+        return;
+      }
+
+      lpId=setTimeout(function(){
+        lpFired=true;
+        openTokenMenu(tok,startX,startY);
+      },500);
+    });
+
+    btn.addEventListener('pointermove',function(e){
+      if(dragActive){
+        if(Math.abs(e.clientX-startX)>3 || Math.abs(e.clientY-startY)>3) movedDrag=true;
+        var nx=Math.min(Math.max(4, e.clientX-dragOffX), window.innerWidth-70);
+        var ny=Math.min(Math.max(4, e.clientY-dragOffY), window.innerHeight-90);
+        wrap.style.left=nx+'px';
+        wrap.style.top=ny+'px';
+        return;
+      }
+      if(lpId && (Math.abs(e.clientX-startX)>10 || Math.abs(e.clientY-startY)>10)){
+        clearTimeout(lpId); lpId=null;
+      }
+    });
+
+    function finishPointer(e){
+      if(lpId){ clearTimeout(lpId); lpId=null; }
+      if(dragActive){
+        dragActive=false;
+        var r=wrap.getBoundingClientRect();
+        var xPct=Math.round((Math.min(Math.max(0,r.left),window.innerWidth-60)/Math.max(1,window.innerWidth))*1000)/10;
+        var yPct=Math.round((Math.min(Math.max(0,r.top),window.innerHeight-80)/Math.max(1,window.innerHeight))*1000)/10;
+        movingTokenId=null;
+        C.save(function(s){
+          (s.desktopTokens||[]).forEach(function(item){
+            if(item.id===tok.id){ item.xPct=xPct; item.yPct=yPct; }
+          });
+        });
+        showBubble('토큰 위치를 저장했어요!',tok.id);
+      }
+    }
+    btn.addEventListener('pointerup',finishPointer);
+    btn.addEventListener('pointercancel',function(){ if(lpId){ clearTimeout(lpId); lpId=null; } dragActive=false; });
+
+    btn.addEventListener('click',function(e){
+      e.stopPropagation();
+      if(lpFired || movedDrag || movingTokenId===tok.id){ lpFired=false; movedDrag=false; return; }
+      phI=(phI+1)%phrases.length;
+      showBubble(phrases[phI],tok.id);
+    });
+
+    wrap.appendChild(btn);
+    layer.appendChild(wrap);
+  });
+}
+
+document.querySelectorAll('#tokenMenu [data-tact]').forEach(function(b){
+  b.addEventListener('click',function(e){
+    e.stopPropagation();
+    var act=b.dataset.tact;
+    var targetId=activeMenuTokenId;
+    tokenMenuEl.classList.remove('open');
+    if(!targetId) return;
+
+    if(act==='move'){
+      if(!requireUnlockDesktop(function(){ movingTokenId=targetId; renderDesktopTokens(C.getState()); showBubble('토큰을 드래그해서 원하는 위치로 옮겨주세요!',targetId); },'토큰 위치를 이동하려면 편집 비밀번호를 입력해 주세요.')) return;
+      movingTokenId=targetId;
+      renderDesktopTokens(C.getState());
+      showBubble('토큰을 드래그해서 원하는 위치로 옮겨주세요!',targetId);
+    } else if(act==='img'){
+      if(!requireUnlockDesktop(function(){ tokenImgInp.dataset.tokid=targetId; tokenImgInp.click(); },'토큰 이미지를 변경하려면 편집 비밀번호를 입력해 주세요.')) return;
+      tokenImgInp.dataset.tokid=targetId;
+      tokenImgInp.click();
+    } else if(act==='resetImg'){
+      if(C.save(function(st){
+        (st.desktopTokens||[]).forEach(function(it){ if(it.id===targetId) it.img=''; });
+      })) showBubble('기본 푸딩 토큰으로 복원했어요!',targetId);
+    } else if(act==='add'){
+      var newId='tok_'+Date.now();
+      if(C.save(function(st){
+        if(!Array.isArray(st.desktopTokens)) st.desktopTokens=[{id:'tok_1',xPct:null,yPct:null,img:''}];
+        var n=st.desktopTokens.length;
+        st.desktopTokens.push({id:newId,xPct:Math.min(76,22+(n*10)%50),yPct:Math.min(72,46+(n*7)%24),img:''});
+      })) showBubble('새 토큰을 추가했어요! 꾹 눌러서 위치와 이미지를 바꿀 수 있어요.',newId);
+    } else if(act==='del'){
+      if(!window.confirm('이 토큰을 삭제할까요?')) return;
+      if(C.save(function(st){
+        st.desktopTokens=(st.desktopTokens||[]).filter(function(it){ return it.id!==targetId; });
+        if(!st.desktopTokens.length) st.desktopTokens=[{id:'tok_1',xPct:null,yPct:null,img:''}];
+      })) showBubble('토큰을 삭제했어요.');
+    }
+  });
+});
+
+tokenImgInp.addEventListener('change',function(){
+  var f=this.files&&this.files[0];
+  var targetId=this.dataset.tokid;
+  this.value='';
+  if(!f||!targetId) return;
+  showBubble('토큰 이미지를 업로드하는 중…',targetId);
+  C.uploadToImgbb(f).then(function(url){
+    if(C.save(function(st){
+      (st.desktopTokens||[]).forEach(function(it){ if(it.id===targetId) it.img=url; });
+    })) showBubble('토큰 이미지를 변경했어요!',targetId);
+  }).catch(function(err){
+    showBubble('이미지 업로드 실패: '+(err.message||err),targetId);
+  });
+});
 
 if(findApp('couple')) openWin('couple');
 if(window.innerWidth>640){
