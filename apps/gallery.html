@@ -7,21 +7,49 @@
 <title>갤러리 · 푸딩 데스크톱</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri/dist/galmuri.css">
 <link rel="stylesheet" href="../shared/app-base.css">
+<style>
+.cat-mgr-row{display:flex;align-items:center;gap:5px;background:#1b1d19;border:1px solid #444;padding:6px 8px;margin-bottom:5px}
+.cat-mgr-row .name{flex:1;min-width:0;font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cat-mgr-row .cnt{color:var(--muted);font-size:11.5px;flex:none}
+.cat-mgr-row .mini-btn{min-height:30px;width:32px;font-size:12px}
+.cat-mgr-row .mini-btn.confirm{width:auto;padding:0 8px}
+</style>
 </head>
 <body>
-<div class="couple-banner"><span class="cf" id="galFaceA"></span><span style="color:#e8a2b4;font-weight:900">×</span><span class="cf" id="galFaceB"></span><span><b id="galCoupleTitle">갤러리 아카이브</b><br><span class="muted">카테고리 이름을 수정하고 그림을 누르면 상세 글 보기로 열려요</span></span></div>
-<div class="crud-form" style="margin-top:0;margin-bottom:8px">
-  <label for="galRenameOldSelect">갤러리 카테고리 이름 수정</label>
-  <div class="rowflex">
-    <select class="field" id="galRenameOldSelect" style="flex:1"></select>
-    <input class="field" id="galRenameNewInput" placeholder="새 카테고리 이름" maxlength="40" style="flex:1" autocomplete="off">
-    <button type="button" class="btn" id="galRenameBtn">이름 변경</button>
-  </div>
+<div class="couple-banner">
+  <span class="cf" id="galFaceA"></span>
+  <span style="color:#e8a2b4;font-weight:900">×</span>
+  <span class="cf" id="galFaceB"></span>
+  <span><b id="galCoupleTitle">갤러리 아카이브</b><br><span class="muted">카테고리를 관리하고 그림을 누르면 상세 글 보기로 열려요</span></span>
 </div>
+
+<!-- 카테고리 관리 메뉴 (추가 · 수정 · 삭제) -->
+<details class="crud-form" id="galCatMgrBox" style="margin-top:0;margin-bottom:10px">
+  <summary style="cursor:pointer;font-size:12.5px;font-weight:800;color:var(--accent2);list-style:none;display:flex;justify-content:space-between;align-items:center">
+    <span>⚙️ 카테고리 관리 (추가 · 수정 · 삭제)</span>
+    <span class="muted" id="galCatMgrCount" style="font-weight:600">0개</span>
+  </summary>
+  <div style="margin-top:8px">
+    <div id="galCatMgrList"></div>
+    <form id="galCatMgrForm" style="display:flex;flex-direction:column;gap:6px;border-top:1px solid #444;padding-top:8px;margin-top:6px">
+      <input type="hidden" id="galCatEditOld">
+      <label for="galCatMgrInput" id="galCatMgrFormLabel">+ 새 카테고리 추가</label>
+      <div class="rowflex">
+        <input class="field" id="galCatMgrInput" placeholder="카테고리 이름 (예: 갤러리/낙서)" maxlength="40" style="flex:1" autocomplete="off">
+        <button type="submit" class="btn primary" id="galCatMgrSaveBtn">추가</button>
+        <button type="button" class="btn ghost" id="galCatMgrCancelBtn" hidden>취소</button>
+      </div>
+    </form>
+    <p class="yt-status" id="galCatMgrStatus" style="margin:4px 0 0"></p>
+  </div>
+</details>
+
 <div id="galCategoryGroups"></div>
+
+<!-- 새 그림 올리기 (카테고리는 선택만 가능) -->
 <form class="crud-form" id="galForm">
-  <label for="galTitleInput">새 그림 올리기</label>
-  <input class="field" id="galCatInput" placeholder="카테고리 (예: 갤러리/BICOO, 갤러리/YUDI)" value="갤러리/BICOO" maxlength="40" autocomplete="off">
+  <label for="galCatSelect">새 그림 올리기</label>
+  <select class="field" id="galCatSelect" aria-label="갤러리 카테고리 선택"></select>
   <input class="field" id="galTitleInput" placeholder="그림 제목" maxlength="60" autocomplete="off">
   <label for="galImgFileInput">그림 이미지 업로드 (imgbb 서버 자동 업로드)</label>
   <input class="field" id="galImgFileInput" type="file" accept="image/*">
@@ -38,13 +66,33 @@
   <p class="yt-status" id="galUploadStatus" style="margin:0"></p>
   <div class="form-btns"><button type="submit" class="btn primary" id="galSaveBtn">그림 올리기</button></div>
 </form>
+
 <script src="../shared/app-core.js"></script>
 <script>
 window.addEventListener('DOMContentLoaded',function(){
 "use strict";
 var C=window.PuddingCore;
-var galOpenCats={'갤러리/BICOO':true,'갤러리/YUDI':true};
-document.getElementById('galAlphaInput').addEventListener('input',function(){ document.getElementById('galAlphaVal').textContent=this.value+'%'; });
+var galOpenCats={};
+var pendingDeleteCat=null;
+
+function setCatStatus(msg,err){
+  var el=document.getElementById('galCatMgrStatus');
+  if(!el) return;
+  el.textContent=msg||'';
+  el.className='yt-status'+(err?' err':'');
+}
+function resetCatForm(){
+  document.getElementById('galCatEditOld').value='';
+  document.getElementById('galCatMgrInput').value='';
+  document.getElementById('galCatMgrFormLabel').textContent='+ 새 카테고리 추가';
+  document.getElementById('galCatMgrSaveBtn').textContent='추가';
+  document.getElementById('galCatMgrCancelBtn').hidden=true;
+}
+
+document.getElementById('galAlphaInput').addEventListener('input',function(){
+  document.getElementById('galAlphaVal').textContent=this.value+'%';
+});
+
 function render(st){
   var cp=C.currentCouple(st);
   if(cp){
@@ -52,19 +100,91 @@ function render(st){
     C.faceHTML(document.getElementById('galFaceB'),C.findCharById(st,cp.charBId));
     document.getElementById('galCoupleTitle').textContent=C.coupleDisplayTitle(st,cp)+' 갤러리';
   }
-  var groupsEl=document.getElementById('galCategoryGroups'), renameSel=document.getElementById('galRenameOldSelect');
-  groupsEl.innerHTML='';
-  var items=C.sortedPosts(st).filter(C.isGalleryPost), catOrder=['갤러리/BICOO','갤러리/YUDI'], byCat={'갤러리/BICOO':[],'갤러리/YUDI':[]};
+
+  var cats=(st.galleryCats&&st.galleryCats.length)?st.galleryCats.slice():C.DEFAULT_GALLERY_CATS.slice();
+  var items=C.sortedPosts(st).filter(C.isGalleryPost);
+  var byCat={};
+  cats.forEach(function(c){ byCat[c]=[]; });
   items.forEach(function(p){
-    var gCat=(p.galCat||(p.cat&&p.cat!=='그림'?p.cat:'갤러리/BICOO')).trim()||'갤러리/BICOO';
-    if(!byCat[gCat]){ byCat[gCat]=[]; catOrder.push(gCat); }
+    var gCat=(p.galCat||'').trim();
+    if(!byCat[gCat]) gCat=cats[0];
     byCat[gCat].push(p);
   });
-  var prev=renameSel.value; renameSel.innerHTML='';
-  catOrder.forEach(function(gc){ var o=document.createElement('option'); o.value=gc; o.textContent=gc; if(gc===prev) o.selected=true; renameSel.appendChild(o); });
-  if(!items.length){ groupsEl.innerHTML='<div class="empty-note">등록된 갤러리 그림이 없어요.</div>'; return; }
-  catOrder.forEach(function(gCat){
-    var list=byCat[gCat]; if(!list||!list.length) return;
+
+  // 1. Update Category Select Dropdown in Upload Form (Selection only)
+  var catSel=document.getElementById('galCatSelect');
+  var prevSel=catSel.value;
+  catSel.innerHTML='';
+  cats.forEach(function(gc){
+    var o=document.createElement('option');
+    o.value=gc; o.textContent=gc;
+    if(gc===prevSel) o.selected=true;
+    catSel.appendChild(o);
+  });
+
+  // 2. Render Category Manager List
+  document.getElementById('galCatMgrCount').textContent=cats.length+'개';
+  var mgrList=document.getElementById('galCatMgrList');
+  mgrList.innerHTML='';
+  cats.forEach(function(gc){
+    var row=document.createElement('div'); row.className='cat-mgr-row';
+    var nm=document.createElement('span'); nm.className='name'; nm.textContent=gc;
+    var cnt=document.createElement('span'); cnt.className='cnt'; cnt.textContent='('+byCat[gc].length+')';
+    var editB=document.createElement('button'); editB.type='button'; editB.className='mini-btn'; editB.textContent='✎'; editB.title='이름 수정';
+    editB.addEventListener('click',function(){
+      pendingDeleteCat=null;
+      document.getElementById('galCatEditOld').value=gc;
+      document.getElementById('galCatMgrInput').value=gc;
+      document.getElementById('galCatMgrFormLabel').textContent='카테고리 이름 수정 · '+gc;
+      document.getElementById('galCatMgrSaveBtn').textContent='수정 저장';
+      document.getElementById('galCatMgrCancelBtn').hidden=false;
+      document.getElementById('galCatMgrInput').focus();
+      render(C.getState());
+    });
+    var delB=document.createElement('button'); delB.type='button';
+    if(pendingDeleteCat===gc){ delB.className='mini-btn confirm'; delB.textContent='삭제?'; }
+    else { delB.className='mini-btn'; delB.textContent='✕'; delB.title='카테고리 삭제'; }
+    delB.addEventListener('click',function(){
+      if(cats.length<=1){
+        setCatStatus('최소 1개의 카테고리는 남겨두어야 해요.',true);
+        C.toast('최소 1개의 카테고리는 남겨두어야 해요.');
+        return;
+      }
+      if(pendingDeleteCat===gc){
+        pendingDeleteCat=null;
+        var movedCount=byCat[gc].length;
+        var fallbackCat='';
+        if(C.save(function(s){
+          s.galleryCats=s.galleryCats.filter(function(x){ return x!==gc; });
+          fallbackCat=s.galleryCats[0]||C.DEFAULT_GALLERY_CATS[0];
+          s.blogPosts.forEach(function(p){
+            if(C.isGalleryPost(p) && (p.galCat||'').trim()===gc) p.galCat=fallbackCat;
+          });
+        })){
+          delete galOpenCats[gc];
+          if(document.getElementById('galCatEditOld').value===gc) resetCatForm();
+          var msg='카테고리 "'+gc+'"를 삭제했어요.'+(movedCount?(' (그림 '+movedCount+'개 → "'+fallbackCat+'" 이동)'):'');
+          setCatStatus(msg);
+          C.toast('카테고리를 삭제했어요.');
+        }
+      } else {
+        pendingDeleteCat=gc;
+        render(C.getState());
+      }
+    });
+    row.appendChild(nm); row.appendChild(cnt); row.appendChild(editB); row.appendChild(delB);
+    mgrList.appendChild(row);
+  });
+
+  // 3. Render Gallery Groups
+  var groupsEl=document.getElementById('galCategoryGroups');
+  groupsEl.innerHTML='';
+  if(!items.length && !cats.length){
+    groupsEl.innerHTML='<div class="empty-note">등록된 갤러리 그림이 없어요.</div>';
+    return;
+  }
+  cats.forEach(function(gCat){
+    var list=byCat[gCat]||[];
     if(typeof galOpenCats[gCat]==='undefined') galOpenCats[gCat]=true;
     var isOpen=!!galOpenCats[gCat], wrap=document.createElement('div');
     wrap.style.cssText='border:1px solid #454840;background:#20221d;margin-bottom:8px';
@@ -76,40 +196,75 @@ function render(st){
     tBtn.addEventListener('click',function(){ galOpenCats[gCat]=!galOpenCats[gCat]; render(C.getState()); });
     head.appendChild(tBtn); wrap.appendChild(head);
     if(isOpen){
-      var grid=document.createElement('div'); grid.className='gal-grid'; grid.style.padding='8px';
-      list.forEach(function(p){
-        var cell=document.createElement('div'); cell.className='gal-cell';
-        var b=document.createElement('button'); b.type='button'; b.className='gal-item';
-        var alpha=(typeof p.alpha==='number')?p.alpha:100;
-        b.style.background=C.hexToRgba(p.color||'#f6e3b4',alpha);
-        if(p.img){ var im=document.createElement('img'); im.src=p.img; im.alt=C.substNames(st,p.title); b.appendChild(im); }
-        else { var ph=document.createElement('span'); ph.textContent='🖼️'; b.appendChild(ph); }
-        var cap=document.createElement('span'); cap.className='gal-cap'; cap.textContent=C.substNames(st,p.title); b.appendChild(cap);
-        b.addEventListener('click',function(){ C.openApp('reader',{id:p.id}); });
-        cell.appendChild(b); grid.appendChild(cell);
-      });
-      wrap.appendChild(grid);
+      if(!list.length){
+        var emp=document.createElement('div');
+        emp.className='muted';
+        emp.style.cssText='padding:10px;text-align:center;font-size:12px';
+        emp.textContent='이 카테고리에 등록된 그림이 없어요.';
+        wrap.appendChild(emp);
+      } else {
+        var grid=document.createElement('div'); grid.className='gal-grid'; grid.style.padding='8px';
+        list.forEach(function(p){
+          var cell=document.createElement('div'); cell.className='gal-cell';
+          var b=document.createElement('button'); b.type='button'; b.className='gal-item';
+          var alpha=(typeof p.alpha==='number')?p.alpha:100;
+          b.style.background=C.hexToRgba(p.color||'#f6e3b4',alpha);
+          if(p.img){ var im=document.createElement('img'); im.src=p.img; im.alt=C.substNames(st,p.title); b.appendChild(im); }
+          else { var ph=document.createElement('span'); ph.textContent='🖼️'; b.appendChild(ph); }
+          var cap=document.createElement('span'); cap.className='gal-cap'; cap.textContent=C.substNames(st,p.title); b.appendChild(cap);
+          b.addEventListener('click',function(){ C.openApp('reader',{id:p.id}); });
+          cell.appendChild(b); grid.appendChild(cell);
+        });
+        wrap.appendChild(grid);
+      }
     }
     groupsEl.appendChild(wrap);
   });
 }
-document.getElementById('galRenameBtn').addEventListener('click',function(){
-  var oldCat=document.getElementById('galRenameOldSelect').value, newCat=document.getElementById('galRenameNewInput').value.trim();
-  if(!oldCat||!newCat){ C.toast('변경할 카테고리 이름을 입력해 주세요.'); return; }
-  if(C.save(function(st){
-    st.blogPosts.forEach(function(p){ if(C.isGalleryPost(p) && (p.galCat||'갤러리/BICOO').trim()===oldCat) p.galCat=newCat; });
-  })){
-    galOpenCats[newCat]=true; if(oldCat!==newCat) delete galOpenCats[oldCat];
-    document.getElementById('galRenameNewInput').value='';
-    C.toast('카테고리를 "'+newCat+'"(으)로 변경했어요.');
+
+document.getElementById('galCatMgrCancelBtn').addEventListener('click',function(){
+  resetCatForm();
+  setCatStatus('');
+});
+
+document.getElementById('galCatMgrForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  var oldCat=document.getElementById('galCatEditOld').value.trim();
+  var newCat=document.getElementById('galCatMgrInput').value.trim();
+  if(!newCat){ setCatStatus('카테고리 이름을 입력해 주세요.',true); return; }
+  var curCats=C.getState().galleryCats||[];
+  if(!oldCat){
+    if(curCats.indexOf(newCat)>-1){ setCatStatus('이미 같은 이름의 카테고리가 있어요.',true); return; }
+    if(C.save(function(st){ st.galleryCats.push(newCat); })){
+      galOpenCats[newCat]=true;
+      resetCatForm();
+      setCatStatus('새 카테고리 "'+newCat+'"를 추가했어요.');
+      C.toast('갤러리 카테고리를 추가했어요.');
+    }
+  } else {
+    if(oldCat===newCat){ resetCatForm(); setCatStatus(''); return; }
+    if(curCats.indexOf(newCat)>-1){ setCatStatus('이미 같은 이름의 카테고리가 있어요.',true); return; }
+    if(C.save(function(st){
+      st.galleryCats=st.galleryCats.map(function(c){ return c===oldCat?newCat:c; });
+      st.blogPosts.forEach(function(p){
+        if(C.isGalleryPost(p) && (p.galCat||'').trim()===oldCat) p.galCat=newCat;
+      });
+    })){
+      galOpenCats[newCat]=true; delete galOpenCats[oldCat];
+      resetCatForm();
+      setCatStatus('카테고리를 "'+newCat+'"(으)로 수정했어요.');
+      C.toast('카테고리 이름을 변경했어요.');
+    }
   }
 });
+
 document.getElementById('galForm').addEventListener('submit',function(e){
   e.preventDefault();
   if(!C.requireUnlock()) return;
+  var gCat=document.getElementById('galCatSelect').value;
   var title=document.getElementById('galTitleInput').value.trim(), body=document.getElementById('galBodyInput').value.trim();
-  var gCat=(document.getElementById('galCatInput').value||'갤러리/BICOO').trim()||'갤러리/BICOO';
   var alpha=+(document.getElementById('galAlphaInput').value||100), color=document.getElementById('galColorInput').value||'#f6e3b4';
+  if(!gCat){ C.toast('카테고리를 먼저 선택해 주세요.'); return; }
   if(!title||!body){ C.toast('그림 제목과 설명을 적어주세요.'); return; }
   var fileInp=document.getElementById('galImgFileInput'), manualUrl=document.getElementById('galImgUrlInput').value.trim();
   var stEl=document.getElementById('galUploadStatus'), saveBtn=document.getElementById('galSaveBtn');
@@ -142,6 +297,7 @@ document.getElementById('galForm').addEventListener('submit',function(e){
     });
   } else finish(manualUrl);
 });
+
 C.subscribe(render);
 });
 </script>
