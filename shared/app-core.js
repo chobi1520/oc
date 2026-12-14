@@ -140,14 +140,8 @@ function defaultState(){
     loveapartFiles:[],
     boardArchiveFiles:[],
     desktopTokens:[{id:'tok_1',xPct:null,yPct:null,img:''}],
-    memos:[
-      {id:1,title:'오늘의 메모',body:'- 전산회계 분개 30문제 풀기\n- 그림: 투시 연습\n- 푸딩 데스크톱 꾸미기'},
-      {id:2,title:'미국 여행 계획',body:'2028년, 약 2주 일정\n- 캘리포니아 디즈니랜드\n- 뉴욕'}
-    ],
+    memos:[],
     ddays:[
-      {id:1,name:'전산회계 1급 제130회 시험',date:'2027-01-30',type:'until'},
-      {id:2,name:'슈퍼단간론파 2x2 발매',date:'2027-01-14',type:'until'},
-      {id:3,name:'페르소나4 리바이벌 (PC)',date:'2027-02-18',type:'until'},
       {id:4,name:'페르소나4 리바이벌 (스위치2)',date:'2027-05-20',type:'until'},
       {id:5,name:'함께한 날',date:'2026-12-14',type:'since'}
     ],
