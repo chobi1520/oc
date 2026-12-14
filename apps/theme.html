@@ -34,14 +34,14 @@
   <button type="button" class="btn primary" id="themeApplyBtn">배경 적용</button>
   <button type="button" class="btn ghost" id="themeResetBtn">기본값 복원</button>
 </div>
-<p class="yt-status" id="themeStatus">설정한 색상과 배경은 PC·모바일 모든 기기에 자동 연동돼요.</p>
+<p class="yt-status" id="themeStatus">비밀번호 없이 이 기기에서 자유롭게 배경과 색상을 바꿀 수 있어요.</p>
 <script src="../shared/app-core.js"></script>
 <script>
 window.addEventListener('DOMContentLoaded',function(){
 "use strict";
 var C=window.PuddingCore;
-function render(st){
-  var t=st.themeState||C.THEME_PRESETS.pudding;
+function render(){
+  var t=C.getEffectiveTheme();
   document.getElementById('themeWallColor').value=/^#[0-9a-fA-F]{6}$/.test(t.wall)?t.wall:'#5f7052';
   document.getElementById('themeTitleColor').value=/^#[0-9a-fA-F]{6}$/.test(t.titleA)?t.titleA:'#88a45c';
   document.getElementById('themePatternCheck').checked=!!t.pattern;
@@ -50,39 +50,37 @@ function render(st){
 document.querySelectorAll('[data-preset]').forEach(function(b){
   b.addEventListener('click',function(){
     var p=C.THEME_PRESETS[b.dataset.preset]; if(!p) return;
-    if(C.save(function(st){ st.themeState=Object.assign({},p); })){
-      document.getElementById('themeStatus').textContent=b.textContent+' 프리셋을 적용했어요.';
-      C.toast(b.textContent+' 테마를 적용했어요.');
-    }
+    C.saveLocalTheme(Object.assign({},p));
+    document.getElementById('themeStatus').textContent=b.textContent+' 프리셋을 이 기기에 적용했어요.';
+    C.toast(b.textContent+' 테마를 적용했어요.');
   });
 });
 document.getElementById('themeBgFile').addEventListener('change',function(){
-  if(!C.requireUnlock()){ this.value=''; return; }
   var f=this.files&&this.files[0]; if(!f) return;
   var stEl=document.getElementById('themeStatus');
   stEl.textContent='imgbb 서버에 배경 이미지를 업로드하는 중…'; stEl.className='yt-status';
   C.uploadToImgbb(f).then(function(url){
-    C.save(function(st){ st.themeState.bgUrl=url; });
-    stEl.textContent='imgbb 업로드 완료! 배경 주소를 자동으로 적용했어요.';
-    C.toast('배경 이미지가 imgbb에 올라갔어요!');
+    C.saveLocalTheme(function(t){ t.bgUrl=url; });
+    stEl.textContent='배경 이미지를 이 기기에 바로 적용했어요.';
+    C.toast('배경 이미지를 적용했어요!');
   }).catch(function(err){ stEl.textContent='업로드 실패: '+(err.message||err); stEl.className='yt-status err'; });
 });
 document.getElementById('themeApplyBtn').addEventListener('click',function(){
-  if(C.save(function(st){
-    st.themeState.wall=document.getElementById('themeWallColor').value;
-    st.themeState.titleA=document.getElementById('themeTitleColor').value;
-    st.themeState.pattern=document.getElementById('themePatternCheck').checked;
-    st.themeState.bgUrl=document.getElementById('themeBgUrl').value.trim();
-  })){
-    document.getElementById('themeStatus').textContent='배경 설정을 적용했어요.';
-    C.toast('바탕화면 설정을 적용했어요.');
-  }
+  C.saveLocalTheme(function(t){
+    t.wall=document.getElementById('themeWallColor').value;
+    t.wall2=t.wall;
+    t.titleA=document.getElementById('themeTitleColor').value;
+    t.titleB=t.titleA;
+    t.pattern=document.getElementById('themePatternCheck').checked;
+    t.bgUrl=document.getElementById('themeBgUrl').value.trim();
+  });
+  document.getElementById('themeStatus').textContent='배경 설정을 이 기기에 적용했어요.';
+  C.toast('바탕화면 설정을 적용했어요.');
 });
 document.getElementById('themeResetBtn').addEventListener('click',function(){
-  if(C.save(function(st){ st.themeState=Object.assign({},C.THEME_PRESETS.pudding); })){
-    document.getElementById('themeStatus').textContent='기본 푸딩 테마로 복원했어요.';
-    C.toast('기본 푸딩 테마로 복원했어요.');
-  }
+  C.resetLocalTheme();
+  document.getElementById('themeStatus').textContent='기본 푸딩 테마로 복원했어요.';
+  C.toast('기본 푸딩 테마로 복원했어요.');
 });
 C.subscribe(render);
 });
