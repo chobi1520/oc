@@ -7,15 +7,36 @@
 <title>커플 소개 · 푸딩 데스크톱</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri/dist/galmuri.css">
 <link rel="stylesheet" href="../shared/app-base.css">
+<style>
+.couple-topbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.couple-hero{margin:0 0 12px;padding:16px 12px;border:2px solid #161616;border-radius:2px}
+.couple-heart{display:inline-flex;align-items:center;justify-content:center;color:#c93b5b;flex:none;line-height:1}
+.couple-heart svg{width:22px;height:22px;display:block}
+.edit-fold{background:#222;border:1px solid #444;padding:8px 10px;margin-top:12px}
+.edit-fold summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;font-weight:800;color:var(--ink);user-select:none}
+.edit-fold summary::-webkit-details-marker{display:none}
+.edit-fold summary .fold-left{display:flex;align-items:center;gap:6px}
+.edit-fold summary .fold-arrow{display:inline-block;width:12px;color:var(--accent2);font-size:11px}
+.edit-fold summary .fold-meta{font-size:11.5px;font-weight:600;color:var(--muted)}
+.edit-fold .crud-form{margin-top:10px;padding:10px 0 0;border:none;border-top:1px solid #3c3c3c;background:transparent}
+</style>
 </head>
 <body>
-<div class="rowflex" style="margin-bottom:8px">
-  <select class="field" id="coupleSelect" style="flex:1" aria-label="커플 선택"></select>
+<div class="couple-topbar">
+  <select class="field" id="coupleSelect" style="flex:1;min-width:140px" aria-label="커플 선택"></select>
   <button class="btn" type="button" id="coupleNewBtn">+ 새 커플</button>
   <button class="btn danger" type="button" id="coupleDelBtn">삭제</button>
 </div>
 <div class="couple-hero">
-  <div class="couple-pair"><span class="couple-face" id="coupleFaceA"></span><span class="couple-heart">💗</span><span class="couple-face" id="coupleFaceB"></span></div>
+  <div class="couple-pair">
+    <span class="couple-face" id="coupleFaceA"></span>
+    <span class="couple-heart" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+      </svg>
+    </span>
+    <span class="couple-face" id="coupleFaceB"></span>
+  </div>
   <div class="cname" id="coupleName">캐릭터 1 × 캐릭터 2</div>
   <div class="cdays" id="coupleDays">두 사람의 이야기를 적어보세요</div>
 </div>
@@ -28,25 +49,40 @@
   <button class="btn" type="button" id="openCharsBtn">👥 전체 캐릭터 관리</button>
   <button class="btn" type="button" id="openGalBtn">🖼️ 갤러리</button>
 </div>
-<form class="crud-form" id="coupleForm">
-  <label>선택 커플 편집 (캐릭터 두 명 선택)</label>
-  <div class="rowflex">
-    <select class="field" id="coupleCharAInput" style="flex:1" aria-label="첫 번째 캐릭터"></select>
-    <span style="font-weight:900;color:var(--accent2)">×</span>
-    <select class="field" id="coupleCharBInput" style="flex:1" aria-label="두 번째 캐릭터"></select>
-  </div>
-  <input class="field" id="coupleNameInput" placeholder="커플 별칭 (비워두면 '캐릭터1 × 캐릭터2' 자동 표기)" maxlength="40" autocomplete="off">
-  <div class="rowflex"><span class="muted" style="flex:none">함께한 시작일</span><input class="field" id="coupleSinceInput" type="date" style="flex:1"></div>
-  <input class="field" id="coupleRelationInput" placeholder="관계" maxlength="60" autocomplete="off">
-  <input class="field" id="coupleQuoteInput" placeholder="한 줄 소개" maxlength="80" autocomplete="off">
-  <textarea class="memo" id="coupleStoryInput" placeholder="두 사람의 이야기" style="min-height:90px"></textarea>
-  <div class="form-btns"><button type="submit" class="btn primary">커플 정보 저장</button></div>
-</form>
+<details class="edit-fold" id="coupleEditFold">
+  <summary>
+    <span class="fold-left"><span class="fold-arrow" id="coupleFoldArrow">▸</span><span>선택 커플 편집</span></span>
+    <span class="fold-meta" id="coupleFoldMeta">열기</span>
+  </summary>
+  <form class="crud-form" id="coupleForm">
+    <label>캐릭터 두 명 선택</label>
+    <div class="rowflex">
+      <select class="field" id="coupleCharAInput" style="flex:1" aria-label="첫 번째 캐릭터"></select>
+      <span style="font-weight:900;color:var(--accent2)">×</span>
+      <select class="field" id="coupleCharBInput" style="flex:1" aria-label="두 번째 캐릭터"></select>
+    </div>
+    <input class="field" id="coupleNameInput" placeholder="커플 별칭 (비워두면 '캐릭터1 × 캐릭터2' 자동 표기)" maxlength="40" autocomplete="off">
+    <div class="rowflex"><span class="muted" style="flex:none">함께한 시작일</span><input class="field" id="coupleSinceInput" type="date" style="flex:1"></div>
+    <input class="field" id="coupleRelationInput" placeholder="관계" maxlength="60" autocomplete="off">
+    <input class="field" id="coupleQuoteInput" placeholder="한 줄 소개" maxlength="80" autocomplete="off">
+    <textarea class="memo" id="coupleStoryInput" placeholder="두 사람의 이야기" style="min-height:90px"></textarea>
+    <div class="form-btns"><button type="submit" class="btn primary">커플 정보 저장</button></div>
+  </form>
+</details>
 <script src="../shared/app-core.js"></script>
 <script>
 window.addEventListener('DOMContentLoaded',function(){
 "use strict";
 var C=window.PuddingCore;
+
+var editFold=document.getElementById('coupleEditFold');
+function syncFoldUI(){
+  document.getElementById('coupleFoldArrow').textContent=editFold.open?'▾':'▸';
+  document.getElementById('coupleFoldMeta').textContent=editFold.open?'접기':'열기';
+}
+editFold.addEventListener('toggle',syncFoldUI);
+syncFoldUI();
+
 function render(st){
   var cpSel=document.getElementById('coupleSelect');
   cpSel.innerHTML='';
