@@ -1610,6 +1610,7 @@ document.getElementById('ghClearTokenBtn').addEventListener('click',function(){
   setGhToken(''); document.getElementById('ghTokenInput').value=''; ghRepoFiles=[]; renderGhConfigUI(); setSecretStatus('이 기기의 GitHub 토큰을 삭제했어요.');
 });
 
+
 // Upload sub-tab events
 document.getElementById('ghUploadDirSelect').addEventListener('change',renderUploadPreview);
 document.getElementById('ghUploadFilesInput').addEventListener('change',renderUploadPreview);
