@@ -16,6 +16,13 @@
 .cat-mgr-row .cnt{color:var(--muted);font-size:11.5px;flex:none}
 .cat-mgr-row .mini-btn{min-height:30px;width:32px;font-size:12px}
 .cat-mgr-row .mini-btn.confirm{width:auto;padding:0 8px}
+.upload-fold{background:#222;border:1px solid #444;padding:8px 10px;margin-top:10px}
+.upload-fold summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;font-weight:800;color:var(--ink);user-select:none}
+.upload-fold summary::-webkit-details-marker{display:none}
+.upload-fold summary .fold-left{display:flex;align-items:center;gap:6px}
+.upload-fold summary .fold-arrow{display:inline-block;width:12px;color:var(--accent2);font-size:11px}
+.upload-fold summary .fold-meta{font-size:11.5px;font-weight:600;color:var(--muted)}
+.upload-fold .crud-form{margin-top:10px;padding:10px 0 0;border:none;border-top:1px solid #3c3c3c;background:transparent}
 </style>
 </head>
 <body>
@@ -40,26 +47,32 @@
 
 <div id="galCategoryGroups"></div>
 
-<!-- 새 그림 올리기 (카테고리 선택만 가능) -->
-<form class="crud-form" id="galForm">
-  <label for="galCatSelect">새 그림 올리기</label>
-  <select class="field" id="galCatSelect" aria-label="갤러리 카테고리 선택"></select>
-  <input class="field" id="galTitleInput" placeholder="그림 제목" maxlength="60" autocomplete="off">
-  <label for="galImgFileInput">그림 이미지 업로드 (imgbb 서버 자동 업로드)</label>
-  <input class="field" id="galImgFileInput" type="file" accept="image/*">
-  <input class="field" id="galImgUrlInput" placeholder="또는 이미지 URL 직접 입력 (선택)" autocomplete="off">
-  <input class="field" id="galTagInput" placeholder="태그 (쉼표로 구분)" maxlength="60" autocomplete="off">
-  <div class="rowflex">
-    <span class="muted" style="flex:none">배경색</span>
-    <input class="field" id="galColorInput" type="color" value="#f6e3b4" style="width:60px;flex:none">
-    <span class="muted" style="flex:none">투명도</span>
-    <input type="range" id="galAlphaInput" min="0" max="100" value="100">
-    <span class="muted" id="galAlphaVal" style="flex:none;min-width:38px;text-align:right">100%</span>
-  </div>
-  <textarea class="memo" id="galBodyInput" placeholder="그림 설명을 적어보세요…" style="min-height:76px"></textarea>
-  <p class="yt-status" id="galUploadStatus" style="margin:0"></p>
-  <div class="form-btns"><button type="submit" class="btn primary" id="galSaveBtn">그림 올리기</button></div>
-</form>
+<!-- 새 그림 올리기 (접기/펼치기 · 기본 접힘) -->
+<details class="upload-fold" id="galUploadFold">
+  <summary>
+    <span class="fold-left"><span class="fold-arrow" id="galUploadFoldArrow">▸</span><span>+ 새 그림 올리기</span></span>
+    <span class="fold-meta" id="galUploadFoldMeta">열기</span>
+  </summary>
+  <form class="crud-form" id="galForm">
+    <label for="galCatSelect">카테고리 선택</label>
+    <select class="field" id="galCatSelect" aria-label="갤러리 카테고리 선택"></select>
+    <input class="field" id="galTitleInput" placeholder="그림 제목" maxlength="60" autocomplete="off">
+    <label for="galImgFileInput">그림 이미지 업로드 (imgbb 서버 자동 업로드)</label>
+    <input class="field" id="galImgFileInput" type="file" accept="image/*">
+    <input class="field" id="galImgUrlInput" placeholder="또는 이미지 URL 직접 입력 (선택)" autocomplete="off">
+    <input class="field" id="galTagInput" placeholder="태그 (쉼표로 구분)" maxlength="60" autocomplete="off">
+    <div class="rowflex">
+      <span class="muted" style="flex:none">배경색</span>
+      <input class="field" id="galColorInput" type="color" value="#f6e3b4" style="width:60px;flex:none">
+      <span class="muted" style="flex:none">투명도</span>
+      <input type="range" id="galAlphaInput" min="0" max="100" value="100">
+      <span class="muted" id="galAlphaVal" style="flex:none;min-width:38px;text-align:right">100%</span>
+    </div>
+    <textarea class="memo" id="galBodyInput" placeholder="그림 설명을 적어보세요…" style="min-height:76px"></textarea>
+    <p class="yt-status" id="galUploadStatus" style="margin:0"></p>
+    <div class="form-btns"><button type="submit" class="btn primary" id="galSaveBtn">그림 올리기</button></div>
+  </form>
+</details>
 
 <script src="../shared/app-core.js"></script>
 <script>
@@ -96,6 +109,14 @@ window.addEventListener('message',function(e){
   if(d && d.type==='pudding:toggleCatMgr') toggleCatMgr();
 });
 document.getElementById('galCatMgrCloseBtn').addEventListener('click',function(){ toggleCatMgr(false); });
+
+var galUploadFold=document.getElementById('galUploadFold');
+function syncUploadFoldUI(){
+  document.getElementById('galUploadFoldArrow').textContent=galUploadFold.open?'▾':'▸';
+  document.getElementById('galUploadFoldMeta').textContent=galUploadFold.open?'접기':'열기';
+}
+galUploadFold.addEventListener('toggle',syncUploadFoldUI);
+syncUploadFoldUI();
 
 document.getElementById('galAlphaInput').addEventListener('input',function(){
   document.getElementById('galAlphaVal').textContent=this.value+'%';
