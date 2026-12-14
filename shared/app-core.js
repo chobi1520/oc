@@ -147,7 +147,7 @@ function defaultState(){
       {id:5,name:'함께한 날',date:'2026-12-14',type:'since'}
     ],
     blogPosts:[
-      {id:1,place:'board',title:'우리 커플을 소개합니다',cat:'커플',type:'글',date:'2026-12-14',pinned:true,secret:false,tags:['커플','소개'],color:'#e8a2b4',body:'이곳은 자작캐릭터 커플 이야기를 전시하는 공간이에요.'},
+      {id:1,place:'board',title:'우리 커플을 소개합니다',cat:'커플',type:'글',date:'2026-12-14',pinned:false,secret:false,tags:['커플','소개'],color:'#e8a2b4',body:'이곳은 자작캐릭터 커플 이야기를 전시하는 공간이에요.'},
       {id:2,place:'board',title:'게시판 이용 안내',cat:'공지',type:'글',date:'2026-12-14',pinned:true,secret:false,tags:['공지'],color:'#f0b269',body:'카테고리와 검색을 통해 글을 찾아볼 수 있어요.'},
       {id:6,place:'gallery',title:'벚꽃 아래 두 사람',cat:'그림',galCat:'갤러리/BICOO',type:'그림',date:'2026-12-12',pinned:false,secret:false,tags:['그림','커플'],color:'#e8a2b4',alpha:100,img:'',body:'벚꽃이 흩날리는 길에서 나란히 걷는 두 사람.'},
       {id:10,place:'board',title:'둘만의 비밀 메모',cat:'일상',type:'글',date:'2026-12-10',pinned:false,secret:true,tags:['비밀'],color:'#b9b9a8',body:'비밀번호 힌트는 블로그 주인 이름(푸딩)이에요.'}
@@ -186,7 +186,14 @@ function normalizeState(raw){
   if(Array.isArray(raw.ytQueue)) out.ytQueue=raw.ytQueue;
   if(Array.isArray(raw.memos)) out.memos=raw.memos;
   if(Array.isArray(raw.ddays)) out.ddays=raw.ddays;
-  if(Array.isArray(raw.blogPosts)&&raw.blogPosts.length) out.blogPosts=raw.blogPosts;
+  if(Array.isArray(raw.blogPosts)&&raw.blogPosts.length){
+    out.blogPosts=raw.blogPosts.map(function(p){
+      if(!p||typeof p!=='object') return p;
+      var copy=Object.assign({},p);
+      copy.pinned=(isBoardPost(copy) && copy.cat==='공지');
+      return copy;
+    });
+  }
   if(Array.isArray(raw.todos)) out.todos=raw.todos;
 
   // Board categories
