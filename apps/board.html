@@ -95,10 +95,12 @@ function resetCatForm(){
 function toggleCatMgr(forceState){
   var panel=document.getElementById('boardCatMgrPanel');
   var show=(typeof forceState==='boolean')?forceState:panel.hidden;
+  if(show && !C.requireUnlock('카테고리를 설정하려면 편집 비밀번호를 입력해 주세요.')) return;
   panel.hidden=!show;
   panel.style.display=show?'flex':'none';
   if(show) window.scrollTo({top:0,behavior:'smooth'});
 }
+C.onLockChange(function(ok){ if(!ok) toggleCatMgr(false); });
 window.addEventListener('message',function(e){
   var d=e&&e.data;
   if(d && d.type==='pudding:toggleCatMgr') toggleCatMgr();
@@ -119,7 +121,7 @@ function render(st){
   notices.forEach(function(p){
     var btn=document.createElement('button'); btn.type='button'; btn.className='post-row';
     var meta=document.createElement('span'); meta.className='meta';
-    if(p.pinned) meta.appendChild(badge('📌 고정','pin'));
+    if(p.pinned && p.cat==='공지') meta.appendChild(badge('📌 고정','pin'));
     meta.appendChild(badge(p.cat,'cat'));
     if(p.secret) meta.appendChild(badge('🔒 비밀글','secret'));
     var ttl=document.createElement('span'); ttl.className='ttl-line'; ttl.textContent=p.secret?'비밀글입니다':C.substNames(st,p.title);
@@ -253,7 +255,7 @@ document.getElementById('postForm').addEventListener('submit',function(e){
   if(C.save(function(st){
     st.blogPosts.push({
       id:C.nextNumId(st.blogPosts,'id'), place:'board', title:title, body:body,
-      cat:cat, type:'글', pinned:false,
+      cat:cat, type:'글', pinned:(cat==='공지'),
       secret:document.getElementById('postSecretInput').value==='1',
       date:now.getFullYear()+'-'+C.pad(now.getMonth()+1)+'-'+C.pad(now.getDate()),
       tags:document.getElementById('postTagInput').value.split(',').map(function(t){return t.trim();}).filter(Boolean)
