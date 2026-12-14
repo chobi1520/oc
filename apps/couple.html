@@ -139,6 +139,9 @@ document.getElementById('coupleNewBtn').addEventListener('click',function(){
 document.getElementById('coupleDelBtn').addEventListener('click',function(){
   var st=C.getState();
   if(st.couples.length<=1){ C.toast('최소 1개의 커플은 남겨두어야 해요.'); return; }
+  var cur=C.currentCouple(st);
+  var title=C.coupleDisplayTitle(st,cur);
+  if(!window.confirm('"'+title+'" 커플을 정말 삭제할까요?')) return;
   if(C.save(function(s){
     s.couples=s.couples.filter(function(cp){ return cp.id!==s.selectedCoupleId; });
     s.selectedCoupleId=s.couples[0].id;
