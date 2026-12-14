@@ -153,6 +153,9 @@ input[type=file].field{padding:6px;font-size:12px}
 .tbtn.active{background:var(--title-a);color:#fff;border-bottom:3px solid var(--accent2)}
 .tbtn.min{opacity:.55}
 #tray{display:flex;align-items:center;gap:5px}
+#tray .lock-ind{background:#c3cdb4;border:2px solid var(--line);color:#26331f;width:38px;margin:5px 0;font-size:15px;line-height:1;display:inline-flex;align-items:center;justify-content:center;padding:0}
+#tray .lock-ind:hover{filter:brightness(1.08)}
+#tray .lock-ind[hidden]{display:none}
 #tray .moon{background:#c3cdb4;border:2px solid var(--line);color:#26331f;width:40px;margin:5px 0;font-weight:900;font-size:15px;line-height:1}
 #trayClock{background:var(--inset);border:2px solid var(--line);color:#eee;font-size:12px;padding:0 10px;margin:5px 0;display:flex;align-items:center;font-variant-numeric:tabular-nums;white-space:nowrap}
 
@@ -430,6 +433,7 @@ input[type=file].field{padding:6px;font-size:12px}
     <button id="startBtn" type="button">시작</button>
     <div id="taskBtns"></div>
     <div id="tray">
+      <button class="lock-ind" id="trayLockBtn" type="button" aria-label="편집 잠금 상태 (눌러서 잠금 해제)" title="편집 잠금 중 · 눌러서 잠금 해제">🔒</button>
       <button class="moon" id="moonBtn" type="button" aria-label="열린 창 모두 닫기" title="열린 창 모두 닫기">✕</button>
       <div id="trayClock">-- --:--</div>
     </div>
@@ -478,6 +482,8 @@ function updateEditLockUI(){
   var unlocked=C.isUnlocked();
   var cfg=document.getElementById('lockCfgState');
   if(cfg) cfg.textContent=unlocked?'🔓 현재 편집 잠금이 해제되어 있어요.':'🔒 현재 편집이 잠겨 있어요.';
+  var trayLock=document.getElementById('trayLockBtn');
+  if(trayLock) trayLock.hidden=unlocked;
 }
 function openEditLockModal(msg,onSuccess){
   pendingUnlockCb=typeof onSuccess==='function'?onSuccess:null;
@@ -532,6 +538,8 @@ document.getElementById('editLockPwInput').addEventListener('keydown',function(e
   else if(e.key==='Escape'){ e.preventDefault(); closeEditLockModal(); }
 });
 document.getElementById('editLockModal').addEventListener('click',function(e){ if(e.target===this) closeEditLockModal(); });
+document.getElementById('trayLockBtn').addEventListener('click',function(){ openEditLockModal('편집 잠금을 해제하려면 비밀번호를 입력해 주세요.'); });
+C.onLockChange(function(){ updateEditLockUI(); });
 updateEditLockUI();
 
 /* Unified App Registry */
@@ -1722,6 +1730,7 @@ window.addEventListener('message',function(e){
       try{ if(fr.contentWindow) fr.contentWindow.postMessage({type:'pudding:theme'},'*'); }catch(err){}
     });
   }
+  else if(d.type==='pudding:pushNow'){ C.reloadFromLocal(); if(C.isUnlocked()) sbPush(true); }
   else if(d.type==='pudding:mutated'){ C.reloadFromLocal(); scheduleCloudPush(); }
 });
 
@@ -1796,7 +1805,7 @@ function sbLoad(silent){
 function scheduleCloudPush(){
   if(!C.isUnlocked()) return;
   if(sbPushTimer) clearTimeout(sbPushTimer);
-  sbPushTimer=setTimeout(function(){ sbPush(true); },1000);
+  sbPushTimer=setTimeout(function(){ sbPush(true); },350);
 }
 function manualCloudSync(){
   var env=C.readEnvelope();
