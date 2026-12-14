@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>글 읽기 · 푸딩 데스크톱</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri/dist/galmuri.css">
+<link rel="stylesheet" href="../shared/app-base.css">
+</head>
+<body>
+<div id="readerBody"></div>
+<script src="../shared/app-core.js"></script>
+<script>
+window.addEventListener('DOMContentLoaded',function(){
+"use strict";
+var C=window.PuddingCore;
+var postId=parseInt(C.getParam('id'),10)||0;
+var unlocked={};
+function render(st){
+  var box=document.getElementById('readerBody'); box.innerHTML='';
+  var p=st.blogPosts.filter(function(x){return x.id===postId;})[0]||st.blogPosts[0];
+  if(!p){ box.innerHTML='<div class="empty-note">표시할 글이 없어요.</div>'; return; }
+  postId=p.id;
+  var h=document.createElement('h3');
+  h.textContent=(p.secret&&!unlocked[p.id])?'🔒 비밀글입니다':C.substNames(st,p.title);
+  box.appendChild(h);
+  var info=document.createElement('p'); info.className='muted';
+  info.textContent=C.fmtDateKo(p.date)+' · '+(p.galCat||p.cat)+(p.tags&&p.tags.length?(' · '+p.tags.map(function(t){return '#'+t;}).join(' ')):'');
+  box.appendChild(info);
+  if(p.secret&&!unlocked[p.id]){
+    var lock=document.createElement('div'); lock.className='lock-box';
+    lock.innerHTML='<p>비밀번호를 입력하세요 (힌트: 푸딩)</p>';
+    var inp=document.createElement('input'); inp.className='field'; inp.type='password';
+    var ub=document.createElement('button'); ub.type='button'; ub.className='btn primary'; ub.textContent='열기'; ub.style.marginTop='6px';
+    function tryUnlock(){ if(inp.value.trim()==='푸딩'){ unlocked[p.id]=true; render(C.getState()); } else { C.toast('비밀번호가 맞지 않아요.'); } }
+    ub.addEventListener('click',tryUnlock);
+    inp.addEventListener('keydown',function(e){ if(e.key==='Enter') tryUnlock(); });
+    lock.appendChild(inp); lock.appendChild(ub); box.appendChild(lock);
+  } else {
+    if(p.img){ var im=document.createElement('img'); im.className='reader-art'; im.src=p.img; im.alt=C.substNames(st,p.title); box.appendChild(im); }
+    var body=document.createElement('div'); body.className='reader-body'; body.textContent=C.substNames(st,p.body); box.appendChild(body);
+  }
+}
+C.subscribe(render);
+});
+</script>
+</body>
+</html>

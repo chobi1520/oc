@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>D-day · 푸딩 데스크톱</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri/dist/galmuri.css">
+<link rel="stylesheet" href="../shared/app-base.css">
+</head>
+<body>
+<div class="dday-hero"><div class="who" id="ddayHeroWho">가장 가까운 일정</div><div class="num" id="ddayMain">D-?</div><div style="font-size:12px;opacity:.85" id="ddayHeroSub">일정을 불러오는 중…</div></div>
+<div id="ddayList"></div>
+<form class="crud-form" id="ddayForm">
+  <label for="ddayNameInput" id="ddayFormTitle">새 디데이 추가</label>
+  <input class="field" id="ddayNameInput" placeholder="이름 (예: 생일, 시험일)" maxlength="40" autocomplete="off">
+  <input class="field" id="ddayDateInput" type="date" aria-label="날짜">
+  <select class="field" id="ddayTypeInput" aria-label="세기 방식">
+    <option value="until">목표일까지 세기 (D-)</option>
+    <option value="since">시작일부터 세기 (D+)</option>
+  </select>
+  <div class="form-btns">
+    <button type="submit" class="btn primary" id="ddaySaveBtn">추가하기</button>
+    <button type="button" class="btn ghost" id="ddayCancelBtn" hidden>취소</button>
+  </div>
+</form>
+<script src="../shared/app-core.js"></script>
+<script>
+window.addEventListener('DOMContentLoaded',function(){
+"use strict";
+var C=window.PuddingCore;
+var editingId=null, pendingDelete=null;
+function resetForm(){
+  editingId=null;
+  document.getElementById('ddayNameInput').value='';
+  document.getElementById('ddayDateInput').value='';
+  document.getElementById('ddayTypeInput').value='until';
+  document.getElementById('ddaySaveBtn').textContent='추가하기';
+  document.getElementById('ddayFormTitle').textContent='새 디데이 추가';
+  document.getElementById('ddayCancelBtn').hidden=true;
+}
+function render(st){
+  var box=document.getElementById('ddayList'); box.innerHTML='';
+  var list=st.ddays||[];
+  if(!list.length) box.innerHTML='<div class="empty-note">등록된 디데이가 없어요.</div>';
+  list.forEach(function(item){
+    var row=document.createElement('div'); row.className='dday-row';
+    var info=document.createElement('span'); info.className='dday-info';
+    var nm=document.createElement('span'); nm.textContent=item.name;
+    var dt=document.createElement('small'); dt.textContent=C.fmtDateKo(item.date)+(item.type==='since'?' 부터':'');
+    info.appendChild(nm); info.appendChild(dt);
+    var badge=document.createElement('b'); badge.textContent=C.ddayLabelFixed(item);
+    var edit=document.createElement('button'); edit.className='mini-btn'; edit.type='button'; edit.textContent='✎';
+    edit.addEventListener('click',function(){
+      if(!C.requireUnlock()) return;
+      editingId=item.id; pendingDelete=null;
+      document.getElementById('ddayNameInput').value=item.name;
+      document.getElementById('ddayDateInput').value=item.date;
+      document.getElementById('ddayTypeInput').value=item.type;
+      document.getElementById('ddaySaveBtn').textContent='수정 저장';
+      document.getElementById('ddayFormTitle').textContent='디데이 수정 중';
+      document.getElementById('ddayCancelBtn').hidden=false;
+      render(C.getState());
+    });
+    var del=document.createElement('button'); del.type='button';
+    if(pendingDelete===item.id){ del.className='mini-btn confirm'; del.textContent='정말 삭제?'; }
+    else { del.className='mini-btn'; del.textContent='✕'; }
+    del.addEventListener('click',function(){
+      if(!C.requireUnlock()) return;
+      if(pendingDelete===item.id){
+        pendingDelete=null; if(editingId===item.id) resetForm();
+        C.save(function(s){ s.ddays=s.ddays.filter(function(x){return x.id!==item.id;}); });
+      } else { pendingDelete=item.id; render(C.getState()); }
+    });
+    row.appendChild(info); row.appendChild(badge); row.appendChild(edit); row.appendChild(del); box.appendChild(row);
+  });
+  var hero=null, best=null;
+  list.forEach(function(item){ if(item.type!=='until') return; var d=C.ddayDiff(item.date); if(d>=0&&(best===null||d<best)){ best=d; hero=item; } });
+  if(!hero && list.length) hero=list[0];
+  if(hero){
+    document.getElementById('ddayMain').textContent=C.ddayLabelFixed(hero);
+    document.getElementById('ddayHeroWho').textContent=hero.name;
+    document.getElementById('ddayHeroSub').textContent=C.fmtDateKo(hero.date)+(hero.type==='since'?' 부터':'');
+  }
+}
+document.getElementById('ddayCancelBtn').addEventListener('click',resetForm);
+document.getElementById('ddayForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  var name=document.getElementById('ddayNameInput').value.trim(), date=document.getElementById('ddayDateInput').value, type=document.getElementById('ddayTypeInput').value;
+  if(!name||!date){ C.toast('디데이 이름과 날짜를 모두 입력해 주세요.'); return; }
+  if(C.save(function(st){
+    if(editingId!==null) st.ddays.forEach(function(x){ if(x.id===editingId){ x.name=name; x.date=date; x.type=type; } });
+    else st.ddays.push({id:C.nextNumId(st.ddays,'id'),name:name,date:date,type:type});
+  })){ pendingDelete=null; resetForm(); C.toast('디데이를 저장했어요.'); }
+});
+C.subscribe(render);
+});
+</script>
+</body>
+</html>

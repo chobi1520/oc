@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>캐릭터 · 푸딩 데스크톱</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri/dist/galmuri.css">
+<link rel="stylesheet" href="../shared/app-base.css">
+</head>
+<body>
+<div class="rowflex" style="margin-bottom:8px">
+  <select class="field" id="charSelect" style="flex:1" aria-label="캐릭터 선택"></select>
+  <button class="btn" type="button" id="charAddBtn">+ 새 캐릭터</button>
+  <button class="btn danger" type="button" id="charDelBtn">삭제</button>
+</div>
+<div class="char-img" id="charImgPreview"></div>
+<p class="char-name" id="charDispName">캐릭터 1</p>
+<span class="char-role" id="charDispRole"></span>
+<dl class="spec">
+  <div><dt>나이</dt><dd id="charDispAge">—</dd></div>
+  <div><dt>키</dt><dd id="charDispHeight">—</dd></div>
+  <div><dt>성격</dt><dd id="charDispPers">—</dd></div>
+  <div><dt>좋아하는 것</dt><dd id="charDispLikes">—</dd></div>
+  <div><dt>관계 메모</dt><dd id="charDispRel">—</dd></div>
+</dl>
+<div class="char-profile" id="charDispProfile">아직 설정이 비어 있어요.</div>
+<form class="crud-form" id="charEditorForm">
+  <label>캐릭터 설정 고치기</label>
+  <input class="field" id="charNameInput" placeholder="이름" maxlength="30" autocomplete="off">
+  <input class="field" id="charRoleInput" placeholder="한 줄 소개" maxlength="60" autocomplete="off">
+  <div class="rowflex">
+    <input class="field" id="charAgeInput" placeholder="나이" maxlength="20" style="flex:1">
+    <input class="field" id="charHeightInput" placeholder="키" maxlength="20" style="flex:1">
+  </div>
+  <input class="field" id="charPersInput" placeholder="성격" maxlength="80" autocomplete="off">
+  <input class="field" id="charLikesInput" placeholder="좋아하는 것" maxlength="80" autocomplete="off">
+  <input class="field" id="charRelInput" placeholder="관계 메모" maxlength="80" autocomplete="off">
+  <textarea class="memo" id="charProfileInput" placeholder="자세한 설정" style="min-height:76px"></textarea>
+  <div class="rowflex">
+    <span class="muted" style="flex:none">이모지</span><input class="field" id="charEmojiInput" maxlength="4" style="width:68px;flex:none;text-align:center">
+    <span class="muted" style="flex:none">테마색</span><input class="field" id="charColorInput" type="color" style="width:68px;flex:none">
+  </div>
+  <label>캐릭터 이미지 (업로드 시 imgbb 자동 저장)</label>
+  <input class="field" id="charImgFileInput" type="file" accept="image/*">
+  <p class="yt-status" id="charImgStatus" style="margin:0"></p>
+  <div class="form-btns">
+    <button type="submit" class="btn primary" id="charSaveBtn">캐릭터 저장</button>
+    <button type="button" class="btn ghost" id="charClearImgBtn">이미지 지우기</button>
+  </div>
+</form>
+<script src="../shared/app-core.js"></script>
+<script>
+window.addEventListener('DOMContentLoaded',function(){
+"use strict";
+var C=window.PuddingCore;
+var selectedId=C.getParam('id')||'c1';
+function render(st){
+  if(!st.characters.some(function(c){return c.id===selectedId;})) selectedId=st.characters[0].id;
+  var sel=document.getElementById('charSelect'); sel.innerHTML='';
+  st.characters.forEach(function(c){
+    var o=document.createElement('option'); o.value=c.id; o.textContent=c.name; if(c.id===selectedId) o.selected=true; sel.appendChild(o);
+  });
+  var cur=C.findCharById(st,selectedId); if(!cur) return;
+  C.faceHTML(document.getElementById('charImgPreview'),cur);
+  document.getElementById('charDispName').textContent=cur.name;
+  document.getElementById('charDispRole').textContent=cur.role||'';
+  document.getElementById('charDispAge').textContent=cur.age||'—';
+  document.getElementById('charDispHeight').textContent=cur.height||'—';
+  document.getElementById('charDispPers').textContent=cur.personality||'—';
+  document.getElementById('charDispLikes').textContent=cur.likes||'—';
+  document.getElementById('charDispRel').textContent=cur.relation||'—';
+  document.getElementById('charDispProfile').textContent=cur.profile||'아직 설정이 비어 있어요.';
+  if(document.activeElement.tagName!=='INPUT' && document.activeElement.tagName!=='TEXTAREA'){
+    document.getElementById('charNameInput').value=cur.name||'';
+    document.getElementById('charRoleInput').value=cur.role||'';
+    document.getElementById('charAgeInput').value=cur.age||'';
+    document.getElementById('charHeightInput').value=cur.height||'';
+    document.getElementById('charPersInput').value=cur.personality||'';
+    document.getElementById('charLikesInput').value=cur.likes||'';
+    document.getElementById('charRelInput').value=cur.relation||'';
+    document.getElementById('charProfileInput').value=cur.profile||'';
+    document.getElementById('charEmojiInput').value=cur.emoji||'🌸';
+    document.getElementById('charColorInput').value=/^#[0-9a-fA-F]{6}$/.test(cur.color||'')?cur.color:'#e8a2b4';
+  }
+}
+document.getElementById('charSelect').addEventListener('change',function(){ selectedId=this.value; render(C.getState()); });
+document.getElementById('charAddBtn').addEventListener('click',function(){
+  var nid='';
+  if(C.save(function(st){
+    nid=C.nextPrefixId(st.characters,'c');
+    st.characters.push({id:nid,name:'새 캐릭터 '+st.characters.length,role:'',age:'',height:'',personality:'',likes:'',relation:'',profile:'',emoji:'✨',color:'#a8c686',img:''});
+  })){ selectedId=nid; render(C.getState()); C.toast('새 캐릭터를 추가했어요.'); }
+});
+document.getElementById('charDelBtn').addEventListener('click',function(){
+  if(C.getState().characters.length<=2){ C.toast('최소 2명의 캐릭터는 남겨두어야 해요.'); return; }
+  if(C.save(function(st){ st.characters=st.characters.filter(function(c){return c.id!==selectedId;}); })){
+    selectedId=C.getState().characters[0].id; render(C.getState()); C.toast('선택한 캐릭터를 삭제했어요.');
+  }
+});
+document.getElementById('charEditorForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  if(!C.requireUnlock()) return;
+  var payload={
+    name:document.getElementById('charNameInput').value.trim()||'이름 없는 캐릭터',
+    role:document.getElementById('charRoleInput').value.trim(),
+    age:document.getElementById('charAgeInput').value.trim(),
+    height:document.getElementById('charHeightInput').value.trim(),
+    personality:document.getElementById('charPersInput').value.trim(),
+    likes:document.getElementById('charLikesInput').value.trim(),
+    relation:document.getElementById('charRelInput').value.trim(),
+    profile:document.getElementById('charProfileInput').value.trim(),
+    emoji:document.getElementById('charEmojiInput').value.trim()||'🙂',
+    color:document.getElementById('charColorInput').value||'#e8a2b4'
+  };
+  var fileInp=document.getElementById('charImgFileInput'), stEl=document.getElementById('charImgStatus'), saveBtn=document.getElementById('charSaveBtn');
+  function commit(imgUrl){
+    C.save(function(st){
+      var c=C.findCharById(st,selectedId); if(!c) return;
+      Object.assign(c,payload);
+      if(imgUrl!==undefined) c.img=imgUrl;
+    });
+    if(saveBtn){ saveBtn.disabled=false; saveBtn.textContent='캐릭터 저장'; }
+    if(stEl){ stEl.textContent=imgUrl!==undefined?'imgbb 업로드 완료!':'캐릭터 정보를 저장했어요.'; stEl.className='yt-status'; }
+    C.toast(payload.name+' 정보를 저장했어요.');
+  }
+  if(fileInp && fileInp.files && fileInp.files[0]){
+    if(saveBtn){ saveBtn.disabled=true; saveBtn.textContent='imgbb 업로드 중…'; }
+    if(stEl){ stEl.textContent='imgbb 서버로 이미지를 업로드하는 중…'; stEl.className='yt-status'; }
+    C.uploadToImgbb(fileInp.files[0]).then(function(url){ fileInp.value=''; commit(url); })
+      .catch(function(err){
+        if(saveBtn){ saveBtn.disabled=false; saveBtn.textContent='캐릭터 저장'; }
+        if(stEl){ stEl.textContent='업로드 실패: '+(err.message||err); stEl.className='yt-status err'; }
+      });
+  } else commit(undefined);
+});
+document.getElementById('charClearImgBtn').addEventListener('click',function(){
+  if(C.save(function(st){ var c=C.findCharById(st,selectedId); if(c) c.img=''; })) C.toast('캐릭터 이미지를 지웠어요.');
+});
+C.subscribe(render);
+});
+</script>
+</body>
+</html>

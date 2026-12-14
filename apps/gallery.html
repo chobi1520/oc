@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>갤러리 · 푸딩 데스크톱</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri/dist/galmuri.css">
+<link rel="stylesheet" href="../shared/app-base.css">
+</head>
+<body>
+<div class="couple-banner"><span class="cf" id="galFaceA"></span><span style="color:#e8a2b4;font-weight:900">×</span><span class="cf" id="galFaceB"></span><span><b id="galCoupleTitle">갤러리 아카이브</b><br><span class="muted">카테고리 이름을 수정하고 그림을 누르면 상세 글 보기로 열려요</span></span></div>
+<div class="crud-form" style="margin-top:0;margin-bottom:8px">
+  <label for="galRenameOldSelect">갤러리 카테고리 이름 수정</label>
+  <div class="rowflex">
+    <select class="field" id="galRenameOldSelect" style="flex:1"></select>
+    <input class="field" id="galRenameNewInput" placeholder="새 카테고리 이름" maxlength="40" style="flex:1" autocomplete="off">
+    <button type="button" class="btn" id="galRenameBtn">이름 변경</button>
+  </div>
+</div>
+<div id="galCategoryGroups"></div>
+<form class="crud-form" id="galForm">
+  <label for="galTitleInput">새 그림 올리기</label>
+  <input class="field" id="galCatInput" placeholder="카테고리 (예: 갤러리/BICOO, 갤러리/YUDI)" value="갤러리/BICOO" maxlength="40" autocomplete="off">
+  <input class="field" id="galTitleInput" placeholder="그림 제목" maxlength="60" autocomplete="off">
+  <label for="galImgFileInput">그림 이미지 업로드 (imgbb 서버 자동 업로드)</label>
+  <input class="field" id="galImgFileInput" type="file" accept="image/*">
+  <input class="field" id="galImgUrlInput" placeholder="또는 이미지 URL 직접 입력 (선택)" autocomplete="off">
+  <input class="field" id="galTagInput" placeholder="태그 (쉼표로 구분)" maxlength="60" autocomplete="off">
+  <div class="rowflex">
+    <span class="muted" style="flex:none">배경색</span>
+    <input class="field" id="galColorInput" type="color" value="#f6e3b4" style="width:60px;flex:none">
+    <span class="muted" style="flex:none">투명도</span>
+    <input type="range" id="galAlphaInput" min="0" max="100" value="100">
+    <span class="muted" id="galAlphaVal" style="flex:none;min-width:38px;text-align:right">100%</span>
+  </div>
+  <textarea class="memo" id="galBodyInput" placeholder="그림 설명을 적어보세요…" style="min-height:76px"></textarea>
+  <p class="yt-status" id="galUploadStatus" style="margin:0"></p>
+  <div class="form-btns"><button type="submit" class="btn primary" id="galSaveBtn">그림 올리기</button></div>
+</form>
+<script src="../shared/app-core.js"></script>
+<script>
+window.addEventListener('DOMContentLoaded',function(){
+"use strict";
+var C=window.PuddingCore;
+var galOpenCats={'갤러리/BICOO':true,'갤러리/YUDI':true};
+document.getElementById('galAlphaInput').addEventListener('input',function(){ document.getElementById('galAlphaVal').textContent=this.value+'%'; });
+function render(st){
+  var cp=C.currentCouple(st);
+  if(cp){
+    C.faceHTML(document.getElementById('galFaceA'),C.findCharById(st,cp.charAId));
+    C.faceHTML(document.getElementById('galFaceB'),C.findCharById(st,cp.charBId));
+    document.getElementById('galCoupleTitle').textContent=C.coupleDisplayTitle(st,cp)+' 갤러리';
+  }
+  var groupsEl=document.getElementById('galCategoryGroups'), renameSel=document.getElementById('galRenameOldSelect');
+  groupsEl.innerHTML='';
+  var items=C.sortedPosts(st).filter(C.isGalleryPost), catOrder=['갤러리/BICOO','갤러리/YUDI'], byCat={'갤러리/BICOO':[],'갤러리/YUDI':[]};
+  items.forEach(function(p){
+    var gCat=(p.galCat||(p.cat&&p.cat!=='그림'?p.cat:'갤러리/BICOO')).trim()||'갤러리/BICOO';
+    if(!byCat[gCat]){ byCat[gCat]=[]; catOrder.push(gCat); }
+    byCat[gCat].push(p);
+  });
+  var prev=renameSel.value; renameSel.innerHTML='';
+  catOrder.forEach(function(gc){ var o=document.createElement('option'); o.value=gc; o.textContent=gc; if(gc===prev) o.selected=true; renameSel.appendChild(o); });
+  if(!items.length){ groupsEl.innerHTML='<div class="empty-note">등록된 갤러리 그림이 없어요.</div>'; return; }
+  catOrder.forEach(function(gCat){
+    var list=byCat[gCat]; if(!list||!list.length) return;
+    if(typeof galOpenCats[gCat]==='undefined') galOpenCats[gCat]=true;
+    var isOpen=!!galOpenCats[gCat], wrap=document.createElement('div');
+    wrap.style.cssText='border:1px solid #454840;background:#20221d;margin-bottom:8px';
+    var head=document.createElement('div');
+    head.style.cssText='display:flex;align-items:center;justify-content:space-between;background:#2a2d27;padding:6px 8px;border-bottom:'+(isOpen?'1px solid #454840':'none');
+    var tBtn=document.createElement('button'); tBtn.type='button';
+    tBtn.style.cssText='background:none;border:none;color:var(--ink);font-weight:800;font-size:12.5px;text-align:left;flex:1;min-height:28px;padding:0';
+    tBtn.textContent=(isOpen?'▾ ':'▸ ')+gCat+' ('+list.length+')';
+    tBtn.addEventListener('click',function(){ galOpenCats[gCat]=!galOpenCats[gCat]; render(C.getState()); });
+    head.appendChild(tBtn); wrap.appendChild(head);
+    if(isOpen){
+      var grid=document.createElement('div'); grid.className='gal-grid'; grid.style.padding='8px';
+      list.forEach(function(p){
+        var cell=document.createElement('div'); cell.className='gal-cell';
+        var b=document.createElement('button'); b.type='button'; b.className='gal-item';
+        var alpha=(typeof p.alpha==='number')?p.alpha:100;
+        b.style.background=C.hexToRgba(p.color||'#f6e3b4',alpha);
+        if(p.img){ var im=document.createElement('img'); im.src=p.img; im.alt=C.substNames(st,p.title); b.appendChild(im); }
+        else { var ph=document.createElement('span'); ph.textContent='🖼️'; b.appendChild(ph); }
+        var cap=document.createElement('span'); cap.className='gal-cap'; cap.textContent=C.substNames(st,p.title); b.appendChild(cap);
+        b.addEventListener('click',function(){ C.openApp('reader',{id:p.id}); });
+        cell.appendChild(b); grid.appendChild(cell);
+      });
+      wrap.appendChild(grid);
+    }
+    groupsEl.appendChild(wrap);
+  });
+}
+document.getElementById('galRenameBtn').addEventListener('click',function(){
+  var oldCat=document.getElementById('galRenameOldSelect').value, newCat=document.getElementById('galRenameNewInput').value.trim();
+  if(!oldCat||!newCat){ C.toast('변경할 카테고리 이름을 입력해 주세요.'); return; }
+  if(C.save(function(st){
+    st.blogPosts.forEach(function(p){ if(C.isGalleryPost(p) && (p.galCat||'갤러리/BICOO').trim()===oldCat) p.galCat=newCat; });
+  })){
+    galOpenCats[newCat]=true; if(oldCat!==newCat) delete galOpenCats[oldCat];
+    document.getElementById('galRenameNewInput').value='';
+    C.toast('카테고리를 "'+newCat+'"(으)로 변경했어요.');
+  }
+});
+document.getElementById('galForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  if(!C.requireUnlock()) return;
+  var title=document.getElementById('galTitleInput').value.trim(), body=document.getElementById('galBodyInput').value.trim();
+  var gCat=(document.getElementById('galCatInput').value||'갤러리/BICOO').trim()||'갤러리/BICOO';
+  var alpha=+(document.getElementById('galAlphaInput').value||100), color=document.getElementById('galColorInput').value||'#f6e3b4';
+  if(!title||!body){ C.toast('그림 제목과 설명을 적어주세요.'); return; }
+  var fileInp=document.getElementById('galImgFileInput'), manualUrl=document.getElementById('galImgUrlInput').value.trim();
+  var stEl=document.getElementById('galUploadStatus'), saveBtn=document.getElementById('galSaveBtn');
+  function finish(imgUrl){
+    var now=new Date();
+    C.save(function(st){
+      st.blogPosts.push({
+        id:C.nextNumId(st.blogPosts,'id'), place:'gallery', cat:'그림', galCat:gCat, type:'그림',
+        title:title, body:body, pinned:false, secret:false, img:imgUrl||'', color:color, alpha:alpha,
+        date:now.getFullYear()+'-'+C.pad(now.getMonth()+1)+'-'+C.pad(now.getDate()),
+        tags:document.getElementById('galTagInput').value.split(',').map(function(t){return t.trim();}).filter(Boolean)
+      });
+    });
+    galOpenCats[gCat]=true;
+    document.getElementById('galTitleInput').value=''; document.getElementById('galBodyInput').value='';
+    document.getElementById('galImgUrlInput').value=''; document.getElementById('galTagInput').value='';
+    if(fileInp) fileInp.value='';
+    if(saveBtn){ saveBtn.disabled=false; saveBtn.textContent='그림 올리기'; }
+    C.toast('갤러리 ['+gCat+']에 그림을 올렸어요.');
+  }
+  if(fileInp && fileInp.files && fileInp.files[0]){
+    if(saveBtn){ saveBtn.disabled=true; saveBtn.textContent='imgbb 업로드 중…'; }
+    if(stEl){ stEl.textContent='imgbb 서버로 그림을 업로드하는 중…'; stEl.className='yt-status'; }
+    C.uploadToImgbb(fileInp.files[0]).then(function(url){
+      if(stEl){ stEl.textContent='imgbb 업로드 완료!'; stEl.className='yt-status'; }
+      finish(url);
+    }).catch(function(err){
+      if(saveBtn){ saveBtn.disabled=false; saveBtn.textContent='그림 올리기'; }
+      if(stEl){ stEl.textContent='업로드 실패: '+(err.message||err); stEl.className='yt-status err'; }
+    });
+  } else finish(manualUrl);
+});
+C.subscribe(render);
+});
+</script>
+</body>
+</html>

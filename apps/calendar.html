@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>캘린더 · 푸딩 데스크톱</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri/dist/galmuri.css">
+<link rel="stylesheet" href="../shared/app-base.css">
+</head>
+<body>
+<div class="cal-head"><button type="button" id="calPrev" aria-label="이전 달">◀</button><b id="calTitle"></b><button type="button" id="calNext" aria-label="다음 달">▶</button></div>
+<table class="cal"><thead><tr><th class="sun" style="color:#ff9d8a">일</th><th>월</th><th>화</th><th>수</th><th>목</th><th>금</th><th>토</th></tr></thead><tbody id="calBody"></tbody></table>
+<div class="cal-legend"><span><i style="background:var(--accent2)"></i>디데이</span><span><i style="background:var(--green-btn)"></i>게시글</span><span><i style="background:#e8a2b4"></i>커플 기념일·기간</span></div>
+<div class="cal-detail" id="calDetail" aria-live="polite">
+  <h4 id="calDetailTitle">날짜를 눌러보세요</h4>
+  <p class="cal-detail-sub" id="calDetailSub">날짜를 누르면 그날의 디데이·게시글이 표시돼요.</p>
+  <div id="calDetailBody"></div>
+</div>
+<script src="../shared/app-core.js"></script>
+<script>
+window.addEventListener('DOMContentLoaded',function(){
+"use strict";
+var C=window.PuddingCore;
+var calCur=new Date(); calCur.setDate(1);
+var weekNames=['일','월','화','수','목','금','토'];
+function calIso(y,m,d){ return y+'-'+C.pad(m+1)+'-'+C.pad(d); }
+function todayIso(){ var t=new Date(); return calIso(t.getFullYear(),t.getMonth(),t.getDate()); }
+var selected=todayIso();
+function diffDays(aIso,bIso){
+  if(!aIso||!bIso) return null;
+  var a=new Date(aIso+'T00:00:00'), b=new Date(bIso+'T00:00:00');
+  if(isNaN(a)||isNaN(b)) return null;
+  return Math.round((b-a)/86400000);
+}
+function eventsFor(st,iso){
+  var ev={ddayExact:[],periods:[],posts:[],coupleExact:false,couplePeriod:null,isToday:iso===todayIso()};
+  (st.ddays||[]).forEach(function(item){
+    if(!item||!item.date) return;
+    if(item.date===iso) ev.ddayExact.push(item);
+    else if(item.type==='since'){ var dd=diffDays(item.date,iso); if(dd!==null&&dd>0) ev.periods.push({name:item.name,days:dd+1}); }
+  });
+  var cp=C.currentCouple(st);
+  if(cp&&cp.since){
+    if(cp.since===iso) ev.coupleExact=true;
+    else { var cd=diffDays(cp.since,iso); if(cd!==null&&cd>0) ev.couplePeriod={days:cd+1}; }
+  }
+  (st.blogPosts||[]).forEach(function(p){ if(p&&p.date===iso&&C.isBoardPost(p)) ev.posts.push(p); });
+  return ev;
+}
+function render(st){
+  var y=calCur.getFullYear(), m=calCur.getMonth();
+  document.getElementById('calTitle').textContent=y+'년 '+(m+1)+'월';
+  var first=new Date(y,m,1).getDay(), days=new Date(y,m+1,0).getDate(), prevDays=new Date(y,m,0).getDate();
+  var tIso=todayIso(), tbody=document.getElementById('calBody'); tbody.innerHTML='';
+  var cells=[];
+  for(var i=first-1;i>=0;i--){ var pm=m-1, py=y; if(pm<0){pm=11;py=y-1;} cells.push({y:py,m:pm,d:prevDays-i,dim:true}); }
+  for(var d=1;d<=days;d++) cells.push({y:y,m:m,d:d,dim:false});
+  var tail=0; while(cells.length%7!==0){ tail++; var nm=m+1, ny=y; if(nm>11){nm=0;ny=y+1;} cells.push({y:ny,m:nm,d:tail,dim:true}); }
+  var row=null;
+  cells.forEach(function(c,idx){
+    if(idx%7===0){ row=document.createElement('tr'); tbody.appendChild(row); }
+    var iso=calIso(c.y,c.m,c.d), ev=eventsFor(st,iso), td=document.createElement('td');
+    var cls=[]; if(c.dim) cls.push('dim'); if(iso===tIso) cls.push('today'); if(idx%7===0) cls.push('sun');
+    if(iso===selected) cls.push('selected'); if(ev.periods.length||ev.couplePeriod) cls.push('in-period');
+    td.className=cls.join(' ');
+    var btn=document.createElement('button'); btn.type='button'; btn.className='cal-day';
+    var num=document.createElement('span'); num.className='dnum'; num.textContent=c.d; btn.appendChild(num);
+    var dots=document.createElement('span'); dots.className='cal-dots';
+    if(ev.ddayExact.length){ var i1=document.createElement('i'); i1.className='dot-dday'; dots.appendChild(i1); }
+    if(ev.posts.length){ var i2=document.createElement('i'); i2.className='dot-post'; dots.appendChild(i2); }
+    if(ev.coupleExact){ var i3=document.createElement('i'); i3.className='dot-couple'; dots.appendChild(i3); }
+    btn.appendChild(dots);
+    btn.addEventListener('click',function(){ selected=iso; if(c.y!==calCur.getFullYear()||c.m!==calCur.getMonth()) calCur=new Date(c.y,c.m,1); render(C.getState()); });
+    td.appendChild(btn); row.appendChild(td);
+  });
+  var parts=selected.split('-'), yy=+parts[0], mm=+parts[1]-1, dd=+parts[2], dt=new Date(yy,mm,dd);
+  var selEv=eventsFor(st,selected);
+  document.getElementById('calDetailTitle').textContent=yy+'년 '+(mm+1)+'월 '+dd+'일 ('+weekNames[dt.getDay()]+'요일)'+(selEv.isToday?' · 오늘':'');
+  var total=selEv.ddayExact.length+selEv.posts.length+(selEv.coupleExact?1:0)+selEv.periods.length+(selEv.couplePeriod?1:0);
+  document.getElementById('calDetailSub').textContent=total?('이 날의 일정 '+total+'건이에요.'):'이 날은 등록된 일정이 없어요.';
+  var body=document.getElementById('calDetailBody'); body.innerHTML='';
+  selEv.ddayExact.forEach(function(item){
+    var el=document.createElement('button'); el.type='button'; el.className='cal-ev';
+    el.textContent='📌 '+item.name+' ('+C.ddayLabelFixed(item)+')';
+    el.addEventListener('click',function(){ C.openApp('dday'); }); body.appendChild(el);
+  });
+  if(selEv.coupleExact){
+    var ce=document.createElement('button'); ce.type='button'; ce.className='cal-ev';
+    ce.textContent='💗 '+C.coupleDisplayTitle(st,C.currentCouple(st))+' 시작일';
+    ce.addEventListener('click',function(){ C.openApp('couple'); }); body.appendChild(ce);
+  }
+  selEv.posts.forEach(function(p){
+    var el=document.createElement('button'); el.type='button'; el.className='cal-ev';
+    el.textContent='📝 '+(p.secret?'🔒 비밀글입니다':C.substNames(st,p.title));
+    el.addEventListener('click',function(){ C.openApp('reader',{id:p.id}); }); body.appendChild(el);
+  });
+}
+document.getElementById('calPrev').addEventListener('click',function(){ calCur.setMonth(calCur.getMonth()-1); render(C.getState()); });
+document.getElementById('calNext').addEventListener('click',function(){ calCur.setMonth(calCur.getMonth()+1); render(C.getState()); });
+C.subscribe(render);
+});
+</script>
+</body>
+</html>

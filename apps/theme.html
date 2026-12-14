@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>배경 설정 · 푸딩 데스크톱</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri/dist/galmuri.css">
+<link rel="stylesheet" href="../shared/app-base.css">
+</head>
+<body>
+<label style="font-size:12px;color:var(--muted);font-weight:700;display:block">테마 프리셋</label>
+<div class="preset-row">
+  <button type="button" class="preset-btn" data-preset="pudding">🍮 푸딩 올리브</button>
+  <button type="button" class="preset-btn" data-preset="win95">🖥️ 레트로 틸</button>
+  <button type="button" class="preset-btn" data-preset="berry">🍓 딸기 크림</button>
+  <button type="button" class="preset-btn" data-preset="night">🌙 미드나잇</button>
+</div>
+<div class="rowflex" style="margin-top:8px">
+  <span class="muted">바탕화면 색</span>
+  <input class="field" id="themeWallColor" type="color" value="#5f7052" style="width:68px;flex:none">
+  <span class="muted">창 타이틀 색</span>
+  <input class="field" id="themeTitleColor" type="color" value="#88a45c" style="width:68px;flex:none">
+</div>
+<div class="rowflex" style="margin-top:8px">
+  <label class="muted" style="display:flex;align-items:center;gap:6px;cursor:pointer">
+    <input type="checkbox" id="themePatternCheck" checked> 도트/격자 배경 패턴 사용
+  </label>
+</div>
+<label style="font-size:12px;color:var(--muted);font-weight:700;display:block;margin-top:8px">배경 이미지 URL 또는 파일 (파일 선택 시 imgbb 자동 업로드)</label>
+<input class="field" id="themeBgUrl" placeholder="https://... 배경 이미지 주소" style="margin-top:4px">
+<input class="field" id="themeBgFile" type="file" accept="image/*" style="margin-top:6px">
+<div class="form-btns" style="margin-top:10px">
+  <button type="button" class="btn primary" id="themeApplyBtn">배경 적용</button>
+  <button type="button" class="btn ghost" id="themeResetBtn">기본값 복원</button>
+</div>
+<p class="yt-status" id="themeStatus">설정한 색상과 배경은 PC·모바일 모든 기기에 자동 연동돼요.</p>
+<script src="../shared/app-core.js"></script>
+<script>
+window.addEventListener('DOMContentLoaded',function(){
+"use strict";
+var C=window.PuddingCore;
+function render(st){
+  var t=st.themeState||C.THEME_PRESETS.pudding;
+  document.getElementById('themeWallColor').value=/^#[0-9a-fA-F]{6}$/.test(t.wall)?t.wall:'#5f7052';
+  document.getElementById('themeTitleColor').value=/^#[0-9a-fA-F]{6}$/.test(t.titleA)?t.titleA:'#88a45c';
+  document.getElementById('themePatternCheck').checked=!!t.pattern;
+  if(document.activeElement!==document.getElementById('themeBgUrl')) document.getElementById('themeBgUrl').value=t.bgUrl||'';
+}
+document.querySelectorAll('[data-preset]').forEach(function(b){
+  b.addEventListener('click',function(){
+    var p=C.THEME_PRESETS[b.dataset.preset]; if(!p) return;
+    if(C.save(function(st){ st.themeState=Object.assign({},p); })){
+      document.getElementById('themeStatus').textContent=b.textContent+' 프리셋을 적용했어요.';
+      C.toast(b.textContent+' 테마를 적용했어요.');
+    }
+  });
+});
+document.getElementById('themeBgFile').addEventListener('change',function(){
+  if(!C.requireUnlock()){ this.value=''; return; }
+  var f=this.files&&this.files[0]; if(!f) return;
+  var stEl=document.getElementById('themeStatus');
+  stEl.textContent='imgbb 서버에 배경 이미지를 업로드하는 중…'; stEl.className='yt-status';
+  C.uploadToImgbb(f).then(function(url){
+    C.save(function(st){ st.themeState.bgUrl=url; });
+    stEl.textContent='imgbb 업로드 완료! 배경 주소를 자동으로 적용했어요.';
+    C.toast('배경 이미지가 imgbb에 올라갔어요!');
+  }).catch(function(err){ stEl.textContent='업로드 실패: '+(err.message||err); stEl.className='yt-status err'; });
+});
+document.getElementById('themeApplyBtn').addEventListener('click',function(){
+  if(C.save(function(st){
+    st.themeState.wall=document.getElementById('themeWallColor').value;
+    st.themeState.titleA=document.getElementById('themeTitleColor').value;
+    st.themeState.pattern=document.getElementById('themePatternCheck').checked;
+    st.themeState.bgUrl=document.getElementById('themeBgUrl').value.trim();
+  })){
+    document.getElementById('themeStatus').textContent='배경 설정을 적용했어요.';
+    C.toast('바탕화면 설정을 적용했어요.');
+  }
+});
+document.getElementById('themeResetBtn').addEventListener('click',function(){
+  if(C.save(function(st){ st.themeState=Object.assign({},C.THEME_PRESETS.pudding); })){
+    document.getElementById('themeStatus').textContent='기본 푸딩 테마로 복원했어요.';
+    C.toast('기본 푸딩 테마로 복원했어요.');
+  }
+});
+C.subscribe(render);
+});
+</script>
+</body>
+</html>

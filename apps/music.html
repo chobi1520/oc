@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Music Player · 푸딩 데스크톱</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri/dist/galmuri.css">
+<link rel="stylesheet" href="../shared/app-base.css">
+</head>
+<body>
+<div class="yt-wrap" id="ytWrap">
+  <div class="yt-empty" id="ytEmpty">유튜브 링크를 아래에 붙여넣으면<br>여기서 바로 재생돼요.</div>
+  <div id="ytPlayer"></div>
+</div>
+<div style="min-width:0">
+  <div class="track-name" id="trackName">아직 재생 중인 곡이 없어요</div>
+  <div class="muted" id="trackArtist">YouTube</div>
+  <div class="progress" id="progWrap" role="slider" aria-label="재생 위치"><i id="progBar"></i></div>
+  <div class="muted"><span id="curT">0:00</span> / <span id="durT">0:00</span></div>
+</div>
+<div class="ctl">
+  <button type="button" id="prevBtn" aria-label="이전 곡">⏮</button>
+  <button type="button" id="playBtn" aria-label="재생/일시정지">▶</button>
+  <button type="button" id="nextBtn" aria-label="다음 곡">⏭</button>
+  <span aria-hidden="true">🔊</span>
+  <input type="range" id="vol" min="0" max="100" value="80" aria-label="볼륨">
+</div>
+<div class="yt-add">
+  <input class="field" id="ytUrlInput" placeholder="유튜브 링크 붙여넣기 (영상 또는 재생목록)" autocomplete="off" inputmode="url">
+  <button class="btn primary" id="ytAddBtn" type="button">추가</button>
+</div>
+<p class="yt-status" id="ytStatus">영상 링크와 재생목록 링크(list=)를 모두 넣을 수 있어요. 비공개 영상은 자동으로 건너뜁니다.</p>
+<div class="pl-tracks-box" id="plTracksBox" hidden>
+  <div class="pl-tracks-head">
+    <span id="plTracksTitle">재생목록 수록 영상</span>
+    <span id="plTracksCount">0곡</span>
+  </div>
+  <div id="plTracksList"></div>
+</div>
+<ul class="playlist" id="playlist"></ul>
+<script src="../shared/app-core.js"></script>
+<script>
+window.addEventListener('DOMContentLoaded',function(){
+"use strict";
+var C=window.PuddingCore;
+function fmt(s){ s=Math.max(0,Math.floor(+s||0)); return Math.floor(s/60)+':'+C.pad(s%60); }
+var ytQueue=[], ytIndex=-1, ytPlayer=null, ytReady=false, ytPlaying=false, ytIsPlaylistCtx=false;
+var ytStatusEl=document.getElementById('ytStatus'), ytUseFallback=false, ytFallbackEl=null;
+var ytPlVideoIds=[], ytPlTitles={}, ytSkipCount=0;
+function ytSetStatus(msg,err){ ytStatusEl.textContent=msg; ytStatusEl.className='yt-status'+(err?' err':''); }
+function parseYouTubeUrl(raw){
+  raw=(raw||'').trim(); if(!raw) return null;
+  if(/^[A-Za-z0-9_-]{11}$/.test(raw)) return {kind:'video',videoId:raw,listId:null};
+  var u; try{ u=new URL(raw.indexOf('://')>-1?raw:'https://'+raw); }catch(e){ return null; }
+  var host=u.hostname.replace(/^www\.|^m\.|^music\./,''), listId=u.searchParams.get('list'), vid=u.searchParams.get('v');
+  if(host==='youtu.be') vid=u.pathname.split('/').filter(Boolean)[0];
+  else if(host==='youtube.com'||host==='youtube-nocookie.com'){
+    var parts=u.pathname.split('/').filter(Boolean);
+    if(parts[0]==='shorts'||parts[0]==='live'||parts[0]==='embed'||parts[0]==='v') vid=parts[1];
+    if(parts[0]==='playlist'&&listId) return {kind:'playlist',videoId:null,listId:listId};
+  } else return null;
+  if(listId) return {kind:'playlist',videoId:vid||null,listId:listId};
+  if(vid && /^[A-Za-z0-9_-]{11}$/.test(vid)) return {kind:'video',videoId:vid,listId:null};
+  return null;
+}
+function fetchVideoTitle(vid){
+  if(!vid || ytPlTitles[vid]) return;
+  ytPlTitles[vid]='제목 확인 중 ('+vid+')';
+  fetch('https://www.youtube.com/oembed?url='+encodeURIComponent('https://www.youtube.com/watch?v='+vid)+'&format=json')
+    .then(function(r){ if(!r.ok) throw 0; return r.json(); })
+    .then(function(j){ ytPlTitles[vid]=(j&&j.title)?j.title:('비공개/제한된 영상 ('+vid+')'); renderPlaylistTracks(); })
+    .catch(function(){ ytPlTitles[vid]='비공개/삭제된 영상 ('+vid+')'; renderPlaylistTracks(); });
+}
+function renderPlaylistTracks(){
+  var box=document.getElementById('plTracksBox'), listEl=document.getElementById('plTracksList'), cntEl=document.getElementById('plTracksCount');
+  if(!ytIsPlaylistCtx){ box.hidden=true; return; }
+  box.hidden=false;
+  if(!ytPlVideoIds.length){ cntEl.textContent='불러오는 중…'; listEl.innerHTML='<div class="muted" style="padding:4px">재생목록 영상 목록을 불러오는 중이에요.</div>'; return; }
+  cntEl.textContent=ytPlVideoIds.length+'곡';
+  var curPlIdx=(ytPlayer && ytPlayer.getPlaylistIndex)?ytPlayer.getPlaylistIndex():-1;
+  listEl.innerHTML='';
+  ytPlVideoIds.forEach(function(vid,idx){
+    fetchVideoTitle(vid);
+    var btn=document.createElement('button'); btn.type='button'; btn.className='pl-track-btn'+(idx===curPlIdx?' on':'');
+    btn.textContent=(idx+1)+'. '+(ytPlTitles[vid]||vid);
+    btn.addEventListener('click',function(){ if(ytReady && ytPlayer && ytPlayer.playVideoAt){ ytSkipCount=0; ytPlayer.playVideoAt(idx); } });
+    listEl.appendChild(btn);
+  });
+}
+function syncPlaylistTracksFromPlayer(){
+  if(!ytReady||!ytPlayer||!ytPlayer.getPlaylist) return;
+  try{ var ids=ytPlayer.getPlaylist(); if(Array.isArray(ids)&&ids.length){ ytPlVideoIds=ids; renderPlaylistTracks(); } }catch(e){}
+}
+function renderQueue(){
+  var plEl=document.getElementById('playlist'); plEl.innerHTML='';
+  if(!ytQueue.length){ plEl.innerHTML='<li style="padding:10px 6px;color:var(--muted);font-size:12.5px">재생목록이 비어 있어요. 유튜브 링크를 추가해 보세요.</li>'; return; }
+  ytQueue.forEach(function(item,i){
+    var li=document.createElement('li');
+    var b=document.createElement('button'); b.type='button'; b.className='play-it'+(i===ytIndex?' on':'');
+    var kind=document.createElement('span'); kind.className='q-kind'; kind.textContent=item.kind==='playlist'?'재생목록':'영상';
+    b.appendChild(kind); b.appendChild(document.createTextNode(item.title||'유튜브 영상'));
+    b.addEventListener('click',function(){ playQueueItem(i,true); });
+    var del=document.createElement('button'); del.type='button'; del.className='q-del'; del.textContent='✕';
+    del.addEventListener('click',function(){
+      if(C.save(function(st){ st.ytQueue.splice(i,1); })){
+        if(ytIndex===i){ ytIndex=-1; ytIsPlaylistCtx=false; ytPlVideoIds=[]; renderPlaylistTracks(); if(ytFallbackEl) ytFallbackEl.removeAttribute('src'); ytPlaying=false; document.getElementById('playBtn').textContent='▶'; }
+        else if(ytIndex>i) ytIndex--;
+      }
+    });
+    li.appendChild(b); li.appendChild(del); plEl.appendChild(li);
+  });
+}
+function playQueueItem(i,autoplay){
+  if(i<0||i>=ytQueue.length) return;
+  ytIndex=i; ytSkipCount=0; var item=ytQueue[i];
+  document.getElementById('trackName').textContent=item.title||'유튜브 영상'; renderQueue();
+  var e=document.getElementById('ytEmpty'); if(e) e.style.display='none';
+  if(ytReady && ytPlayer && !ytUseFallback){
+    try{
+      if(item.kind==='playlist'){
+        ytIsPlaylistCtx=true; ytPlVideoIds=[]; renderPlaylistTracks();
+        ytPlayer.loadPlaylist({listType:'playlist',list:item.listId,index:0});
+        [900,2000,3800].forEach(function(ms){ setTimeout(syncPlaylistTracksFromPlayer,ms); });
+      } else {
+        ytIsPlaylistCtx=false; ytPlVideoIds=[]; renderPlaylistTracks(); ytPlayer.loadVideoById(item.videoId);
+      }
+      return;
+    }catch(err){}
+  }
+  ytUseFallback=true;
+  if(!ytFallbackEl){
+    ytFallbackEl=document.createElement('iframe');
+    ytFallbackEl.setAttribute('allow','autoplay; encrypted-media; picture-in-picture'); ytFallbackEl.setAttribute('allowfullscreen','');
+    document.getElementById('ytWrap').appendChild(ytFallbackEl);
+  }
+  var q='?enablejsapi=1&playsinline=1&rel=0'+(autoplay?'&autoplay=1':'');
+  ytFallbackEl.src=item.kind==='playlist'?('https://www.youtube-nocookie.com/embed/videoseries'+q+'&list='+encodeURIComponent(item.listId)):('https://www.youtube-nocookie.com/embed/'+encodeURIComponent(item.videoId)+q);
+  ytPlaying=!!autoplay; document.getElementById('playBtn').textContent=autoplay?'⏸':'▶';
+}
+function skipUnavailableVideo(errCode){
+  ytSkipCount++;
+  var maxSkip=ytIsPlaylistCtx?Math.max(ytPlVideoIds.length,20):ytQueue.length;
+  if(ytSkipCount>maxSkip){ ytSkipCount=0; ytPlaying=false; document.getElementById('playBtn').textContent='▶'; ytSetStatus('재생 가능한 공개 영상이 없거나 재생목록이 비공개 상태예요. (오류 '+errCode+')',true); return; }
+  ytSetStatus('비공개 또는 재생 불가 영상(오류 '+errCode+')을 건너뛰고 다음 곡을 재생합니다…',true);
+  if(ytIsPlaylistCtx && ytPlayer && ytPlayer.nextVideo){
+    try{
+      var curIdx=ytPlayer.getPlaylistIndex?ytPlayer.getPlaylistIndex():-1;
+      if(curIdx>=0 && ytPlVideoIds[curIdx]){ ytPlTitles[ytPlVideoIds[curIdx]]='[비공개/재생불가]'; renderPlaylistTracks(); }
+      ytPlayer.nextVideo(); return;
+    }catch(e){}
+  }
+  if(ytIndex<ytQueue.length-1) playQueueItem(ytIndex+1,true);
+}
+window.onYouTubeIframeAPIReady=function(){
+  if(ytPlayer) return;
+  ytPlayer=new YT.Player('ytPlayer',{
+    width:'100%',height:'100%',playerVars:{playsinline:1,rel:0},
+    events:{
+      onReady:function(){ ytReady=true; ytSetStatus('플레이어가 준비됐어요.'); if(ytIndex>=0) playQueueItem(ytIndex,true); },
+      onStateChange:function(ev){
+        if(ev.data===1){
+          ytPlaying=true; ytSkipCount=0; document.getElementById('playBtn').textContent='⏸';
+          try{
+            var d=ytPlayer.getVideoData();
+            if(d&&d.title){
+              document.getElementById('trackName').textContent=d.title;
+              if(d.video_id) ytPlTitles[d.video_id]=d.title;
+              if(!ytIsPlaylistCtx && ytIndex>=0 && ytQueue[ytIndex] && ytQueue[ytIndex].title!==d.title){
+                ytQueue[ytIndex].title=d.title; renderQueue();
+              }
+            }
+          }catch(e){}
+          if(ytIsPlaylistCtx){ syncPlaylistTracksFromPlayer(); renderPlaylistTracks(); }
+        } else if(ev.data===2){ ytPlaying=false; document.getElementById('playBtn').textContent='▶'; }
+        else if((ev.data===5||ev.data===3)&&ytIsPlaylistCtx){ syncPlaylistTracksFromPlayer(); }
+      },
+      onError:function(ev){ skipUnavailableVideo(ev.data); }
+    }
+  });
+};
+(function(){ var t=document.createElement('script'); t.src='https://www.youtube.com/iframe_api'; t.async=true; document.head.appendChild(t); })();
+setInterval(function(){
+  if(!ytReady||!ytPlayer||!ytPlayer.getCurrentTime) return;
+  try{
+    var cur=ytPlayer.getCurrentTime()||0, dur=ytPlayer.getDuration()||0;
+    document.getElementById('progBar').style.width=(dur?cur/dur*100:0)+'%';
+    document.getElementById('curT').textContent=fmt(cur); document.getElementById('durT').textContent=fmt(dur);
+    if(ytIsPlaylistCtx && !ytPlVideoIds.length) syncPlaylistTracksFromPlayer();
+  }catch(e){}
+},700);
+document.getElementById('progWrap').addEventListener('click',function(e){
+  if(!ytReady||!ytPlayer) return;
+  var r=this.getBoundingClientRect(); if(!r.width) return;
+  var dur=0; try{ dur=ytPlayer.getDuration()||0; }catch(err){}
+  if(dur) ytPlayer.seekTo(dur*(e.clientX-r.left)/r.width,true);
+});
+document.getElementById('playBtn').addEventListener('click',function(){
+  if(ytIndex<0){ if(ytQueue.length) playQueueItem(0,true); else ytSetStatus('먼저 유튜브 링크를 추가해 주세요.',true); return; }
+  if(ytReady&&ytPlayer&&!ytUseFallback){ if(ytPlaying) ytPlayer.pauseVideo(); else ytPlayer.playVideo(); }
+});
+document.getElementById('nextBtn').addEventListener('click',function(){ if(ytIsPlaylistCtx&&ytPlayer&&ytPlayer.nextVideo){ ytPlayer.nextVideo(); return; } if(ytIndex<ytQueue.length-1) playQueueItem(ytIndex+1,true); });
+document.getElementById('prevBtn').addEventListener('click',function(){ if(ytIsPlaylistCtx&&ytPlayer&&ytPlayer.previousVideo){ ytPlayer.previousVideo(); return; } if(ytIndex>0) playQueueItem(ytIndex-1,true); });
+document.getElementById('vol').addEventListener('input',function(){ if(ytReady&&ytPlayer) try{ ytPlayer.setVolume(+this.value); }catch(e){} });
+function addYouTubeUrl(){
+  if(!C.requireUnlock()) return;
+  var inp=document.getElementById('ytUrlInput'), raw=inp.value.trim(), parsed=parseYouTubeUrl(raw);
+  if(!parsed){ ytSetStatus('유튜브 링크를 확인해 주세요.',true); return; }
+  var newUid=0;
+  C.save(function(st){
+    newUid=C.nextNumId(st.ytQueue,'uid');
+    st.ytQueue.push({uid:newUid,kind:parsed.kind,videoId:parsed.videoId,listId:parsed.listId,title:parsed.kind==='playlist'?'유튜브 재생목록':'유튜브 영상',url:raw});
+  });
+  inp.value='';
+  var oembedTarget=parsed.kind==='playlist'?('https://www.youtube.com/playlist?list='+parsed.listId):('https://www.youtube.com/watch?v='+parsed.videoId);
+  fetch('https://www.youtube.com/oembed?url='+encodeURIComponent(oembedTarget)+'&format=json')
+    .then(function(r){ return r.ok?r.json():null; })
+    .then(function(j){
+      if(j&&j.title){
+        C.save(function(st){ st.ytQueue.forEach(function(it){ if(it.uid===newUid) it.title=j.title; }); },{skipLock:true});
+        if(ytQueue[ytIndex] && ytQueue[ytIndex].uid===newUid) document.getElementById('trackName').textContent=j.title;
+      }
+    }).catch(function(){});
+  playQueueItem(ytQueue.length-1,true);
+}
+document.getElementById('ytAddBtn').addEventListener('click',addYouTubeUrl);
+document.getElementById('ytUrlInput').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); addYouTubeUrl(); } });
+C.subscribe(function(st){
+  var cur=(ytIndex>=0&&ytQueue[ytIndex])?ytQueue[ytIndex]:null;
+  ytQueue=(st.ytQueue||[]).slice();
+  if(cur){
+    var m=-1;
+    for(var i=0;i<ytQueue.length;i++){
+      if((cur.uid&&ytQueue[i].uid===cur.uid)||(cur.url&&ytQueue[i].url===cur.url)){ m=i; break; }
+    }
+    ytIndex=m;
+  } else ytIndex=-1;
+  renderQueue();
+});
+});
+</script>
+</body>
+</html>

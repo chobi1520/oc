@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>시계 · 푸딩 데스크톱</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri/dist/galmuri.css">
+<link rel="stylesheet" href="../shared/app-base.css">
+</head>
+<body>
+<div class="tabs" role="tablist">
+  <button type="button" data-tab="clock" class="on">시계</button>
+  <button type="button" data-tab="timer">타이머</button>
+  <button type="button" data-tab="sw">스톱워치</button>
+</div>
+<div data-pane="clock">
+  <div class="big-clock" id="bigClock">--:--:--</div>
+  <div class="big-date" id="bigDate"></div>
+  <div class="rowflex" style="justify-content:center">
+    <label>알람 <input type="time" id="alarmTime" style="background:#171717;border:1px solid #555;color:#eee;padding:7px;border-radius:3px;min-height:38px"></label>
+    <button type="button" class="btn" id="alarmSet">알람 설정</button>
+  </div>
+  <p class="muted" id="alarmMsg" style="text-align:center;margin-top:8px"></p>
+</div>
+<div data-pane="timer" hidden>
+  <div class="big-clock" id="timerDisp">05:00</div>
+  <div class="rowflex" style="justify-content:center">
+    <input type="number" id="timerMin" value="5" min="0" max="999"><span>분</span>
+    <input type="number" id="timerSec" value="0" min="0" max="59"><span>초</span>
+  </div>
+  <div class="rowflex" style="justify-content:center;margin-top:10px">
+    <button type="button" class="btn primary" id="timerStart">시작</button>
+    <button type="button" class="btn" id="timerReset">초기화</button>
+  </div>
+</div>
+<div data-pane="sw" hidden>
+  <div class="big-clock" id="swDisp">00:00.0</div>
+  <div class="rowflex" style="justify-content:center">
+    <button type="button" class="btn primary" id="swStart">시작</button>
+    <button type="button" class="btn" id="swReset">초기화</button>
+  </div>
+</div>
+<script src="../shared/app-core.js"></script>
+<script>
+window.addEventListener('DOMContentLoaded',function(){
+"use strict";
+var C=window.PuddingCore;
+var WEEK=['일','월','화','수','목','금','토'], alarmStr=null;
+function tick(){
+  var now=new Date(), h=now.getHours(), ap=h<12?'오전':'오후', h12=h%12||12;
+  document.getElementById('bigClock').textContent=ap+' '+h12+':'+C.pad(now.getMinutes())+':'+C.pad(now.getSeconds());
+  document.getElementById('bigDate').textContent=now.getFullYear()+'년 '+(now.getMonth()+1)+'월 '+now.getDate()+'일 '+WEEK[now.getDay()]+'요일';
+  if(alarmStr && C.pad(now.getHours())+':'+C.pad(now.getMinutes())===alarmStr && now.getSeconds()<2){
+    alarmStr=null; document.getElementById('alarmMsg').textContent='⏰ 알람 시간이에요!'; C.toast('알람 시간이에요!');
+  }
+}
+setInterval(tick,500); tick();
+document.getElementById('alarmSet').addEventListener('click',function(){
+  var v=document.getElementById('alarmTime').value, msg=document.getElementById('alarmMsg');
+  if(!v){ msg.textContent='시간을 먼저 골라주세요.'; return; }
+  alarmStr=v; msg.textContent='알람이 '+v+' 로 설정됐어요.';
+});
+document.querySelectorAll('.tabs button').forEach(function(b){
+  b.addEventListener('click',function(){
+    document.querySelectorAll('.tabs button').forEach(function(x){x.classList.remove('on');});
+    b.classList.add('on');
+    document.querySelectorAll('[data-pane]').forEach(function(p){ p.hidden=p.dataset.pane!==b.dataset.tab; });
+  });
+});
+var timerLeft=300, timerInt=null;
+function timerRender(){ document.getElementById('timerDisp').textContent=C.pad(Math.floor(timerLeft/60))+':'+C.pad(timerLeft%60); }
+document.getElementById('timerStart').addEventListener('click',function(){
+  if(timerInt){ clearInterval(timerInt); timerInt=null; this.textContent='시작'; return; }
+  if(timerLeft<=0) timerLeft=(+document.getElementById('timerMin').value||0)*60+(+document.getElementById('timerSec').value||0);
+  this.textContent='일시정지'; var self=this;
+  timerInt=setInterval(function(){ timerLeft--; timerRender(); if(timerLeft<=0){ clearInterval(timerInt); timerInt=null; self.textContent='시작'; C.toast('타이머가 끝났어요!'); } },1000);
+});
+document.getElementById('timerReset').addEventListener('click',function(){
+  if(timerInt){ clearInterval(timerInt); timerInt=null; document.getElementById('timerStart').textContent='시작'; }
+  timerLeft=(+document.getElementById('timerMin').value||0)*60+(+document.getElementById('timerSec').value||0); timerRender();
+});
+timerRender();
+var swT=0, swInt=null;
+function swRender(){ var t=swT/1000; document.getElementById('swDisp').textContent=C.pad(Math.floor(t/60))+':'+C.pad(Math.floor(t%60))+'.'+Math.floor((t%1)*10); }
+document.getElementById('swStart').addEventListener('click',function(){
+  if(swInt){ clearInterval(swInt); swInt=null; this.textContent='시작'; return; }
+  this.textContent='정지'; var last=Date.now();
+  swInt=setInterval(function(){ var n=Date.now(); swT+=n-last; last=n; swRender(); },50);
+});
+document.getElementById('swReset').addEventListener('click',function(){ if(swInt){ clearInterval(swInt); swInt=null; document.getElementById('swStart').textContent='시작'; } swT=0; swRender(); });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>글 보기 · 검색 · 푸딩 데스크톱</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri/dist/galmuri.css">
+<link rel="stylesheet" href="../shared/app-base.css">
+</head>
+<body>
+<div class="couple-banner"><span class="cf" id="postFaceA"></span><span style="color:#e8a2b4;font-weight:900">×</span><span class="cf" id="postFaceB"></span><span><b id="postCoupleTitle">커플의 기록</b><br><span class="muted">게시글 제목·본문·태그 및 메모장 내용 통합 검색</span></span></div>
+<div class="search-row">
+  <input class="field" id="postSearchInput" placeholder="게시글·메모장 제목/내용/태그 검색" autocomplete="off">
+  <button class="btn primary" id="postSearchBtn" type="button">검색</button>
+  <button class="btn ghost" id="postSearchResetBtn" type="button">초기화</button>
+</div>
+<div class="tag-row" id="tagRow"></div>
+<div class="chips" id="postChips"></div>
+<p class="muted" id="postCount" style="margin:4px 0"></p>
+<div id="postList"></div>
+<div class="pager"><button id="postPrev" type="button">이전</button><span id="postPageInfo"></span><button id="postNext" type="button">다음</button></div>
+<script src="../shared/app-core.js"></script>
+<script>
+window.addEventListener('DOMContentLoaded',function(){
+"use strict";
+var C=window.PuddingCore;
+var filter={cat:C.getParam('cat')||'전체',q:C.getParam('q')||'',page:1}, PER_PAGE=5;
+document.getElementById('postSearchInput').value=filter.q;
+function badge(txt,cls){ var s=document.createElement('span'); s.className='badge '+cls; s.textContent=txt; return s; }
+function render(st){
+  var cp=C.currentCouple(st);
+  if(cp){
+    C.faceHTML(document.getElementById('postFaceA'),C.findCharById(st,cp.charAId));
+    C.faceHTML(document.getElementById('postFaceB'),C.findCharById(st,cp.charBId));
+    document.getElementById('postCoupleTitle').textContent=C.coupleDisplayTitle(st,cp)+'의 기록';
+  }
+  var boardPosts=C.sortedPosts(st).filter(C.isBoardPost);
+  var tagBox=document.getElementById('tagRow'); tagBox.innerHTML=''; var seen={};
+  boardPosts.forEach(function(p){ (p.tags||[]).forEach(function(t){ seen[t]=1; }); });
+  Object.keys(seen).forEach(function(t){
+    var b=document.createElement('button'); b.type='button'; b.textContent='#'+t;
+    b.addEventListener('click',function(){ document.getElementById('postSearchInput').value=t; filter.q=t; filter.page=1; render(C.getState()); });
+    tagBox.appendChild(b);
+  });
+  var chipBox=document.getElementById('postChips'); chipBox.innerHTML='';
+  ['전체'].concat(C.POST_CATS.map(function(c){return c.name;})).concat(['메모장']).forEach(function(name){
+    var b=document.createElement('button'); b.type='button'; b.textContent=name; if(filter.cat===name) b.className='on';
+    b.addEventListener('click',function(){ filter.cat=name; filter.page=1; render(C.getState()); });
+    chipBox.appendChild(b);
+  });
+  var q=(filter.q||'').trim().toLowerCase(), combined=[];
+  if(filter.cat!=='메모장'){
+    boardPosts.forEach(function(p){
+      var hay=C.substNames(st,p.title+' '+p.body+' '+p.cat+' '+(p.tags||[]).join(' ')).toLowerCase();
+      if((filter.cat==='전체'||p.cat===filter.cat) && (!q||hay.indexOf(q)>-1)) combined.push({kind:'post',data:p});
+    });
+  }
+  if(filter.cat==='전체'||filter.cat==='메모장'){
+    (st.memos||[]).forEach(function(m){
+      var hay=((m.title||'')+' '+(m.body||'')).toLowerCase();
+      if(!q||hay.indexOf(q)>-1) combined.push({kind:'memo',data:m});
+    });
+  }
+  var pages=Math.max(1,Math.ceil(combined.length/PER_PAGE)); if(filter.page>pages) filter.page=pages;
+  document.getElementById('postCount').textContent='총 '+combined.length+'건 (게시글+메모)'+(filter.q?' · “'+filter.q+'” 검색 중':'')+(filter.cat!=='전체'?' · '+filter.cat:'');
+  var listBox=document.getElementById('postList'); listBox.innerHTML='';
+  if(!combined.length){ listBox.innerHTML='<div class="empty-note">조건에 맞는 글이나 메모가 없어요.</div>'; }
+  combined.slice((filter.page-1)*PER_PAGE,filter.page*PER_PAGE).forEach(function(entry){
+    var wrap=document.createElement('div'); wrap.className='post-item';
+    var btn=document.createElement('button'); btn.type='button'; btn.className='post-row';
+    var meta=document.createElement('span'); meta.className='meta';
+    if(entry.kind==='memo'){
+      var m=entry.data; meta.appendChild(badge('📝 메모장','type'));
+      var ttl=document.createElement('span'); ttl.className='ttl-line'; ttl.textContent=m.title||'제목 없는 메모';
+      var pv=(m.body||'').replace(/\s+/g,' ').trim(); if(pv.length>45) pv=pv.slice(0,45)+'…';
+      var sm=document.createElement('small'); sm.textContent=pv||'내용 없음';
+      btn.appendChild(meta); btn.appendChild(ttl); btn.appendChild(sm);
+      btn.addEventListener('click',function(){ C.openApp('memo',{id:m.id}); });
+      wrap.appendChild(btn);
+    } else {
+      var p=entry.data;
+      if(p.pinned) meta.appendChild(badge('📌 고정','pin'));
+      meta.appendChild(badge(p.cat,'cat'));
+      if(p.secret) meta.appendChild(badge('🔒 비밀글','secret'));
+      var ttl2=document.createElement('span'); ttl2.className='ttl-line'; ttl2.textContent=p.secret?'비밀글입니다':C.substNames(st,p.title);
+      var tagsTxt=(p.tags&&p.tags.length)?(' · '+p.tags.map(function(t){return '#'+t;}).join(' ')):'';
+      var sm2=document.createElement('small'); sm2.textContent=C.fmtDateKo(p.date)+tagsTxt;
+      btn.appendChild(meta); btn.appendChild(ttl2); btn.appendChild(sm2);
+      btn.addEventListener('click',function(){ C.openApp('reader',{id:p.id}); });
+      wrap.appendChild(btn);
+      var tools=document.createElement('span'); tools.className='post-tools';
+      var del=document.createElement('button'); del.type='button'; del.className='mini-btn'; del.textContent='✕';
+      del.addEventListener('click',function(){
+        if(C.save(function(s){ s.blogPosts=s.blogPosts.filter(function(x){return x.id!==p.id;}); })) C.toast('글을 삭제했어요.');
+      });
+      tools.appendChild(del); wrap.appendChild(tools);
+    }
+    listBox.appendChild(wrap);
+  });
+  document.getElementById('postPageInfo').textContent=filter.page+' / '+pages;
+  document.getElementById('postPrev').disabled=filter.page<=1;
+  document.getElementById('postNext').disabled=filter.page>=pages;
+}
+document.getElementById('postPrev').addEventListener('click',function(){ if(filter.page>1){ filter.page--; render(C.getState()); } });
+document.getElementById('postNext').addEventListener('click',function(){ filter.page++; render(C.getState()); });
+document.getElementById('postSearchBtn').addEventListener('click',function(){ filter.q=document.getElementById('postSearchInput').value.trim(); filter.page=1; render(C.getState()); });
+document.getElementById('postSearchInput').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); filter.q=this.value.trim(); filter.page=1; render(C.getState()); } });
+document.getElementById('postSearchResetBtn').addEventListener('click',function(){ document.getElementById('postSearchInput').value=''; filter.q=''; filter.cat='전체'; filter.page=1; render(C.getState()); });
+C.subscribe(render);
+});
+</script>
+</body>
+</html>

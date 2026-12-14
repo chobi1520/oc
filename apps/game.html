@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>푸딩 잡기 게임 · 푸딩 데스크톱</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri/dist/galmuri.css">
+<link rel="stylesheet" href="../shared/app-base.css">
+</head>
+<body>
+<div class="game-hud"><span>점수 <span id="gameScore">0</span></span><span>남은 시간 <span id="gameTime">30</span>초</span></div>
+<div class="game-area" id="gameArea"><button type="button" class="game-pudding" id="gamePudding" aria-label="푸딩 잡기" style="left:40%;top:40%">🍮</button></div>
+<div class="rowflex" style="justify-content:center;margin-top:10px"><button type="button" class="btn primary" id="gameStart">게임 시작</button></div>
+<p class="muted" id="gameMsg" style="text-align:center">30초 동안 도망다니는 푸딩을 최대한 많이 눌러보세요.</p>
+<script src="../shared/app-core.js"></script>
+<script>
+window.addEventListener('DOMContentLoaded',function(){
+"use strict";
+var C=window.PuddingCore;
+var gScore=0, gTime=30, gInt=null, gRun=false, pud=document.getElementById('gamePudding'), area=document.getElementById('gameArea');
+function movePud(){ var maxX=area.clientWidth-56, maxY=area.clientHeight-56; pud.style.left=Math.random()*Math.max(maxX,10)+'px'; pud.style.top=Math.random()*Math.max(maxY,10)+'px'; }
+pud.addEventListener('click',function(){ if(!gRun) return; gScore++; document.getElementById('gameScore').textContent=gScore; movePud(); });
+document.getElementById('gameStart').addEventListener('click',function(){
+  if(gRun) return; gRun=true; gScore=0; gTime=30;
+  document.getElementById('gameScore').textContent='0'; document.getElementById('gameTime').textContent='30';
+  document.getElementById('gameMsg').textContent='푸딩을 잡아라!'; movePud();
+  var moveInt=setInterval(function(){ if(gRun) movePud(); },1400);
+  gInt=setInterval(function(){
+    gTime--; document.getElementById('gameTime').textContent=gTime;
+    if(gTime<=0){ clearInterval(gInt); clearInterval(moveInt); gRun=false; document.getElementById('gameMsg').textContent='종료! 최종 점수는 '+gScore+'점이에요.'; }
+  },1000);
+});
+});
+</script>
+</body>
+</html>

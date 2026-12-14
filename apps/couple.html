@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>커플 소개 · 푸딩 데스크톱</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri/dist/galmuri.css">
+<link rel="stylesheet" href="../shared/app-base.css">
+</head>
+<body>
+<div class="rowflex" style="margin-bottom:8px">
+  <select class="field" id="coupleSelect" style="flex:1" aria-label="커플 선택"></select>
+  <button class="btn" type="button" id="coupleNewBtn">+ 새 커플</button>
+  <button class="btn danger" type="button" id="coupleDelBtn">삭제</button>
+</div>
+<div class="couple-hero">
+  <div class="couple-pair"><span class="couple-face" id="coupleFaceA"></span><span class="couple-heart">💗</span><span class="couple-face" id="coupleFaceB"></span></div>
+  <div class="cname" id="coupleName">캐릭터 1 × 캐릭터 2</div>
+  <div class="cdays" id="coupleDays">두 사람의 이야기를 적어보세요</div>
+</div>
+<dl class="spec" style="margin-top:0">
+  <div><dt>관계</dt><dd id="coupleRelation"></dd></div>
+  <div><dt>한 줄 소개</dt><dd id="coupleQuote"></dd></div>
+</dl>
+<div class="char-profile" id="coupleStory"></div>
+<div class="rowflex" style="margin-top:10px">
+  <button class="btn" type="button" id="openCharsBtn">👥 전체 캐릭터 관리</button>
+  <button class="btn" type="button" id="openGalBtn">🖼️ 갤러리</button>
+</div>
+<form class="crud-form" id="coupleForm">
+  <label>선택 커플 편집 (캐릭터 두 명 선택)</label>
+  <div class="rowflex">
+    <select class="field" id="coupleCharAInput" style="flex:1" aria-label="첫 번째 캐릭터"></select>
+    <span style="font-weight:900;color:var(--accent2)">×</span>
+    <select class="field" id="coupleCharBInput" style="flex:1" aria-label="두 번째 캐릭터"></select>
+  </div>
+  <input class="field" id="coupleNameInput" placeholder="커플 별칭 (비워두면 '캐릭터1 × 캐릭터2' 자동 표기)" maxlength="40" autocomplete="off">
+  <div class="rowflex"><span class="muted" style="flex:none">함께한 시작일</span><input class="field" id="coupleSinceInput" type="date" style="flex:1"></div>
+  <input class="field" id="coupleRelationInput" placeholder="관계" maxlength="60" autocomplete="off">
+  <input class="field" id="coupleQuoteInput" placeholder="한 줄 소개" maxlength="80" autocomplete="off">
+  <textarea class="memo" id="coupleStoryInput" placeholder="두 사람의 이야기" style="min-height:90px"></textarea>
+  <div class="form-btns"><button type="submit" class="btn primary">커플 정보 저장</button></div>
+</form>
+<script src="../shared/app-core.js"></script>
+<script>
+window.addEventListener('DOMContentLoaded',function(){
+"use strict";
+var C=window.PuddingCore;
+function render(st){
+  var cpSel=document.getElementById('coupleSelect');
+  cpSel.innerHTML='';
+  st.couples.forEach(function(cp){
+    var o=document.createElement('option');
+    o.value=cp.id; o.textContent=C.coupleDisplayTitle(st,cp);
+    if(cp.id===st.selectedCoupleId) o.selected=true;
+    cpSel.appendChild(o);
+  });
+  var curCp=C.currentCouple(st); if(!curCp) return;
+  var selA=document.getElementById('coupleCharAInput'), selB=document.getElementById('coupleCharBInput');
+  selA.innerHTML=''; selB.innerHTML='';
+  st.characters.forEach(function(c){
+    var oA=document.createElement('option'); oA.value=c.id; oA.textContent=c.name; if(c.id===curCp.charAId) oA.selected=true; selA.appendChild(oA);
+    var oB=document.createElement('option'); oB.value=c.id; oB.textContent=c.name; if(c.id===curCp.charBId) oB.selected=true; selB.appendChild(oB);
+  });
+  var cA=C.findCharById(st,curCp.charAId), cB=C.findCharById(st,curCp.charBId);
+  C.faceHTML(document.getElementById('coupleFaceA'),cA);
+  C.faceHTML(document.getElementById('coupleFaceB'),cB);
+  document.getElementById('coupleName').textContent=C.coupleDisplayTitle(st,curCp);
+  var daysTxt='두 사람의 이야기를 적어보세요';
+  if(curCp.since){
+    var d0=new Date(curCp.since+'T00:00:00'), now=new Date(); now.setHours(0,0,0,0);
+    var days=Math.floor((now-d0)/86400000)+1;
+    if(days>0) daysTxt=curCp.since.replace(/-/g,'. ')+' 부터 함께한 지 '+days+'일째';
+  }
+  document.getElementById('coupleDays').textContent=daysTxt;
+  document.getElementById('coupleRelation').textContent=curCp.relation||'아직 정해지지 않았어요. 아래에서 편집해 보세요.';
+  document.getElementById('coupleQuote').textContent=curCp.quote||'서로에게 어떤 존재인지 한 줄로 적어보세요.';
+  document.getElementById('coupleStory').textContent=curCp.story||'두 사람이 어떻게 만났고, 어떤 시간을 함께 보내는지 — 커플의 이야기를 여기에 전시해요.';
+  if(document.activeElement.tagName!=='INPUT' && document.activeElement.tagName!=='TEXTAREA'){
+    document.getElementById('coupleNameInput').value=curCp.name||'';
+    document.getElementById('coupleSinceInput').value=curCp.since||'';
+    document.getElementById('coupleRelationInput').value=curCp.relation||'';
+    document.getElementById('coupleQuoteInput').value=curCp.quote||'';
+    document.getElementById('coupleStoryInput').value=curCp.story||'';
+  }
+}
+document.getElementById('openCharsBtn').addEventListener('click',function(){ C.openApp('characters'); });
+document.getElementById('openGalBtn').addEventListener('click',function(){ C.openApp('gallery'); });
+document.getElementById('coupleSelect').addEventListener('change',function(){
+  var val=this.value;
+  C.save(function(st){ st.selectedCoupleId=val; },{skipLock:true});
+});
+document.getElementById('coupleNewBtn').addEventListener('click',function(){
+  if(C.save(function(st){
+    var nid=C.nextPrefixId(st.couples,'cp');
+    var aId=st.characters[0]?st.characters[0].id:'c1';
+    var bId=st.characters[1]?st.characters[1].id:aId;
+    st.couples.push({id:nid,charAId:aId,charBId:bId,name:'',since:'',relation:'',quote:'',story:''});
+    st.selectedCoupleId=nid;
+  })) C.toast('새 커플 슬롯을 추가했어요.');
+});
+document.getElementById('coupleDelBtn').addEventListener('click',function(){
+  var st=C.getState();
+  if(st.couples.length<=1){ C.toast('최소 1개의 커플은 남겨두어야 해요.'); return; }
+  if(C.save(function(s){
+    s.couples=s.couples.filter(function(cp){ return cp.id!==s.selectedCoupleId; });
+    s.selectedCoupleId=s.couples[0].id;
+  })) C.toast('선택한 커플을 삭제했어요.');
+});
+document.getElementById('coupleForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  if(C.save(function(st){
+    var cp=C.currentCouple(st); if(!cp) return;
+    cp.charAId=document.getElementById('coupleCharAInput').value;
+    cp.charBId=document.getElementById('coupleCharBInput').value;
+    cp.name=document.getElementById('coupleNameInput').value.trim();
+    cp.since=document.getElementById('coupleSinceInput').value;
+    cp.relation=document.getElementById('coupleRelationInput').value.trim();
+    cp.quote=document.getElementById('coupleQuoteInput').value.trim();
+    cp.story=document.getElementById('coupleStoryInput').value.trim();
+  })) C.toast('커플 정보를 저장했어요.');
+});
+C.subscribe(render);
+});
+</script>
+</body>
+</html>
