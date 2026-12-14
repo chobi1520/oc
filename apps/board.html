@@ -104,7 +104,7 @@
   </details>
 
   <div class="form-btns">
-    <button type="submit" class="btn primary" id="postSubmitBtn">글 올리기</button>
+    <button type="submit" class="btn primary" id="postSubmitBtn">저장</button>
   </div>
 </form>
 
@@ -215,7 +215,7 @@ document.getElementById('postLogFileInput').addEventListener('change',function()
     selectedRemoteLog={id:arcId, name:f.name, url:up.url, isHtml:meta.isHtml, preview:meta.preview};
     document.getElementById('postSavedLogSelect').value=arcId;
     document.getElementById('postLogClearBtn').hidden=false;
-    stEl.textContent='✅ "'+f.name+'" 외부 저장소 업로드 완료! 글 올리기를 누르면 연결돼요.';
+    stEl.textContent='✅ "'+f.name+'" 외부 저장소 업로드 완료! 저장을 누르면 연결돼요.';
     stEl.className='yt-status';
     var titleInp=document.getElementById('postTitleInput');
     if(!titleInp.value.trim()) titleInp.value=f.name.replace(/\.[^.]+$/,'');
