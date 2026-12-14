@@ -93,7 +93,11 @@ document.getElementById('charAddBtn').addEventListener('click',function(){
   })){ selectedId=nid; render(C.getState()); C.toast('새 캐릭터를 추가했어요.'); }
 });
 document.getElementById('charDelBtn').addEventListener('click',function(){
-  if(C.getState().characters.length<=2){ C.toast('최소 2명의 캐릭터는 남겨두어야 해요.'); return; }
+  var stNow=C.getState();
+  if(stNow.characters.length<=2){ C.toast('최소 2명의 캐릭터는 남겨두어야 해요.'); return; }
+  var cur=C.findCharById(stNow,selectedId);
+  var charName=(cur&&cur.name)?cur.name:'선택한 캐릭터';
+  if(!window.confirm('"'+charName+'" 캐릭터를 정말 삭제할까요?')) return;
   if(C.save(function(st){ st.characters=st.characters.filter(function(c){return c.id!==selectedId;}); })){
     selectedId=C.getState().characters[0].id; render(C.getState()); C.toast('선택한 캐릭터를 삭제했어요.');
   }
