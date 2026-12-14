@@ -7,6 +7,10 @@
 <title>글 읽기 · 푸딩 데스크톱</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri/dist/galmuri.css">
 <link rel="stylesheet" href="../shared/app-base.css">
+<style>
+.reader-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:4px}
+.reader-head h3{margin:2px 0;flex:1;min-width:0;word-break:break-word}
+</style>
 </head>
 <body>
 <div id="readerBody"></div>
@@ -17,18 +21,190 @@ window.addEventListener('DOMContentLoaded',function(){
 var C=window.PuddingCore;
 var postId=parseInt(C.getParam('id'),10)||0;
 var unlocked={};
+var isEditing=false;
+var pendingEditAfterUnlock=false;
+
+function renderEditForm(box,st,p){
+  var isGal=C.isGalleryPost(p);
+  var form=document.createElement('form');
+  form.className='crud-form';
+  form.style.marginTop='0';
+
+  var headLbl=document.createElement('label');
+  headLbl.textContent=isGal?'🖼️ 갤러리 글 수정':'📝 게시판 글 수정';
+  headLbl.style.color='var(--accent2)';
+  form.appendChild(headLbl);
+
+  var titleInp=document.createElement('input');
+  titleInp.className='field'; titleInp.maxLength=60; titleInp.autocomplete='off';
+  titleInp.placeholder=isGal?'그림 제목':'글 제목';
+  titleInp.value=p.title||'';
+  form.appendChild(titleInp);
+
+  var catSel=document.createElement('select');
+  catSel.className='field';
+  if(isGal){
+    var gCats=(st.galleryCats&&st.galleryCats.length)?st.galleryCats:C.DEFAULT_GALLERY_CATS;
+    gCats.forEach(function(gc){
+      var o=document.createElement('option'); o.value=gc; o.textContent=gc;
+      if((p.galCat||'')===gc) o.selected=true;
+      catSel.appendChild(o);
+    });
+    form.appendChild(catSel);
+  } else {
+    var row=document.createElement('div'); row.className='rowflex';
+    catSel.style.flex='1';
+    C.getBoardCats(st).forEach(function(c){
+      var o=document.createElement('option'); o.value=c.name; o.textContent=c.name;
+      if(p.cat===c.name) o.selected=true;
+      catSel.appendChild(o);
+    });
+    var secSel=document.createElement('select'); secSel.className='field'; secSel.style.flex='1';
+    secSel.innerHTML='<option value="0">공개 글</option><option value="1">비밀 글</option>';
+    secSel.value=p.secret?'1':'0';
+    row.appendChild(catSel); row.appendChild(secSel);
+    form.appendChild(row);
+  }
+
+  var imgFileInp=null, imgUrlInp=null, colorInp=null, alphaInp=null, statusP=null;
+  if(isGal){
+    var imgLbl=document.createElement('label'); imgLbl.textContent='그림 이미지 변경 (파일 선택 시 imgbb 자동 업로드)';
+    imgFileInp=document.createElement('input'); imgFileInp.className='field'; imgFileInp.type='file'; imgFileInp.accept='image/*';
+    imgUrlInp=document.createElement('input'); imgUrlInp.className='field'; imgUrlInp.autocomplete='off';
+    imgUrlInp.placeholder='이미지 URL (비워두면 이미지 없음)'; imgUrlInp.value=p.img||'';
+
+    var cRow=document.createElement('div'); cRow.className='rowflex';
+    var cLbl=document.createElement('span'); cLbl.className='muted'; cLbl.style.flex='none'; cLbl.textContent='배경색';
+    colorInp=document.createElement('input'); colorInp.className='field'; colorInp.type='color';
+    colorInp.style.cssText='width:60px;flex:none';
+    colorInp.value=/^#[0-9a-fA-F]{6}$/.test(p.color||'')?p.color:'#f6e3b4';
+    var aLbl=document.createElement('span'); aLbl.className='muted'; aLbl.style.flex='none'; aLbl.textContent='투명도';
+    alphaInp=document.createElement('input'); alphaInp.type='range'; alphaInp.min='0'; alphaInp.max='100';
+    alphaInp.value=String(typeof p.alpha==='number'?p.alpha:100);
+    var aVal=document.createElement('span'); aVal.className='muted'; aVal.style.cssText='flex:none;min-width:38px;text-align:right';
+    aVal.textContent=alphaInp.value+'%';
+    alphaInp.addEventListener('input',function(){ aVal.textContent=this.value+'%'; });
+    cRow.appendChild(cLbl); cRow.appendChild(colorInp); cRow.appendChild(aLbl); cRow.appendChild(alphaInp); cRow.appendChild(aVal);
+
+    form.appendChild(imgLbl); form.appendChild(imgFileInp); form.appendChild(imgUrlInp); form.appendChild(cRow);
+  }
+
+  var bodyTa=document.createElement('textarea');
+  bodyTa.className='memo'; bodyTa.style.minHeight='120px';
+  bodyTa.placeholder=isGal?'그림 설명':'글 내용';
+  bodyTa.value=p.body||'';
+  form.appendChild(bodyTa);
+
+  var tagInp=document.createElement('input');
+  tagInp.className='field'; tagInp.maxLength=60; tagInp.autocomplete='off';
+  tagInp.placeholder='태그 (쉼표로 구분)';
+  tagInp.value=(p.tags||[]).join(', ');
+  form.appendChild(tagInp);
+
+  statusP=document.createElement('p'); statusP.className='yt-status'; statusP.style.margin='0';
+  form.appendChild(statusP);
+
+  var btns=document.createElement('div'); btns.className='form-btns';
+  var saveBtn=document.createElement('button'); saveBtn.type='submit'; saveBtn.className='btn primary'; saveBtn.textContent='수정 저장';
+  var cancelBtn=document.createElement('button'); cancelBtn.type='button'; cancelBtn.className='btn ghost'; cancelBtn.textContent='취소';
+  cancelBtn.addEventListener('click',function(){ isEditing=false; render(C.getState()); });
+  btns.appendChild(saveBtn); btns.appendChild(cancelBtn);
+  form.appendChild(btns);
+
+  form.addEventListener('submit',function(e){
+    e.preventDefault();
+    var newTitle=titleInp.value.trim(), newBody=bodyTa.value.trim();
+    if(!newTitle||!newBody){ statusP.textContent='제목과 내용을 모두 입력해 주세요.'; statusP.className='yt-status err'; return; }
+    var newTags=tagInp.value.split(',').map(function(t){return t.trim();}).filter(Boolean);
+
+    function commitSave(finalImgUrl){
+      var ok=C.save(function(s){
+        s.blogPosts.forEach(function(item){
+          if(item.id!==p.id) return;
+          item.title=newTitle;
+          item.body=newBody;
+          item.tags=newTags;
+          if(isGal){
+            item.galCat=catSel.value;
+            item.img=finalImgUrl;
+            item.color=colorInp.value||'#f6e3b4';
+            item.alpha=+(alphaInp.value||100);
+          } else {
+            item.cat=catSel.value;
+            item.secret=(secSel.value==='1');
+          }
+        });
+      });
+      if(ok){
+        if(!isGal && secSel.value==='1') unlocked[p.id]=true;
+        isEditing=false;
+        render(C.getState());
+        C.toast(isGal?'갤러리 글을 수정했어요.':'게시글을 수정했어요.');
+      }
+    }
+
+    if(isGal && imgFileInp && imgFileInp.files && imgFileInp.files[0]){
+      saveBtn.disabled=true; saveBtn.textContent='imgbb 업로드 중…';
+      statusP.textContent='imgbb 서버로 이미지를 업로드하는 중…'; statusP.className='yt-status';
+      C.uploadToImgbb(imgFileInp.files[0]).then(function(url){
+        saveBtn.disabled=false; saveBtn.textContent='수정 저장';
+        commitSave(url);
+      }).catch(function(err){
+        saveBtn.disabled=false; saveBtn.textContent='수정 저장';
+        statusP.textContent='업로드 실패: '+(err.message||err); statusP.className='yt-status err';
+      });
+    } else {
+      commitSave(isGal?(imgUrlInp.value.trim()):'');
+    }
+  });
+
+  box.appendChild(form);
+}
+
 function render(st){
-  var box=document.getElementById('readerBody'); box.innerHTML='';
-  var p=st.blogPosts.filter(function(x){return x.id===postId;})[0]||st.blogPosts[0];
+  var box=document.getElementById('readerBody');
+  var p=(st.blogPosts||[]).filter(function(x){return x.id===postId;})[0]||st.blogPosts[0];
   if(!p){ box.innerHTML='<div class="empty-note">표시할 글이 없어요.</div>'; return; }
   postId=p.id;
+
+  if(isEditing){
+    if(box.querySelector('form')) return;
+    box.innerHTML='';
+    renderEditForm(box,st,p);
+    return;
+  }
+
+  box.innerHTML='';
+  var locked=!!(p.secret&&!unlocked[p.id]);
+
+  var head=document.createElement('div'); head.className='reader-head';
   var h=document.createElement('h3');
-  h.textContent=(p.secret&&!unlocked[p.id])?'🔒 비밀글입니다':C.substNames(st,p.title);
-  box.appendChild(h);
+  h.textContent=locked?'🔒 비밀글입니다':C.substNames(st,p.title);
+  head.appendChild(h);
+
+  if(!locked){
+    var editBtn=document.createElement('button');
+    editBtn.type='button'; editBtn.className='btn';
+    editBtn.style.cssText='padding:4px 10px;min-height:30px;font-size:12px;flex:none';
+    editBtn.textContent='✎ 수정';
+    editBtn.addEventListener('click',function(){
+      if(!C.isUnlocked()){
+        pendingEditAfterUnlock=true;
+        C.requireUnlock('글을 수정하려면 편집 비밀번호를 입력해 주세요.');
+        return;
+      }
+      isEditing=true;
+      render(C.getState());
+    });
+    head.appendChild(editBtn);
+  }
+  box.appendChild(head);
+
   var info=document.createElement('p'); info.className='muted';
-  info.textContent=C.fmtDateKo(p.date)+' · '+(p.galCat||p.cat)+(p.tags&&p.tags.length?(' · '+p.tags.map(function(t){return '#'+t;}).join(' ')):'');
+  info.textContent=C.fmtDateKo(p.date)+' · '+(C.isGalleryPost(p)?(p.galCat||'갤러리'):p.cat)+(p.secret?' · 🔒 비밀글':'')+(p.tags&&p.tags.length?(' · '+p.tags.map(function(t){return '#'+t;}).join(' ')):'');
   box.appendChild(info);
-  if(p.secret&&!unlocked[p.id]){
+
+  if(locked){
     var lock=document.createElement('div'); lock.className='lock-box';
     lock.innerHTML='<p>비밀번호를 입력하세요 (힌트: 푸딩)</p>';
     var inp=document.createElement('input'); inp.className='field'; inp.type='password';
@@ -42,6 +218,14 @@ function render(st){
     var body=document.createElement('div'); body.className='reader-body'; body.textContent=C.substNames(st,p.body); box.appendChild(body);
   }
 }
+
+C.onLockChange(function(ok){
+  if(ok && pendingEditAfterUnlock){
+    pendingEditAfterUnlock=false;
+    isEditing=true;
+    render(C.getState());
+  }
+});
 C.subscribe(render);
 });
 </script>
