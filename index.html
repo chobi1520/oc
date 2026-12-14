@@ -109,6 +109,9 @@ input[type=file].field{padding:6px;font-size:12px}
 .sub-panel{background:#1b1d19;border:1px solid #555;padding:8px;display:flex;flex-direction:column;gap:6px}
 .sub-panel.danger-box{background:#2d1816;border-color:#a5503f}
 .apps-mgr-list{max-height:220px;overflow:auto;display:flex;flex-direction:column;gap:5px;padding-right:2px}
+.sub-tabs{display:flex;gap:4px;margin-bottom:4px}
+.sub-tabs button{flex:1;background:#171815;border:1px solid #4c4f47;color:#bbb;padding:5px 4px;font-size:11.5px;min-height:30px}
+.sub-tabs button.on{background:var(--accent);color:#fff;font-weight:800;border-color:#222}
 .custom-app-row{display:flex;align-items:center;gap:4px;background:#1b1d19;border:1px solid #444;padding:6px 7px}
 .custom-app-row .info{flex:1;min-width:0}
 .custom-app-row .info b{display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -299,44 +302,73 @@ input[type=file].field{padding:6px;font-size:12px}
         </div>
       </div>
 
-      <!-- 탭 2: 전체 아이콘 관리 (기존 아이콘 + 새 아이콘 모두 수정·순서·삭제 가능) -->
+      <!-- 탭 2: 전체 아이콘 관리 (편집 · 메인화면 아이콘 순서 · 시작 메뉴 순서) -->
       <div data-pane="apps" class="crud-form" style="margin-top:0" hidden>
-        <div class="rowflex" style="justify-content:space-between">
-          <label style="margin:0">전체 아이콘 목록 (기존 · 추가 아이콘 모두 수정/삭제)</label>
-          <button type="button" class="mini-btn" id="restoreDefaultAppsBtn" title="삭제한 기본 아이콘 복원">🔄 기본 복원</button>
+        <div class="sub-tabs" id="appsSubTabs">
+          <button type="button" class="on" data-apptab="edit">목록 · 편집</button>
+          <button type="button" data-apptab="desktop">🖥️ 바탕화면 순서</button>
+          <button type="button" data-apptab="start">📋 시작메뉴 순서</button>
         </div>
-        <div id="allAppsManagerList" class="apps-mgr-list"></div>
 
-        <form id="appManagerForm" style="display:flex;flex-direction:column;gap:6px;border-top:1px solid #444;padding-top:8px;margin-top:4px">
-          <input type="hidden" id="editAppKey">
-          <label id="appFormTitle">+ 새 아이콘 추가</label>
-          <div class="rowflex">
-            <input class="field" id="caIconInput" placeholder="이모지" value="📄" maxlength="6" style="width:82px;flex:none;text-align:center" aria-label="아이콘 이모지">
-            <input class="field" id="caNameInput" placeholder="아이콘 이름 (예: 커플 소개, 북마크)" maxlength="24" style="flex:1" autocomplete="off">
+        <!-- 서브탭 A: 전체 목록 · 추가/수정/삭제 -->
+        <div data-apppane="edit" style="display:flex;flex-direction:column;gap:6px">
+          <div class="rowflex" style="justify-content:space-between">
+            <label style="margin:0">전체 아이콘 목록 (기존 · 추가 아이콘 모두 수정/삭제)</label>
+            <button type="button" class="mini-btn" id="restoreDefaultAppsBtn" title="삭제한 기본 아이콘 복원">🔄 기본 복원</button>
           </div>
-          <div class="rowflex">
-            <select class="field" id="caCatInput" style="flex:1" aria-label="시작 메뉴 카테고리">
-              <option value="oc">💗 커플 · 캐릭터</option>
-              <option value="board">🗂️ 게시판 · 글/검색</option>
-              <option value="apps" selected>🧰 유틸 · 위젯</option>
-              <option value="sys">⚙️ 설정</option>
-            </select>
-            <input class="field" id="caWidthInput" type="number" value="400" min="280" max="900" style="width:88px;flex:none" title="창 너비(px)" aria-label="창 너비">
+          <div id="allAppsManagerList" class="apps-mgr-list"></div>
+
+          <form id="appManagerForm" style="display:flex;flex-direction:column;gap:6px;border-top:1px solid #444;padding-top:8px;margin-top:4px">
+            <input type="hidden" id="editAppKey">
+            <label id="appFormTitle">+ 새 아이콘 추가</label>
+            <div class="rowflex">
+              <input class="field" id="caIconInput" placeholder="이모지" value="📄" maxlength="6" style="width:82px;flex:none;text-align:center" aria-label="아이콘 이모지">
+              <input class="field" id="caNameInput" placeholder="아이콘 이름 (예: 커플 소개, 북마크)" maxlength="24" style="flex:1" autocomplete="off">
+            </div>
+            <div class="rowflex">
+              <select class="field" id="caCatInput" style="flex:1" aria-label="시작 메뉴 카테고리">
+                <option value="oc">💗 커플 · 캐릭터</option>
+                <option value="board">🗂️ 게시판 · 글/검색</option>
+                <option value="apps" selected>🧰 유틸 · 위젯</option>
+                <option value="sys">⚙️ 설정</option>
+              </select>
+              <input class="field" id="caWidthInput" type="number" value="400" min="280" max="900" style="width:88px;flex:none" title="창 너비(px)" aria-label="창 너비">
+            </div>
+            <input class="field" id="caUrlInput" placeholder="파일 경로 (예: ./apps/couple.html) 또는 https://..." autocomplete="off">
+            <div class="rowflex">
+              <label class="muted" style="display:flex;align-items:center;gap:5px;cursor:pointer">
+                <input type="checkbox" id="caDesktopCheck" checked> 바탕화면에 표시
+              </label>
+              <label class="muted" id="caUseSvgWrap" style="display:none;align-items:center;gap:5px;cursor:pointer">
+                <input type="checkbox" id="caUseSvgCheck" checked> 기본 SVG 아이콘 유지
+              </label>
+            </div>
+            <div class="form-btns">
+              <button type="submit" class="btn primary" id="caSaveBtn">아이콘 추가</button>
+              <button type="button" class="btn ghost" id="caCancelBtn" hidden>취소</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- 서브탭 B: 메인화면(바탕화면) 아이콘 순서 조정 -->
+        <div data-apppane="desktop" style="display:none;flex-direction:column;gap:6px" hidden>
+          <label style="margin:0">🖥️ 메인화면(바탕화면) 아이콘 순서</label>
+          <p class="muted" style="margin:0;font-size:11.5px">바탕화면에 표시되는 아이콘의 순서를 ▲/▼ 버튼으로 조정해요. (비밀 메뉴는 항상 맨 끝에 고정)</p>
+          <div id="desktopOrderList" class="apps-mgr-list" style="max-height:300px"></div>
+        </div>
+
+        <!-- 서브탭 C: 시작 메뉴 순서 조정 (카테고리 순서 + 카테고리 내 메뉴 순서) -->
+        <div data-apppane="start" style="display:none;flex-direction:column;gap:8px" hidden>
+          <div>
+            <label style="margin:0 0 4px;display:block">1) 시작 메뉴 카테고리 순서</label>
+            <div id="startCatOrderList" class="apps-mgr-list" style="max-height:160px"></div>
           </div>
-          <input class="field" id="caUrlInput" placeholder="파일 경로 (예: ./apps/couple.html) 또는 https://..." autocomplete="off">
-          <div class="rowflex">
-            <label class="muted" style="display:flex;align-items:center;gap:5px;cursor:pointer">
-              <input type="checkbox" id="caDesktopCheck" checked> 바탕화면에 표시
-            </label>
-            <label class="muted" id="caUseSvgWrap" style="display:none;align-items:center;gap:5px;cursor:pointer">
-              <input type="checkbox" id="caUseSvgCheck" checked> 기본 SVG 아이콘 유지
-            </label>
+          <div style="border-top:1px solid #444;padding-top:8px">
+            <label for="startOrderCatSelect" style="margin:0 0 5px;display:block">2) 선택한 카테고리 안의 메뉴 순서</label>
+            <select class="field" id="startOrderCatSelect" style="margin-bottom:6px" aria-label="시작 메뉴 카테고리 선택"></select>
+            <div id="startItemOrderList" class="apps-mgr-list" style="max-height:190px"></div>
           </div>
-          <div class="form-btns">
-            <button type="submit" class="btn primary" id="caSaveBtn">아이콘 추가</button>
-            <button type="button" class="btn ghost" id="caCancelBtn" hidden>취소</button>
-          </div>
-        </form>
+        </div>
       </div>
 
       <!-- 탭 3: 편집 잠금 (비밀 메뉴에서만 표시) -->
@@ -365,12 +397,7 @@ input[type=file].field{padding:6px;font-size:12px}
     <div class="sm-side"><span>PUDDING OS · DESKTOP</span></div>
     <div class="sm-main">
       <div class="sm-head"><span class="av">🍮</span><span>푸딩<br><small style="font-weight:400;font-size:12px">카테고리를 골라 메뉴를 여세요</small></span></div>
-      <div class="sm-cats">
-        <button type="button" class="sm-cat-btn on" data-smcat="oc"><span>💗 커플 · 캐릭터</span><span>▸</span></button>
-        <button type="button" class="sm-cat-btn" data-smcat="board"><span>🗂️ 게시판 · 글/검색</span><span>▸</span></button>
-        <button type="button" class="sm-cat-btn" data-smcat="apps"><span>🧰 유틸 · 위젯</span><span>▸</span></button>
-        <button type="button" class="sm-cat-btn" data-smcat="sys"><span>⚙️ 설정</span><span>▸</span></button>
-      </div>
+      <div class="sm-cats" id="smCats"></div>
       <div class="sm-sub" id="smSub"></div>
       <div class="sm-foot">우클릭(모바일 길게 누르기)으로 빠른 메뉴 열기</div>
     </div>
@@ -460,6 +487,7 @@ function tryUnlock(pw){
     return false;
   }
   C.setUnlocked(true);
+  broadcastLockToFrames(true);
   updateEditLockUI();
   var cb=pendingUnlockCb;
   closeEditLockModal();
@@ -469,9 +497,15 @@ function tryUnlock(pw){
 }
 function lockNow(){
   C.setUnlocked(false);
+  broadcastLockToFrames(false);
   closeWin('secret-menu');
   updateEditLockUI();
   showBubble('편집 잠금 모드로 전환했어요.');
+}
+function broadcastLockToFrames(flag){
+  document.querySelectorAll('iframe.app-frame').forEach(function(fr){
+    try{ if(fr.contentWindow) fr.contentWindow.postMessage({type:'pudding:lockState',unlocked:!!flag},'*'); }catch(e){}
+  });
 }
 function requireUnlockDesktop(cb,msg){
   if(C.isUnlocked()) return true;
@@ -655,11 +689,40 @@ function minWin(key){
   w.classList.remove('focused');
 }
 
+/* Ordered Helpers for Desktop & Start Menu */
+function desktopAppsOrdered(){
+  var st=C.getState(), byKey={};
+  allApps().forEach(function(a){ if(a.desktop) byKey[a.key]=a; });
+  var out=[], seen={};
+  (st.desktopOrder||[]).forEach(function(k){
+    if(byKey[k] && !seen[k]){ seen[k]=1; out.push(byKey[k]); }
+  });
+  allApps().forEach(function(a){
+    if(a.desktop && !seen[a.key]){ seen[a.key]=1; out.push(a); }
+  });
+  return out;
+}
+function startCatOrderList(){
+  var st=C.getState();
+  return (Array.isArray(st.startCatOrder)&&st.startCatOrder.length)?st.startCatOrder.slice():C.DEFAULT_START_CAT_ORDER.slice();
+}
+function startAppsInCat(catId){
+  var st=C.getState(), byKey={};
+  allApps().forEach(function(a){ if(a.cat===catId) byKey[a.key]=a; });
+  var out=[], seen={};
+  (st.startOrder||[]).forEach(function(k){
+    if(byKey[k] && !seen[k]){ seen[k]=1; out.push(byKey[k]); }
+  });
+  allApps().forEach(function(a){
+    if(a.cat===catId && !seen[a.key]){ seen[a.key]=1; out.push(a); }
+  });
+  return out;
+}
+
 /* Render Desktop Icons & Start Menu */
 function renderDesktopIcons(){
   var nav=document.getElementById('desktopIcons'); nav.innerHTML='';
-  allApps().forEach(function(app){
-    if(!app.desktop) return;
+  desktopAppsOrdered().forEach(function(app){
     var b=document.createElement('button'); b.type='button'; b.className='dicon';
     var ic=document.createElement('span'); ic.className='ic';
     if(app.useSvg && app.svgKey && SVG_MAP[app.svgKey]) ic.innerHTML=SVG_MAP[app.svgKey];
@@ -676,11 +739,27 @@ function renderDesktopIcons(){
 }
 
 var startBtn=document.getElementById('startBtn'), startMenu=document.getElementById('startMenu'), smSub=document.getElementById('smSub');
-var activeSmCat='oc';
+var activeSmCat=startCatOrderList()[0]||'oc';
+function renderStartCats(){
+  var box=document.getElementById('smCats'); if(!box) return;
+  var cats=startCatOrderList();
+  if(cats.indexOf(activeSmCat)===-1) activeSmCat=cats[0]||'oc';
+  box.innerHTML='';
+  cats.forEach(function(cid){
+    var meta=C.START_CAT_META[cid]; if(!meta) return;
+    var b=document.createElement('button'); b.type='button';
+    b.className='sm-cat-btn'+(cid===activeSmCat?' on':'');
+    b.dataset.smcat=cid;
+    b.innerHTML='<span>'+meta.label+'</span><span>▸</span>';
+    b.addEventListener('mouseenter',function(){ activeSmCat=cid; renderStartSub(); });
+    b.addEventListener('click',function(e){ e.stopPropagation(); activeSmCat=cid; renderStartSub(); });
+    box.appendChild(b);
+  });
+}
 function renderStartSub(){
+  renderStartCats();
   smSub.innerHTML='';
-  document.querySelectorAll('.sm-cat-btn').forEach(function(b){ b.classList.toggle('on',b.dataset.smcat===activeSmCat); });
-  allApps().filter(function(a){ return a.cat===activeSmCat; }).forEach(function(a){
+  startAppsInCat(activeSmCat).forEach(function(a){
     var b=document.createElement('button'); b.type='button';
     b.textContent=(a.emoji||'📄')+'  '+a.title;
     b.addEventListener('click',function(){ openWin(a.key); });
@@ -693,10 +772,6 @@ function renderStartSub(){
     smSub.appendChild(sb);
   }
 }
-document.querySelectorAll('.sm-cat-btn').forEach(function(b){
-  b.addEventListener('mouseenter',function(){ activeSmCat=b.dataset.smcat; renderStartSub(); });
-  b.addEventListener('click',function(e){ e.stopPropagation(); activeSmCat=b.dataset.smcat; renderStartSub(); });
-});
 startBtn.addEventListener('click',function(e){
   e.stopPropagation();
   ctxMenu.classList.remove('open');
@@ -1093,6 +1168,148 @@ function startEditApp(app){
   renderAllAppsManager();
 }
 
+var activeAppsSubTab='edit';
+function switchAppsSubTab(target){
+  activeAppsSubTab=target;
+  document.querySelectorAll('#appsSubTabs button').forEach(function(b){ b.classList.toggle('on',b.dataset.apptab===target); });
+  document.querySelectorAll('#win-secret-menu [data-apppane]').forEach(function(p){
+    var m=(p.dataset.apppane===target); p.hidden=!m; p.style.display=m?'flex':'none';
+  });
+  if(target==='edit') renderAllAppsManager();
+  if(target==='desktop') renderDesktopOrderManager();
+  if(target==='start') renderStartOrderManager();
+}
+document.querySelectorAll('#appsSubTabs button').forEach(function(b){
+  b.addEventListener('click',function(){ switchAppsSubTab(b.dataset.apptab); });
+});
+
+function renderDesktopOrderManager(){
+  var box=document.getElementById('desktopOrderList'); if(!box) return;
+  var items=desktopAppsOrdered();
+  box.innerHTML='';
+  if(!items.length){
+    box.innerHTML='<div class="muted" style="padding:10px;border:1px dashed #555;text-align:center">바탕화면에 표시되는 아이콘이 없어요.</div>';
+    return;
+  }
+  items.forEach(function(app,idx){
+    var row=document.createElement('div'); row.className='custom-app-row';
+    var info=document.createElement('div'); info.className='info';
+    var bEl=document.createElement('b'); bEl.textContent=(idx+1)+'. '+(app.emoji||'📄')+' '+app.title;
+    var smEl=document.createElement('small'); smEl.textContent=app.url||'';
+    info.appendChild(bEl); info.appendChild(smEl);
+    var upB=document.createElement('button'); upB.type='button'; upB.className='mini-btn'; upB.textContent='▲'; upB.title='위로'; upB.disabled=(idx===0);
+    upB.addEventListener('click',function(){
+      if(idx<=0) return;
+      C.save(function(st){
+        var keys=desktopAppsOrdered().map(function(a){return a.key;});
+        var tmp=keys[idx-1]; keys[idx-1]=keys[idx]; keys[idx]=tmp;
+        st.desktopOrder=keys;
+      });
+      setSecretStatus('메인화면 아이콘 순서를 변경했어요.');
+    });
+    var dnB=document.createElement('button'); dnB.type='button'; dnB.className='mini-btn'; dnB.textContent='▼'; dnB.title='아래로'; dnB.disabled=(idx===items.length-1);
+    dnB.addEventListener('click',function(){
+      if(idx>=items.length-1) return;
+      C.save(function(st){
+        var keys=desktopAppsOrdered().map(function(a){return a.key;});
+        var tmp=keys[idx+1]; keys[idx+1]=keys[idx]; keys[idx]=tmp;
+        st.desktopOrder=keys;
+      });
+      setSecretStatus('메인화면 아이콘 순서를 변경했어요.');
+    });
+    row.appendChild(info); row.appendChild(upB); row.appendChild(dnB);
+    box.appendChild(row);
+  });
+}
+
+function renderStartOrderManager(){
+  var catBox=document.getElementById('startCatOrderList');
+  var sel=document.getElementById('startOrderCatSelect');
+  var itemBox=document.getElementById('startItemOrderList');
+  if(!catBox||!sel||!itemBox) return;
+
+  var cats=startCatOrderList();
+  catBox.innerHTML='';
+  cats.forEach(function(cid,idx){
+    var meta=C.START_CAT_META[cid]; if(!meta) return;
+    var row=document.createElement('div'); row.className='custom-app-row';
+    var info=document.createElement('div'); info.className='info';
+    var bEl=document.createElement('b'); bEl.textContent=(idx+1)+'. '+meta.label;
+    info.appendChild(bEl);
+    var upB=document.createElement('button'); upB.type='button'; upB.className='mini-btn'; upB.textContent='▲'; upB.disabled=(idx===0);
+    upB.addEventListener('click',function(){
+      if(idx<=0) return;
+      C.save(function(st){
+        var arr=startCatOrderList();
+        var tmp=arr[idx-1]; arr[idx-1]=arr[idx]; arr[idx]=tmp;
+        st.startCatOrder=arr;
+      });
+      setSecretStatus('시작 메뉴 카테고리 순서를 변경했어요.');
+    });
+    var dnB=document.createElement('button'); dnB.type='button'; dnB.className='mini-btn'; dnB.textContent='▼'; dnB.disabled=(idx===cats.length-1);
+    dnB.addEventListener('click',function(){
+      if(idx>=cats.length-1) return;
+      C.save(function(st){
+        var arr=startCatOrderList();
+        var tmp=arr[idx+1]; arr[idx+1]=arr[idx]; arr[idx]=tmp;
+        st.startCatOrder=arr;
+      });
+      setSecretStatus('시작 메뉴 카테고리 순서를 변경했어요.');
+    });
+    row.appendChild(info); row.appendChild(upB); row.appendChild(dnB);
+    catBox.appendChild(row);
+  });
+
+  var prevCat=sel.value;
+  sel.innerHTML='';
+  cats.forEach(function(cid){
+    var meta=C.START_CAT_META[cid]; if(!meta) return;
+    var o=document.createElement('option'); o.value=cid; o.textContent=meta.label;
+    if(cid===prevCat) o.selected=true;
+    sel.appendChild(o);
+  });
+  var chosenCat=sel.value||cats[0]||'oc';
+
+  var items=startAppsInCat(chosenCat);
+  itemBox.innerHTML='';
+  if(!items.length){
+    itemBox.innerHTML='<div class="muted" style="padding:10px;border:1px dashed #555;text-align:center">이 카테고리에 등록된 메뉴가 없어요.</div>';
+    return;
+  }
+  items.forEach(function(app,idx){
+    var row=document.createElement('div'); row.className='custom-app-row';
+    var info=document.createElement('div'); info.className='info';
+    var bEl=document.createElement('b'); bEl.textContent=(idx+1)+'. '+(app.emoji||'📄')+' '+app.title;
+    var smEl=document.createElement('small'); smEl.textContent=app.url||'';
+    info.appendChild(bEl); info.appendChild(smEl);
+    var upB=document.createElement('button'); upB.type='button'; upB.className='mini-btn'; upB.textContent='▲'; upB.disabled=(idx===0);
+    upB.addEventListener('click',function(){
+      if(idx<=0) return;
+      var kA=items[idx-1].key, kB=items[idx].key;
+      C.save(function(st){
+        var ord=(st.startOrder||[]).slice();
+        var iA=ord.indexOf(kA), iB=ord.indexOf(kB);
+        if(iA>-1 && iB>-1){ ord[iA]=kB; ord[iB]=kA; st.startOrder=ord; }
+      });
+      setSecretStatus('시작 메뉴 항목 순서를 변경했어요.');
+    });
+    var dnB=document.createElement('button'); dnB.type='button'; dnB.className='mini-btn'; dnB.textContent='▼'; dnB.disabled=(idx===items.length-1);
+    dnB.addEventListener('click',function(){
+      if(idx>=items.length-1) return;
+      var kA=items[idx].key, kB=items[idx+1].key;
+      C.save(function(st){
+        var ord=(st.startOrder||[]).slice();
+        var iA=ord.indexOf(kA), iB=ord.indexOf(kB);
+        if(iA>-1 && iB>-1){ ord[iA]=kB; ord[iB]=kA; st.startOrder=ord; }
+      });
+      setSecretStatus('시작 메뉴 항목 순서를 변경했어요.');
+    });
+    row.appendChild(info); row.appendChild(upB); row.appendChild(dnB);
+    itemBox.appendChild(row);
+  });
+}
+document.getElementById('startOrderCatSelect').addEventListener('change',renderStartOrderManager);
+
 function renderAllAppsManager(){
   var listEl=document.getElementById('allAppsManagerList'); if(!listEl) return;
   var items=allApps();
@@ -1101,7 +1318,7 @@ function renderAllAppsManager(){
     listEl.innerHTML='<div class="muted" style="padding:10px;border:1px dashed #555;text-align:center">표시할 아이콘이 없어요. 아래에서 추가하거나 기본 복원을 눌러보세요.</div>';
     return;
   }
-  items.forEach(function(app,idx){
+  items.forEach(function(app){
     var row=document.createElement('div'); row.className='custom-app-row';
     var info=document.createElement('div'); info.className='info';
     var bEl=document.createElement('b');
@@ -1110,16 +1327,6 @@ function renderAllAppsManager(){
     smEl.textContent=app.url||'';
     info.appendChild(bEl); info.appendChild(smEl);
 
-    var upB=document.createElement('button'); upB.type='button'; upB.className='mini-btn'; upB.textContent='▲'; upB.title='위로'; upB.disabled=(idx===0);
-    upB.addEventListener('click',function(){
-      if(idx<=0) return;
-      C.save(function(st){ var tmp=st.appsList[idx-1]; st.appsList[idx-1]=st.appsList[idx]; st.appsList[idx]=tmp; });
-    });
-    var dnB=document.createElement('button'); dnB.type='button'; dnB.className='mini-btn'; dnB.textContent='▼'; dnB.title='아래로'; dnB.disabled=(idx===items.length-1);
-    dnB.addEventListener('click',function(){
-      if(idx>=items.length-1) return;
-      C.save(function(st){ var tmp=st.appsList[idx+1]; st.appsList[idx+1]=st.appsList[idx]; st.appsList[idx]=tmp; });
-    });
     var codeB=document.createElement('button'); codeB.type='button'; codeB.className='mini-btn'; codeB.textContent='코드';
     codeB.addEventListener('click',function(){
       if(/^https?:\/\//i.test(app.url||'')){ setSecretStatus('외부 링크는 GitHub 파일로 편집할 수 없어요.',true); return; }
@@ -1136,7 +1343,11 @@ function renderAllAppsManager(){
     delB.addEventListener('click',function(){
       if(pendingDeleteAppKey===app.key){
         pendingDeleteAppKey=null;
-        if(C.save(function(st){ st.appsList=st.appsList.filter(function(x){return x.key!==app.key;}); })){
+        if(C.save(function(st){
+          st.appsList=st.appsList.filter(function(x){return x.key!==app.key;});
+          st.desktopOrder=(st.desktopOrder||[]).filter(function(k){return k!==app.key;});
+          st.startOrder=(st.startOrder||[]).filter(function(k){return k!==app.key;});
+        })){
           closeWin(app.key);
           if(document.getElementById('editAppKey').value===app.key) resetAppManagerForm();
           setSecretStatus('"'+app.title+'" 아이콘을 삭제했어요.');
@@ -1146,7 +1357,7 @@ function renderAllAppsManager(){
         renderAllAppsManager();
       }
     });
-    row.appendChild(info); row.appendChild(upB); row.appendChild(dnB); row.appendChild(codeB); row.appendChild(editB); row.appendChild(delB);
+    row.appendChild(info); row.appendChild(codeB); row.appendChild(editB); row.appendChild(delB);
     listEl.appendChild(row);
   });
 }
@@ -1160,12 +1371,14 @@ function switchSecretTab(target){
     renderGhConfigUI();
     if(!ghRepoFiles.length && getGhToken()) fetchGhRepoTree(true);
   }
-  if(target==='apps') renderAllAppsManager();
+  if(target==='apps') switchAppsSubTab(activeAppsSubTab);
   if(target==='lock') updateEditLockUI();
 }
 function refreshSecretUI(){
   renderGhConfigUI();
   renderAllAppsManager();
+  renderDesktopOrderManager();
+  renderStartOrderManager();
   updateEditLockUI();
   if(!ghRepoFiles.length && getGhToken()) fetchGhRepoTree(true);
 }
@@ -1255,7 +1468,12 @@ document.getElementById('restoreDefaultAppsBtn').addEventListener('click',functi
     C.cloneDefaultApps().forEach(function(defApp){
       if(!existingKeys[defApp.key]){ st.appsList.push(defApp); restored++; }
     });
-    if(restored===0) st.appsList=C.cloneDefaultApps();
+    if(restored===0){
+      st.appsList=C.cloneDefaultApps();
+      st.desktopOrder=st.appsList.filter(function(a){return a.desktop;}).map(function(a){return a.key;});
+      st.startOrder=st.appsList.map(function(a){return a.key;});
+      st.startCatOrder=C.DEFAULT_START_CAT_ORDER.slice();
+    }
   })){
     resetAppManagerForm();
     setSecretStatus('기본 아이콘을 복원하고 연동했어요.');
@@ -1319,6 +1537,9 @@ window.addEventListener('message',function(e){
   if(d.type==='pudding:open' && d.key) openWin(d.key,d.params||null);
   else if(d.type==='pudding:toast' && d.text) showBubble(d.text);
   else if(d.type==='pudding:requestUnlock') openEditLockModal(d.msg||'편집하려면 비밀번호를 입력해 주세요.');
+  else if(d.type==='pudding:queryLock'){
+    try{ if(e.source) e.source.postMessage({type:'pudding:lockState',unlocked:C.isUnlocked()},'*'); }catch(err){}
+  }
   else if(d.type==='pudding:mutated'){ C.reloadFromLocal(); scheduleCloudPush(); }
 });
 
