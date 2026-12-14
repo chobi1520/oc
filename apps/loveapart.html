@@ -62,6 +62,23 @@ body {
   min-height: 30px;
   font-size: 11.5px;
 }
+.la-saved-bar {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+.la-saved-bar select {
+  flex: 1;
+  min-width: 0;
+  min-height: 30px;
+  padding: 4px 8px;
+  font-size: 12px;
+}
+.la-saved-bar .mini-btn {
+  min-width: 30px;
+  min-height: 30px;
+  font-size: 11.5px;
+}
 .month-tabs-wrap {
   display: flex;
   align-items: center;
@@ -166,6 +183,14 @@ body {
 }
 .search-nav button:hover {
   background: #333;
+}
+.la-status-bar {
+  font-size: 11.5px;
+  color: var(--accent2);
+  min-height: 16px;
+}
+.la-status-bar.err {
+  color: #ff9d8a;
 }
 
 /* 대화 본문 */
@@ -414,13 +439,22 @@ mark.highlight.active {
 <body>
 <header class="la-header">
   <div class="la-top">
-    <div class="la-title" id="roomTitle">🏠</div>
+    <div class="la-title" id="roomTitle">🏠 러브아파트 <small>(2)</small></div>
     <div class="la-ctrls">
       <input type="file" id="fileInput" accept=".html,.txt" style="display:none">
-      <button type="button" class="btn" id="btnOpenFile" title="대화 파일 열기">📂 열기</button>
+      <button type="button" class="btn primary" id="btnOpenFile" title="파일 선택 후 외부 저장소에 업로드·저장">☁️ 업로드·저장</button>
       <button type="button" class="btn" id="btnSettingsToggle" title="캐릭터 설정 보기">📝 설정</button>
       <button type="button" class="btn" id="btnToggle" title="내 말풍선 기준 인물 변경">시점: <span id="currentMe">사이하라</span></button>
     </div>
+  </div>
+
+  <!-- 저장소에 업로드된 러브아파트 대화 파일 목록 -->
+  <div class="la-saved-bar">
+    <select class="field" id="savedFilesSelect" aria-label="저장소 대화 파일 선택">
+      <option value="">☁️ 저장된 대화 파일 불러오기…</option>
+    </select>
+    <button type="button" class="mini-btn" id="btnReloadSaved" title="저장소에서 다시 불러오기">↻</button>
+    <button type="button" class="mini-btn" id="btnDeleteSaved" title="선택한 저장 목록 삭제">✕</button>
   </div>
 
   <div class="month-tabs-wrap">
@@ -442,13 +476,14 @@ mark.highlight.active {
       </div>
     </div>
   </div>
+  <div class="la-status-bar" id="laStatus" hidden></div>
 </header>
 
 <div class="chat-wrap" id="chatApp">
   <main class="chat-body" id="chatBody">
     <div class="drop-guide" id="dropGuide">
-      <span style="font-size:28px">📥</span>
-      <p><strong>러브아파트 txt</strong> 파일을<br>여기로 끌어다 놓거나,<br>상단의 <strong>[📂 열기]</strong> 버튼을 눌러주세요.</p>
+      <span style="font-size:28px">☁️</span>
+      <p><strong>러브아파트 txt</strong> 파일을 끌어다 놓거나<br>상단의 <strong>[☁️ 업로드·저장]</strong>을 누르면<br>외부 저장소에 자동 업로드되고 어느 기기에서든 불러올 수 있어요.</p>
     </div>
   </main>
 
@@ -483,6 +518,7 @@ window.addEventListener('DOMContentLoaded',function(){
 "use strict";
 var C=window.PuddingCore;
 var LA_CACHE_KEY='puding_loveapart_chat_v1';
+var LA_LAST_FILE_KEY='puding_loveapart_last_id_v1';
 
 var DEFAULT_CHAT_DATA="";
 
@@ -528,11 +564,16 @@ var parsedData=[];
 var meSender="사이하라 슈이치";
 var selectedMonth="all";
 var currentSettingsCategory="전체";
+var selectedArchiveId='';
+var loadedArchiveId='';
+var pendingUploadFile=null;
+var pendingDeleteConfirm=false;
 
 var chatApp=document.getElementById('chatApp');
 var chatBody=document.getElementById('chatBody');
 var dropGuide=document.getElementById('dropGuide');
 var fileInput=document.getElementById('fileInput');
+var savedFilesSelect=document.getElementById('savedFilesSelect');
 var dateSelect=document.getElementById('dateSelect');
 var monthTabsContainer=document.getElementById('monthTabs');
 var btnTabLeft=document.getElementById('btnTabLeft');
@@ -541,12 +582,20 @@ var btnToggle=document.getElementById('btnToggle');
 var currentMeSpan=document.getElementById('currentMe');
 var btnScrollTop=document.getElementById('btnScrollTop');
 var btnScrollBottom=document.getElementById('btnScrollBottom');
+var laStatusEl=document.getElementById('laStatus');
 
 var settingsModal=document.getElementById('settingsModal');
 var btnSettingsToggle=document.getElementById('btnSettingsToggle');
 var btnCloseSettings=document.getElementById('btnCloseSettings');
 var settingsSearchInput=document.getElementById('settingsSearchInput');
 var settingsDisplay=document.getElementById('settingsDisplay');
+
+function setLaStatus(msg,isErr){
+  if(!msg){ laStatusEl.hidden=true; laStatusEl.textContent=''; return; }
+  laStatusEl.hidden=false;
+  laStatusEl.textContent=msg;
+  laStatusEl.className='la-status-bar'+(isErr?' err':'');
+}
 
 function escapeHtml(text){
   return String(text||'')
@@ -620,30 +669,172 @@ monthTabsContainer.addEventListener('wheel',function(e){
 btnTabLeft.addEventListener('click',function(){ monthTabsContainer.scrollBy({left:-140,behavior:'smooth'}); });
 btnTabRight.addEventListener('click',function(){ monthTabsContainer.scrollBy({left:140,behavior:'smooth'}); });
 
+/* ===== 외부 저장소 업로드 & 불러오기 ===== */
+function extractRawChat(content){
+  content=String(content||'');
+  if(content.indexOf('const rawData = `')>-1){
+    var match=content.match(/const\s+rawData\s*=\s*`([\s\S]*?)`;/);
+    if(match) return match[1];
+  }
+  return content;
+}
+
+function handleUploadAndDisplay(file){
+  if(!file) return;
+  // 먼저 화면에 즉시 표시
+  var reader=new FileReader();
+  reader.onload=function(e){
+    var content=extractRawChat(e.target.result||'');
+    try{ localStorage.setItem(LA_CACHE_KEY,content); }catch(err){}
+    processChatText(content);
+  };
+  reader.readAsText(file,'utf-8');
+
+  if(!C.isUnlocked()){
+    pendingUploadFile=file;
+    setLaStatus('🔒 비밀번호를 입력하면 "'+file.name+'" 파일을 외부 저장소에 업로드합니다.',true);
+    C.requireUnlock('대화 파일을 저장소에 업로드하려면 편집 비밀번호를 입력해 주세요.');
+    return;
+  }
+  pendingUploadFile=null;
+  var openBtn=document.getElementById('btnOpenFile');
+  openBtn.disabled=true; openBtn.textContent='업로드 중…';
+  setLaStatus('☁️ "'+file.name+'" 파일을 외부 저장소에 업로드하는 중…');
+
+  C.uploadTextFileToStorage(file,'loveapart').then(function(res){
+    openBtn.disabled=false; openBtn.textContent='☁️ 업로드·저장';
+    var newId='la_'+Date.now();
+    var now=new Date();
+    var dateStr=now.getFullYear()+'-'+C.pad(now.getMonth()+1)+'-'+C.pad(now.getDate());
+    C.save(function(st){
+      if(!Array.isArray(st.loveapartFiles)) st.loveapartFiles=[];
+      st.loveapartFiles.unshift({
+        id:newId,
+        name:file.name,
+        url:res.url,
+        storage:res.storage||'supabase',
+        date:dateStr
+      });
+    });
+    selectedArchiveId=newId;
+    loadedArchiveId=newId;
+    try{ localStorage.setItem(LA_LAST_FILE_KEY,newId); }catch(err){}
+    if(C.isInDesktop()){
+      try{ window.parent.postMessage({type:'pudding:pushNow'},'*'); }catch(err){}
+    }
+    setLaStatus('✅ "'+file.name+'" 저장소 업로드 완료! 어느 기기에서든 불러올 수 있어요.');
+    C.toast('러브아파트 대화 파일을 저장소에 업로드했어요.');
+  }).catch(function(err){
+    openBtn.disabled=false; openBtn.textContent='☁️ 업로드·저장';
+    setLaStatus(err.message||'외부 저장소 업로드에 실패했어요.',true);
+  });
+}
+
+function loadArchiveFromStorage(entry,silent){
+  if(!entry||!entry.url) return;
+  selectedArchiveId=entry.id;
+  try{ localStorage.setItem(LA_LAST_FILE_KEY,entry.id); }catch(err){}
+  if(!silent) setLaStatus('☁️ 저장소에서 "'+entry.name+'" 불러오는 중…');
+  C.fetchTextFromUrl(entry.url).then(function(raw){
+    var content=extractRawChat(raw);
+    loadedArchiveId=entry.id;
+    try{ localStorage.setItem(LA_CACHE_KEY,content); }catch(err){}
+    processChatText(content);
+    if(!silent) setLaStatus('✅ "'+entry.name+'" 불러오기 완료!');
+    else setLaStatus('');
+  }).catch(function(err){
+    setLaStatus('불러오기 실패: '+(err.message||err),true);
+  });
+}
+
+function renderSavedFilesList(st){
+  var list=(st&&Array.isArray(st.loveapartFiles))?st.loveapartFiles:[];
+  var prev=selectedArchiveId||savedFilesSelect.value;
+  savedFilesSelect.innerHTML='';
+  if(!list.length){
+    var emp=document.createElement('option');
+    emp.value=''; emp.textContent='☁️ 저장소에 올린 대화 파일이 없어요';
+    savedFilesSelect.appendChild(emp);
+    return;
+  }
+  list.forEach(function(item){
+    var o=document.createElement('option');
+    o.value=item.id;
+    o.textContent='📄 '+item.name+(item.date?(' ('+item.date+')'):'');
+    if(item.id===prev) o.selected=true;
+    savedFilesSelect.appendChild(o);
+  });
+  if(!selectedArchiveId && list.length){
+    var lastId='';
+    try{ lastId=localStorage.getItem(LA_LAST_FILE_KEY)||''; }catch(e){}
+    var target=list.filter(function(x){return x.id===lastId;})[0]||list[0];
+    selectedArchiveId=target.id;
+    savedFilesSelect.value=target.id;
+    if(loadedArchiveId!==target.id){
+      loadArchiveFromStorage(target,true);
+    }
+  }
+}
+
+savedFilesSelect.addEventListener('change',function(){
+  pendingDeleteConfirm=false;
+  document.getElementById('btnDeleteSaved').textContent='✕';
+  var id=this.value;
+  var list=C.getState().loveapartFiles||[];
+  var found=list.filter(function(x){return x.id===id;})[0];
+  if(found) loadArchiveFromStorage(found,false);
+});
+
+document.getElementById('btnReloadSaved').addEventListener('click',function(){
+  var id=savedFilesSelect.value;
+  var list=C.getState().loveapartFiles||[];
+  var found=list.filter(function(x){return x.id===id;})[0];
+  if(!found){ setLaStatus('불러올 저장 파일이 없어요.',true); return; }
+  loadArchiveFromStorage(found,false);
+});
+
+document.getElementById('btnDeleteSaved').addEventListener('click',function(){
+  var id=savedFilesSelect.value;
+  if(!id) return;
+  if(!C.isUnlocked()){
+    C.requireUnlock('저장 목록을 삭제하려면 편집 비밀번호를 입력해 주세요.');
+    return;
+  }
+  var delBtn=this;
+  if(!pendingDeleteConfirm){
+    pendingDeleteConfirm=true;
+    delBtn.textContent='삭제?';
+    return;
+  }
+  pendingDeleteConfirm=false;
+  delBtn.textContent='✕';
+  C.save(function(st){
+    st.loveapartFiles=(st.loveapartFiles||[]).filter(function(x){return x.id!==id;});
+  });
+  selectedArchiveId='';
+  loadedArchiveId='';
+  setLaStatus('저장 목록에서 삭제했어요.');
+  C.toast('저장 목록에서 삭제했어요.');
+});
+
 fileInput.addEventListener('change',function(e){
   var file=e.target.files&&e.target.files[0];
-  if(file) readFile(file);
+  if(file) handleUploadAndDisplay(file);
+  fileInput.value='';
 });
 chatApp.addEventListener('dragover',function(e){ e.preventDefault(); e.stopPropagation(); });
 chatApp.addEventListener('drop',function(e){
   e.preventDefault(); e.stopPropagation();
-  if(e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0]) readFile(e.dataTransfer.files[0]);
+  if(e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0]) handleUploadAndDisplay(e.dataTransfer.files[0]);
 });
 
-function readFile(file){
-  var reader=new FileReader();
-  reader.onload=function(e){
-    var content=e.target.result||'';
-    if(content.indexOf('const rawData = `')>-1){
-      var match=content.match(/const\s+rawData\s*=\s*`([\s\S]*?)`;/);
-      if(match) content=match[1];
-    }
-    try{ localStorage.setItem(LA_CACHE_KEY,content); }catch(err){}
-    processChatText(content);
-    C.toast('러브아파트 대화 파일을 불러왔어요.');
-  };
-  reader.readAsText(file,'utf-8');
-}
+C.onLockChange(function(ok){
+  if(ok && pendingUploadFile){
+    var f=pendingUploadFile;
+    pendingUploadFile=null;
+    handleUploadAndDisplay(f);
+  }
+});
 
 function processChatText(text){
   parseChatText(text);
@@ -898,6 +1089,8 @@ searchInput.addEventListener('keydown',function(e){
     else btnNext.click();
   }
 });
+
+C.subscribe(renderSavedFilesList);
 
 var cachedChat='';
 try{ cachedChat=localStorage.getItem(LA_CACHE_KEY)||''; }catch(e){}
