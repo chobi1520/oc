@@ -442,7 +442,7 @@ mark.highlight.active {
     <div class="la-title" id="roomTitle">🏠 러브아파트 <small>(2)</small></div>
     <div class="la-ctrls">
       <input type="file" id="fileInput" accept=".html,.txt" style="display:none">
-      <button type="button" class="btn primary" id="btnOpenFile" title="파일 선택 후 외부 저장소에 업로드·저장">☁️ 업로드·저장</button>
+      <button type="button" class="btn primary" id="btnOpenFile" title="파일 선택 후 구글 드라이브에 자동 업로드">📤 업로드</button>
       <button type="button" class="btn" id="btnSettingsToggle" title="캐릭터 설정 보기">📝 설정</button>
       <button type="button" class="btn" id="btnToggle" title="내 말풍선 기준 인물 변경">시점: <span id="currentMe">사이하라</span></button>
     </div>
@@ -451,9 +451,9 @@ mark.highlight.active {
   <!-- 저장소에 업로드된 러브아파트 대화 파일 목록 -->
   <div class="la-saved-bar">
     <select class="field" id="savedFilesSelect" aria-label="저장소 대화 파일 선택">
-      <option value="">☁️ 저장된 대화 파일 불러오기…</option>
+      <option value="">☁️ 저장된 대화 파일 선택…</option>
     </select>
-    <button type="button" class="mini-btn" id="btnReloadSaved" title="저장소에서 다시 불러오기">↻</button>
+    <button type="button" class="btn" id="btnReloadSaved" style="padding:4px 9px;min-height:30px;font-size:11.5px;flex-shrink:0" title="저장소에서 선택한 파일 불러오기">📥 불러오기</button>
     <button type="button" class="mini-btn" id="btnDeleteSaved" title="선택한 저장 목록 삭제">✕</button>
   </div>
 
@@ -483,7 +483,7 @@ mark.highlight.active {
   <main class="chat-body" id="chatBody">
     <div class="drop-guide" id="dropGuide">
       <span style="font-size:28px">☁️</span>
-      <p><strong>러브아파트 txt</strong> 파일을 끌어다 놓거나<br>상단의 <strong>[☁️ 업로드·저장]</strong>을 누르면<br>외부 저장소에 자동 업로드되고 어느 기기에서든 불러올 수 있어요.</p>
+      <p><strong>러브아파트 txt</strong> 파일을 끌어다 놓거나<br>상단의 <strong>[📤 업로드]</strong>를 누르면<br>구글 드라이브 저장소에 자동 업로드되고 <strong>[📥 불러오기]</strong>로 언제든 열 수 있어요.</p>
     </div>
   </main>
 
@@ -519,6 +519,59 @@ window.addEventListener('DOMContentLoaded',function(){
 var C=window.PuddingCore;
 var LA_CACHE_KEY='puding_loveapart_chat_v1';
 var LA_LAST_FILE_KEY='puding_loveapart_last_id_v1';
+var LA_FILES_LOCAL_KEY='puding_loveapart_files_local_v1';
+var LA_GAS_URL='https://script.google.com/macros/s/AKfycbwSjRZTDTuG3rizegSotk-XZHGFqVpacIJ1XfHHIXIkajRfZYgSKg6ubI6cJfBAghVG/exec';
+
+function bytesToBase64Local(bytes){
+  var bin='', chunk=0x8000;
+  for(var i=0;i<bytes.length;i+=chunk) bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+chunk));
+  return btoa(bin);
+}
+function uploadDirectToGas(file){
+  return new Promise(function(resolve,reject){
+    var rd=new FileReader();
+    rd.onload=function(){
+      var b64=bytesToBase64Local(new Uint8Array(rd.result));
+      var isHtml=/\.html?$/i.test(file.name);
+      fetch(LA_GAS_URL,{
+        method:'POST',
+        headers:{'Content-Type':'text/plain;charset=utf-8'},
+        body:JSON.stringify({action:'upload',folder:'loveapart',name:file.name,mimeType:isHtml?'text/html':'text/plain',data:b64})
+      })
+      .then(function(r){ return r.text(); })
+      .then(function(txt){
+        var res=JSON.parse(txt);
+        if(!res||!res.ok||!res.fileId) throw new Error((res&&res.error)||'Google Drive 업로드 실패');
+        resolve({url:'gas://'+encodeURIComponent(res.fileId),fileId:res.fileId,storage:'gdrive',name:file.name});
+      })
+      .catch(reject);
+    };
+    rd.onerror=function(){ reject(new Error('파일을 읽지 못했습니다.')); };
+    rd.readAsArrayBuffer(file);
+  });
+}
+function fetchDirectFromGas(url){
+  var target=String(url||'').trim();
+  if(target.indexOf('gas://')===0){
+    var fid=decodeURIComponent(target.slice(6));
+    var sep=LA_GAS_URL.indexOf('?')>-1?'&':'?';
+    return fetch(LA_GAS_URL+sep+'action=get&id='+encodeURIComponent(fid)+'&_t='+Date.now(),{cache:'no-store'})
+      .then(function(r){ return r.text(); })
+      .then(function(txt){
+        var res=JSON.parse(txt);
+        if(!res||!res.ok) throw new Error((res&&res.error)||'Google Drive에서 불러오지 못했습니다.');
+        return String(res.content||'');
+      });
+  }
+  if(C && typeof C.fetchTextFromUrl==='function') return C.fetchTextFromUrl(target);
+  return fetch(target,{cache:'no-store'}).then(function(r){ if(!r.ok) throw new Error('불러오기 오류 '+r.status); return r.text(); });
+}
+function readLocalFilesBackup(){
+  try{ var arr=JSON.parse(localStorage.getItem(LA_FILES_LOCAL_KEY)||'[]'); return Array.isArray(arr)?arr:[]; }catch(e){ return []; }
+}
+function writeLocalFilesBackup(arr){
+  try{ localStorage.setItem(LA_FILES_LOCAL_KEY,JSON.stringify(arr||[])); }catch(e){}
+}
 
 var DEFAULT_CHAT_DATA="";
 
@@ -701,20 +754,24 @@ function handleUploadAndDisplay(file){
   openBtn.disabled=true; openBtn.textContent='업로드 중…';
   setLaStatus('☁️ "'+file.name+'" 파일을 외부 저장소에 업로드하는 중…');
 
-  C.uploadTextFileToStorage(file,'loveapart').then(function(res){
-    openBtn.disabled=false; openBtn.textContent='☁️ 업로드·저장';
+  uploadDirectToGas(file).then(function(res){
+    openBtn.disabled=false; openBtn.textContent='📤 업로드';
     var newId='la_'+Date.now();
     var now=new Date();
     var dateStr=now.getFullYear()+'-'+C.pad(now.getMonth()+1)+'-'+C.pad(now.getDate());
+    var newEntry={
+      id:newId,
+      name:file.name,
+      url:res.url,
+      storage:'gdrive',
+      date:dateStr
+    };
+    var localList=readLocalFilesBackup().filter(function(x){return x.id!==newId;});
+    localList.unshift(newEntry);
+    writeLocalFilesBackup(localList);
     C.save(function(st){
       if(!Array.isArray(st.loveapartFiles)) st.loveapartFiles=[];
-      st.loveapartFiles.unshift({
-        id:newId,
-        name:file.name,
-        url:res.url,
-        storage:res.storage||'supabase',
-        date:dateStr
-      });
+      st.loveapartFiles.unshift(newEntry);
     });
     selectedArchiveId=newId;
     loadedArchiveId=newId;
@@ -725,7 +782,7 @@ function handleUploadAndDisplay(file){
     setLaStatus('✅ "'+file.name+'" 저장소 업로드 완료! 어느 기기에서든 불러올 수 있어요.');
     C.toast('러브아파트 대화 파일을 저장소에 업로드했어요.');
   }).catch(function(err){
-    openBtn.disabled=false; openBtn.textContent='☁️ 업로드·저장';
+    openBtn.disabled=false; openBtn.textContent='📤 업로드';
     setLaStatus(err.message||'외부 저장소 업로드에 실패했어요.',true);
   });
 }
@@ -735,7 +792,7 @@ function loadArchiveFromStorage(entry,silent){
   selectedArchiveId=entry.id;
   try{ localStorage.setItem(LA_LAST_FILE_KEY,entry.id); }catch(err){}
   if(!silent) setLaStatus('☁️ 저장소에서 "'+entry.name+'" 불러오는 중…');
-  C.fetchTextFromUrl(entry.url).then(function(raw){
+  fetchDirectFromGas(entry.url).then(function(raw){
     var content=extractRawChat(raw);
     loadedArchiveId=entry.id;
     try{ localStorage.setItem(LA_CACHE_KEY,content); }catch(err){}
@@ -748,7 +805,8 @@ function loadArchiveFromStorage(entry,silent){
 }
 
 function renderSavedFilesList(st){
-  var list=(st&&Array.isArray(st.loveapartFiles))?st.loveapartFiles:[];
+  var stateList=(st&&Array.isArray(st.loveapartFiles))?st.loveapartFiles:[];
+  var list=stateList.length?stateList:readLocalFilesBackup();
   var prev=selectedArchiveId||savedFilesSelect.value;
   savedFilesSelect.innerHTML='';
   if(!list.length){
@@ -780,14 +838,14 @@ savedFilesSelect.addEventListener('change',function(){
   pendingDeleteConfirm=false;
   document.getElementById('btnDeleteSaved').textContent='✕';
   var id=this.value;
-  var list=C.getState().loveapartFiles||[];
+  var stL=C.getState().loveapartFiles||[]; var list=stL.length?stL:readLocalFilesBackup();
   var found=list.filter(function(x){return x.id===id;})[0];
   if(found) loadArchiveFromStorage(found,false);
 });
 
 document.getElementById('btnReloadSaved').addEventListener('click',function(){
   var id=savedFilesSelect.value;
-  var list=C.getState().loveapartFiles||[];
+  var stL=C.getState().loveapartFiles||[]; var list=stL.length?stL:readLocalFilesBackup();
   var found=list.filter(function(x){return x.id===id;})[0];
   if(!found){ setLaStatus('불러올 저장 파일이 없어요.',true); return; }
   loadArchiveFromStorage(found,false);
@@ -808,6 +866,7 @@ document.getElementById('btnDeleteSaved').addEventListener('click',function(){
   }
   pendingDeleteConfirm=false;
   delBtn.textContent='✕';
+  writeLocalFilesBackup(readLocalFilesBackup().filter(function(x){return x.id!==id;}));
   C.save(function(st){
     st.loveapartFiles=(st.loveapartFiles||[]).filter(function(x){return x.id!==id;});
   });
