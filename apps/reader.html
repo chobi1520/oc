@@ -132,6 +132,7 @@ function renderEditForm(box,st,p){
           } else {
             item.cat=catSel.value;
             item.secret=(secSel.value==='1');
+            item.pinned=(catSel.value==='공지');
           }
         });
       });
