@@ -6,6 +6,7 @@ var SB_URL='https://olcwtysrnosgkilvwxii.supabase.co';
 var SB_KEY='sb_publishable_9pNiHlo3l31uoOjKiFkvTA_qFrPZFm_';
 var STORAGE_KEY='puding_desktop_sync_v15';
 var LEGACY_KEY='puding_desktop_sync_v14';
+var LOCAL_THEME_KEY='puding_local_theme_v1';
 var EDIT_SESSION_KEY='puding_edit_unlocked_v1';
 var DEFAULT_EDIT_PASSWORD='puding';
 
@@ -52,6 +53,14 @@ var DEFAULT_APPS=[
 function cloneDefaultApps(){
   return DEFAULT_APPS.map(function(a){ return Object.assign({},a); });
 }
+function cloneDefaultBoardCats(){
+  return POST_CATS.map(function(c){ return Object.assign({},c); });
+}
+function defaultStartCatNames(){
+  var obj={};
+  DEFAULT_START_CAT_ORDER.forEach(function(cid){ obj[cid]=START_CAT_META[cid].label; });
+  return obj;
+}
 
 function normalizeAppEntry(a,idx){
   if(!a||typeof a!=='object') return null;
@@ -72,6 +81,22 @@ function normalizeAppEntry(a,idx){
     svgKey:String(a.svgKey||''),
     useSvg:!!(a.svgKey && a.useSvg!==false)
   };
+}
+
+function normalizeBoardCats(arr){
+  var seen={}, out=[];
+  (arr||[]).forEach(function(c){
+    if(!c) return;
+    var name=typeof c==='string'?c.trim():String(c.name||'').trim();
+    if(!name||seen[name]) return;
+    seen[name]=1;
+    out.push({
+      name:name,
+      icon:(typeof c==='object'&&c.icon)?String(c.icon).trim():'📁',
+      desc:(typeof c==='object'&&typeof c.desc==='string')?c.desc.trim():''
+    });
+  });
+  return out.length?out:cloneDefaultBoardCats();
 }
 
 function dedupeStrings(arr){
@@ -99,7 +124,7 @@ function defaultState(){
   var apps=cloneDefaultApps();
   return {
     app:'puding-desktop',
-    v:17,
+    v:18,
     updatedAt:0,
     characters:[
       {id:'c1',name:'캐릭터 1',role:'',age:'',height:'',personality:'',likes:'',relation:'',profile:'',emoji:'🌸',color:'#e8a2b4',img:''},
@@ -127,6 +152,7 @@ function defaultState(){
       {id:6,place:'gallery',title:'벚꽃 아래 두 사람',cat:'그림',galCat:'갤러리/BICOO',type:'그림',date:'2026-12-12',pinned:false,secret:false,tags:['그림','커플'],color:'#e8a2b4',alpha:100,img:'',body:'벚꽃이 흩날리는 길에서 나란히 걷는 두 사람.'},
       {id:10,place:'board',title:'둘만의 비밀 메모',cat:'일상',type:'글',date:'2026-12-10',pinned:false,secret:true,tags:['비밀'],color:'#b9b9a8',body:'비밀번호 힌트는 블로그 주인 이름(푸딩)이에요.'}
     ],
+    boardCats:cloneDefaultBoardCats(),
     galleryCats:DEFAULT_GALLERY_CATS.slice(),
     todos:[
       {t:'전산회계 분개 30문제',done:false},
@@ -139,6 +165,7 @@ function defaultState(){
     appsList:apps,
     desktopOrder:apps.filter(function(a){return a.desktop;}).map(function(a){return a.key;}),
     startCatOrder:DEFAULT_START_CAT_ORDER.slice(),
+    startCatNames:defaultStartCatNames(),
     startOrder:apps.map(function(a){return a.key;})
   };
 }
@@ -162,6 +189,20 @@ function normalizeState(raw){
   if(Array.isArray(raw.blogPosts)&&raw.blogPosts.length) out.blogPosts=raw.blogPosts;
   if(Array.isArray(raw.todos)) out.todos=raw.todos;
 
+  // Board categories
+  if(Array.isArray(raw.boardCats)&&raw.boardCats.length){
+    out.boardCats=normalizeBoardCats(raw.boardCats);
+  } else {
+    var bCats=cloneDefaultBoardCats();
+    out.blogPosts.forEach(function(p){
+      if(isBoardPost(p) && p.cat && !bCats.some(function(c){return c.name===p.cat;})){
+        bCats.push({name:String(p.cat).trim(),icon:'📁',desc:''});
+      }
+    });
+    out.boardCats=normalizeBoardCats(bCats);
+  }
+
+  // Gallery categories
   var gCats=[];
   if(Array.isArray(raw.galleryCats)){
     gCats=dedupeStrings(raw.galleryCats);
@@ -219,6 +260,15 @@ function normalizeState(raw){
   out.startOrder=syncOrderList(Array.isArray(raw.startOrder)?raw.startOrder:allKeys,allKeys);
   out.startCatOrder=syncOrderList(Array.isArray(raw.startCatOrder)?raw.startCatOrder:DEFAULT_START_CAT_ORDER,DEFAULT_START_CAT_ORDER);
 
+  var names=defaultStartCatNames();
+  if(raw.startCatNames && typeof raw.startCatNames==='object'){
+    DEFAULT_START_CAT_ORDER.forEach(function(cid){
+      var v=String(raw.startCatNames[cid]||'').trim();
+      if(v) names[cid]=v;
+    });
+  }
+  out.startCatNames=names;
+
   return out;
 }
 
@@ -246,6 +296,23 @@ function writeEnvelope(data,dirtyFlag){
   return norm;
 }
 
+/* Local Theme Storage (No Edit Permission Required) */
+function getLocalTheme(){
+  try{
+    var raw=localStorage.getItem(LOCAL_THEME_KEY);
+    if(!raw) return null;
+    var parsed=JSON.parse(raw);
+    if(parsed && typeof parsed==='object') return Object.assign({},THEME_PRESETS.pudding,parsed);
+  }catch(e){}
+  return null;
+}
+
+function getEffectiveTheme(){
+  var lt=getLocalTheme();
+  if(lt) return lt;
+  return Object.assign({},THEME_PRESETS.pudding,(state&&state.themeState)||{});
+}
+
 var bus=null;
 try{
   if(typeof BroadcastChannel!=='undefined') bus=new BroadcastChannel('pudding_desktop_bus');
@@ -257,7 +324,7 @@ var lockMemory=null;
 var state=readEnvelope().data;
 
 function applyThemeVars(t){
-  t=Object.assign({},THEME_PRESETS.pudding,t||{});
+  t=Object.assign({},THEME_PRESETS.pudding,t||getEffectiveTheme());
   var r=document.documentElement.style;
   r.setProperty('--wall',t.wall);
   r.setProperty('--wall2',t.wall2||t.wall);
@@ -270,8 +337,26 @@ function applyThemeVars(t){
 }
 
 function notifyAll(){
-  applyThemeVars(state.themeState);
+  applyThemeVars(getEffectiveTheme());
   listeners.forEach(function(fn){ try{ fn(state); }catch(e){ console.warn(e); } });
+}
+
+function saveLocalTheme(mutatorOrObj){
+  var cur=getEffectiveTheme();
+  var next=Object.assign({},cur);
+  if(typeof mutatorOrObj==='function') mutatorOrObj(next);
+  else if(mutatorOrObj && typeof mutatorOrObj==='object') next=Object.assign({},THEME_PRESETS.pudding,mutatorOrObj);
+  try{ localStorage.setItem(LOCAL_THEME_KEY,JSON.stringify(next)); }catch(e){}
+  notifyAll();
+  try{ if(bus) bus.postMessage({type:'pudding:theme'}); }catch(e){}
+  if(isInDesktop()){
+    try{ window.parent.postMessage({type:'pudding:theme'},'*'); }catch(e){}
+  }
+  return next;
+}
+
+function resetLocalTheme(){
+  return saveLocalTheme(Object.assign({},THEME_PRESETS.pudding));
 }
 
 function notifyLockChange(flag){
@@ -349,16 +434,19 @@ if(bus){
   bus.onmessage=function(ev){
     var d=ev&&ev.data;
     if(d && d.type==='pudding:lockState'){ setUnlocked(!!d.unlocked); return; }
+    if(d && d.type==='pudding:theme'){ notifyAll(); return; }
     reloadFromLocal();
   };
 }
 window.addEventListener('storage',function(e){
   if(e.key===STORAGE_KEY) reloadFromLocal();
+  else if(e.key===LOCAL_THEME_KEY) notifyAll();
 });
 window.addEventListener('message',function(e){
   var d=e&&e.data;
   if(!d||typeof d!=='object') return;
   if(d.type==='pudding:lockState'){ setUnlocked(!!d.unlocked); return; }
+  if(d.type==='pudding:theme'){ notifyAll(); return; }
   if(d.type==='pudding:sync' || d.type==='pudding:state') reloadFromLocal();
 });
 if(isInDesktop()){
@@ -469,13 +557,22 @@ function sortedPosts(st){
     return a.date<b.date?1:a.date>b.date?-1:b.id-a.id;
   });
 }
+function getBoardCats(st){
+  return (st&&Array.isArray(st.boardCats)&&st.boardCats.length)?st.boardCats:cloneDefaultBoardCats();
+}
+function getStartCatLabel(st,cid){
+  var custom=(st&&st.startCatNames&&st.startCatNames[cid])?String(st.startCatNames[cid]).trim():'';
+  if(custom) return custom;
+  return (START_CAT_META[cid]&&START_CAT_META[cid].label)||cid;
+}
 
-applyThemeVars(state.themeState);
+applyThemeVars(getEffectiveTheme());
 
 global.PuddingCore={
   SB_URL:SB_URL,
   SB_KEY:SB_KEY,
   STORAGE_KEY:STORAGE_KEY,
+  LOCAL_THEME_KEY:LOCAL_THEME_KEY,
   EDIT_SESSION_KEY:EDIT_SESSION_KEY,
   DEFAULT_EDIT_PASSWORD:DEFAULT_EDIT_PASSWORD,
   THEME_PRESETS:THEME_PRESETS,
@@ -485,7 +582,10 @@ global.PuddingCore={
   DEFAULT_START_CAT_ORDER:DEFAULT_START_CAT_ORDER,
   DEFAULT_APPS:DEFAULT_APPS,
   cloneDefaultApps:cloneDefaultApps,
+  cloneDefaultBoardCats:cloneDefaultBoardCats,
+  defaultStartCatNames:defaultStartCatNames,
   normalizeAppEntry:normalizeAppEntry,
+  normalizeBoardCats:normalizeBoardCats,
   defaultState:defaultState,
   normalizeState:normalizeState,
   readEnvelope:readEnvelope,
@@ -496,6 +596,10 @@ global.PuddingCore={
   save:save,
   replaceFromCloud:replaceFromCloud,
   reloadFromLocal:reloadFromLocal,
+  getLocalTheme:getLocalTheme,
+  getEffectiveTheme:getEffectiveTheme,
+  saveLocalTheme:saveLocalTheme,
+  resetLocalTheme:resetLocalTheme,
   applyThemeVars:applyThemeVars,
   isInDesktop:isInDesktop,
   isUnlocked:isUnlocked,
@@ -519,6 +623,8 @@ global.PuddingCore={
   faceHTML:faceHTML,
   isGalleryPost:isGalleryPost,
   isBoardPost:isBoardPost,
-  sortedPosts:sortedPosts
+  sortedPosts:sortedPosts,
+  getBoardCats:getBoardCats,
+  getStartCatLabel:getStartCatLabel
 };
 })(window);
