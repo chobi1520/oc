@@ -9,6 +9,7 @@ var LEGACY_KEY='puding_desktop_sync_v14';
 var LOCAL_THEME_KEY='puding_local_theme_v1';
 var EDIT_SESSION_KEY='puding_edit_unlocked_v1';
 var DEFAULT_EDIT_PASSWORD='puding';
+var DEFAULT_GAS_URL='https://script.google.com/macros/s/AKfycbwSjRZTDTuG3rizegSotk-XZHGFqVpacIJ1XfHHIXIkajRfZYgSKg6ubI6cJfBAghVG/exec';
 
 var THEME_PRESETS={
   pudding:{wall:'#5f7052',wall2:'#55684a',panel:'#2e2e2e',panel2:'#3a3d38',titleA:'#88a45c',titleB:'#6d8a46',accent:'#dd7d1e',accent2:'#eda33c',pattern:true,bgUrl:''},
@@ -163,6 +164,7 @@ function defaultState(){
     themeState:Object.assign({},THEME_PRESETS.pudding),
     editPassword:DEFAULT_EDIT_PASSWORD,
     ghConfig:{owner:'',repo:'',branch:'main',path:'index.html',message:'Update via 푸딩 데스크톱'},
+    gasUrl:DEFAULT_GAS_URL,
     appsList:apps,
     desktopOrder:apps.filter(function(a){return a.desktop;}).map(function(a){return a.key;}),
     startCatOrder:DEFAULT_START_CAT_ORDER.slice(),
@@ -238,6 +240,7 @@ function normalizeState(raw){
       message:raw.ghConfig.message||'Update via 푸딩 데스크톱'
     });
   }
+  if(typeof raw.gasUrl==='string' && raw.gasUrl.trim()) out.gasUrl=raw.gasUrl.trim();
   if(raw.removedDefaultApps && typeof raw.removedDefaultApps==='object') out.removedDefaultApps=Object.assign({},raw.removedDefaultApps);
   if(Array.isArray(raw.appsList)){
     out.appsList=raw.appsList.map(normalizeAppEntry).filter(Boolean);
@@ -492,6 +495,156 @@ function getParam(name){
   try{ return new URLSearchParams(window.location.search).get(name)||''; }catch(e){ return ''; }
 }
 
+function sanitizeStorageFilename(name){
+  var clean=String(name||'file.txt').trim().replace(/\\/g,'/').split('/').pop();
+  var dot=clean.lastIndexOf('.');
+  var base=dot>0?clean.slice(0,dot):clean;
+  var ext=dot>0?clean.slice(dot).toLowerCase():'.txt';
+  if(!/^\.[a-z0-9]{1,8}$/.test(ext)) ext='.txt';
+  var safeBase=base.replace(/[^a-zA-Z0-9_-]/g,'_').replace(/_+/g,'_').replace(/^_|_$/g,'')||'archive';
+  return Date.now()+'_'+Math.random().toString(36).slice(2,6)+'_'+safeBase.slice(0,32)+ext;
+}
+
+function bytesToBase64Core(bytes){
+  var bin='', chunk=0x8000;
+  for(var i=0;i<bytes.length;i+=chunk) bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+chunk));
+  return btoa(bin);
+}
+
+function getGasWebAppUrl(){
+  var st=readEnvelope().data;
+  var u=(st&&st.gasUrl)?String(st.gasUrl).trim():'';
+  if(!u){
+    try{ u=(localStorage.getItem('puding_gas_url_v1')||'').trim(); }catch(e){}
+  }
+  return u||DEFAULT_GAS_URL;
+}
+
+function uploadToGoogleDriveGas(file,folder){
+  var gasUrl=getGasWebAppUrl();
+  if(!gasUrl) return Promise.reject(new Error('Google Apps Script URL 미설정'));
+  return new Promise(function(resolve,reject){
+    var rd=new FileReader();
+    rd.onload=function(){
+      var b64=bytesToBase64Core(new Uint8Array(rd.result));
+      var isHtml=/\.html?$/i.test(file.name);
+      var payload=JSON.stringify({
+        action:'upload',
+        folder:folder||'logs',
+        name:file.name,
+        mimeType:isHtml?'text/html':'text/plain',
+        data:b64
+      });
+      fetch(gasUrl,{
+        method:'POST',
+        headers:{'Content-Type':'text/plain;charset=utf-8'},
+        body:payload
+      })
+      .then(function(r){ return r.text(); })
+      .then(function(txt){
+        var res=null;
+        try{ res=JSON.parse(txt); }catch(e){
+          throw new Error('Apps Script 응답 파싱 실패 (배포 권한을 "모든 사용자"로 설정했는지 확인해 주세요)');
+        }
+        if(!res||!res.ok||!res.fileId){
+          throw new Error((res&&res.error)||'Google Drive 업로드 실패');
+        }
+        var refUrl='gas://'+encodeURIComponent(res.fileId);
+        resolve({url:refUrl,fileId:res.fileId,webUrl:res.webUrl||'',storage:'gdrive',name:file.name});
+      })
+      .catch(reject);
+    };
+    rd.onerror=function(){ reject(new Error('파일을 읽지 못했습니다.')); };
+    rd.readAsArrayBuffer(file);
+  });
+}
+
+function uploadToGitHubArchive(file,folder){
+  var tok='';
+  try{ tok=(localStorage.getItem('puding_gh_token_v1')||'').trim(); }catch(e){}
+  var st=readEnvelope().data;
+  var cfg=st.ghConfig||{};
+  var owner=(cfg.owner||'').trim(), repo=(cfg.repo||'').trim(), branch=(cfg.branch||'main').trim()||'main';
+  if(!owner||!repo){
+    try{
+      var host=(window.location.hostname||'').toLowerCase();
+      if(host.slice(-10)==='.github.io'){
+        owner=host.slice(0,-10);
+        var segs=(window.location.pathname||'').split('/').filter(Boolean);
+        repo=(segs.length && segs[0].indexOf('.')===-1)?segs[0]:host;
+      }
+    }catch(e){}
+  }
+  if(!tok||!owner||!repo) return Promise.reject(new Error('GitHub 연동 설정이 없습니다.'));
+  var fname=sanitizeStorageFilename(file.name);
+  var path='uploads/'+(folder||'logs')+'/'+fname;
+  return new Promise(function(resolve,reject){
+    var rd=new FileReader();
+    rd.onload=function(){
+      var b64=bytesToBase64Core(new Uint8Array(rd.result));
+      var apiUrl='https://api.github.com/repos/'+encodeURIComponent(owner)+'/'+encodeURIComponent(repo)+'/contents/'+path;
+      fetch(apiUrl,{
+        method:'PUT',
+        headers:{
+          'Authorization':'Bearer '+tok,
+          'Accept':'application/vnd.github+json',
+          'X-GitHub-Api-Version':'2022-11-28',
+          'Content-Type':'application/json'
+        },
+        body:JSON.stringify({message:'Upload archive '+fname,content:b64,branch:branch})
+      })
+      .then(function(r){ return r.json().then(function(j){ return {ok:r.ok,status:r.status,data:j}; }); })
+      .then(function(res){
+        if(!res.ok) throw new Error((res.data&&res.data.message)||('GitHub 업로드 오류 ('+res.status+')'));
+        var rawUrl='https://raw.githubusercontent.com/'+encodeURIComponent(owner)+'/'+encodeURIComponent(repo)+'/'+encodeURIComponent(branch)+'/'+path;
+        resolve({url:rawUrl,storage:'github',name:file.name});
+      })
+      .catch(reject);
+    };
+    rd.onerror=function(){ reject(new Error('파일을 읽지 못했습니다.')); };
+    rd.readAsArrayBuffer(file);
+  });
+}
+
+function uploadTextFileToStorage(file,folder){
+  if(!file) return Promise.reject(new Error('파일이 선택되지 않았습니다.'));
+  var sub=String(folder||'logs').replace(/[^a-zA-Z0-9_-]/g,'')||'logs';
+  var gasUrl=getGasWebAppUrl();
+  if(gasUrl){
+    return uploadToGoogleDriveGas(file,sub);
+  }
+  return uploadToGitHubArchive(file,sub).catch(function(){
+    throw new Error('비밀 메뉴 → Google Drive 연동에서 Apps Script 웹 앱 URL을 먼저 등록해 주세요.');
+  });
+}
+
+function fetchTextFromUrl(url){
+  var target=String(url||'').trim();
+  if(!target) return Promise.reject(new Error('파일 주소가 비어 있습니다.'));
+  if(target.indexOf('gas://')===0){
+    var fileId=decodeURIComponent(target.slice(6));
+    var gasUrl=getGasWebAppUrl();
+    if(!gasUrl) return Promise.reject(new Error('비밀 메뉴에서 Google Apps Script 웹 앱 URL을 먼저 등록해 주세요.'));
+    var sep=gasUrl.indexOf('?')>-1?'&':'?';
+    return fetch(gasUrl+sep+'action=get&id='+encodeURIComponent(fileId)+'&_t='+Date.now(),{cache:'no-store'})
+      .then(function(r){ return r.text(); })
+      .then(function(txt){
+        var res=null;
+        try{ res=JSON.parse(txt); }catch(e){
+          throw new Error('Google Drive 응답을 읽지 못했습니다. 웹 앱 배포 권한을 확인해 주세요.');
+        }
+        if(!res||!res.ok) throw new Error((res&&res.error)||'Google Drive에서 파일을 불러오지 못했습니다.');
+        return String(res.content||'');
+      });
+  }
+  var sep2=target.indexOf('?')>-1?'&':'?';
+  return fetch(target+sep2+'_t='+Date.now(),{cache:'no-store'})
+    .then(function(r){
+      if(!r.ok) throw new Error('저장소에서 파일을 불러오지 못했습니다. ('+r.status+')');
+      return r.text();
+    });
+}
+
 function uploadToImgbb(file){
   return new Promise(function(resolve,reject){
     if(!file){ reject(new Error('파일이 선택되지 않았습니다.')); return; }
@@ -588,6 +741,7 @@ global.PuddingCore={
   LOCAL_THEME_KEY:LOCAL_THEME_KEY,
   EDIT_SESSION_KEY:EDIT_SESSION_KEY,
   DEFAULT_EDIT_PASSWORD:DEFAULT_EDIT_PASSWORD,
+  DEFAULT_GAS_URL:DEFAULT_GAS_URL,
   THEME_PRESETS:THEME_PRESETS,
   POST_CATS:POST_CATS,
   DEFAULT_GALLERY_CATS:DEFAULT_GALLERY_CATS,
@@ -622,6 +776,9 @@ global.PuddingCore={
   openApp:openApp,
   getParam:getParam,
   uploadToImgbb:uploadToImgbb,
+  getGasWebAppUrl:getGasWebAppUrl,
+  uploadTextFileToStorage:uploadTextFileToStorage,
+  fetchTextFromUrl:fetchTextFromUrl,
   pad:pad,
   fmtDateKo:fmtDateKo,
   ddayDiff:ddayDiff,
