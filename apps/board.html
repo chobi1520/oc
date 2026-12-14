@@ -65,7 +65,7 @@
 <p class="muted" style="margin-top:0">카테고리를 누르면 해당 카테고리의 글 목록이 열려요.</p>
 <div id="boardCats" class="cat-grid"></div>
 
-<!-- 글쓰기 메뉴: 제목, 카테고리 선택, 공개 글 유무, 글 내용, 태그 + TRPG 로그/티스토리 임베딩 첨부 -->
+<!-- 글쓰기 메뉴: 제목, 카테고리 선택, 공개 글 유무, 글 내용, 태그 + 외부 저장소 파일 업로드·불러오기 -->
 <form class="crud-form" id="postForm">
   <label for="postTitleInput">새 글 쓰기</label>
   <input class="field" id="postTitleInput" placeholder="글 제목" maxlength="60" autocomplete="off">
@@ -76,28 +76,35 @@
       <option value="1">비밀 글</option>
     </select>
   </div>
+  <input class="field" id="postSecretPwInput" type="password" placeholder="비밀글 비밀번호 (비워두면 기본값: 푸딩)" maxlength="30" autocomplete="off" hidden>
   <textarea class="memo" id="postBodyInput" placeholder="글 내용을 적어보세요…" style="min-height:92px"></textarea>
   <input class="field" id="postTagInput" placeholder="태그 (쉼표로 구분)" maxlength="60" autocomplete="off">
 
   <details class="extra-fold" id="trpgAttachFold">
     <summary>
-      <span>🎲 TRPG 로그 백업 파일(.html/.txt) · 티스토리 임베딩 첨부</span>
+      <span>☁️ 외부 저장소 파일 첨부(.html/.txt) · 티스토리 임베딩</span>
       <span class="muted" id="trpgAttachBadge">선택</span>
     </summary>
     <div class="extra-body">
-      <label for="postLogFileInput" style="margin:0">롤20 · 코코포리아 로그 파일 선택 (.html / .txt)</label>
+      <label for="postLogFileInput" style="margin:0">새 파일 선택 → 외부 저장소 자동 업로드 (.html / .txt)</label>
       <div class="rowflex">
         <input class="field" id="postLogFileInput" type="file" accept=".html,.htm,.txt" style="flex:1">
-        <button type="button" class="btn ghost" id="postLogClearBtn" hidden>파일 해제</button>
+        <button type="button" class="btn ghost" id="postLogClearBtn" hidden>해제</button>
       </div>
+
+      <label for="postSavedLogSelect" style="margin:0">또는 저장소에 이미 올라간 파일 선택 · 불러오기</label>
+      <select class="field" id="postSavedLogSelect" aria-label="저장소 파일 선택">
+        <option value="">☁️ 저장된 파일 목록에서 선택…</option>
+      </select>
+
       <label for="postEmbedUrlInput" style="margin:0">또는 티스토리 백업 글 주소 (임베딩)</label>
       <input class="field" id="postEmbedUrlInput" placeholder="https://블로그주소.tistory.com/123" autocomplete="off" inputmode="url">
-      <p class="muted" id="postAttachStatus" style="margin:0;font-size:11.5px">로그 파일을 올리면 글 상세보기에서 깔끔하게 읽을 수 있고, 티스토리 주소는 창 안에 바로 임베딩돼요.</p>
+      <p class="yt-status" id="postAttachStatus" style="margin:0;font-size:11.5px">파일을 올리면 외부 저장소에 저장되어 용량 부담 없이 어느 기기에서든 바로 열람할 수 있어요.</p>
     </div>
   </details>
 
   <div class="form-btns">
-    <button type="submit" class="btn primary">글 올리기</button>
+    <button type="submit" class="btn primary" id="postSubmitBtn">글 올리기</button>
   </div>
 </form>
 
@@ -107,7 +114,7 @@ window.addEventListener('DOMContentLoaded',function(){
 "use strict";
 var C=window.PuddingCore;
 var pendingDeleteCat=null;
-var pendingLogData=null; // {name, html, text}
+var selectedRemoteLog=null; // {id, name, url, isHtml, previewText}
 
 function setCatStatus(msg,err){
   var el=document.getElementById('boardCatMgrStatus');
@@ -142,54 +149,100 @@ document.getElementById('bCatCancelBtn').addEventListener('click',function(){ re
 
 function badge(txt,cls){ var s=document.createElement('span'); s.className='badge '+cls; s.textContent=txt; return s; }
 
-/* TRPG 로그 파일(.html/.txt) 로드 및 정리 */
 function updateAttachBadge(){
-  var hasFile=!!pendingLogData;
+  var hasFile=!!selectedRemoteLog;
   var hasUrl=!!(document.getElementById('postEmbedUrlInput').value||'').trim();
   var b=document.getElementById('trpgAttachBadge');
-  b.textContent=(hasFile&&hasUrl)?'로그+링크':(hasFile?'로그 첨부됨':(hasUrl?'링크 입력됨':'선택'));
+  b.textContent=(hasFile&&hasUrl)?'파일+링크':(hasFile?'저장소 연결됨':(hasUrl?'링크 입력됨':'선택'));
 }
-function clearLogFile(){
-  pendingLogData=null;
+function clearSelectedLog(){
+  selectedRemoteLog=null;
   document.getElementById('postLogFileInput').value='';
+  document.getElementById('postSavedLogSelect').value='';
   document.getElementById('postLogClearBtn').hidden=true;
-  document.getElementById('postAttachStatus').textContent='로그 파일을 올리면 글 상세보기에서 깔끔하게 읽을 수 있고, 티스토리 주소는 창 안에 바로 임베딩돼요.';
+  var stEl=document.getElementById('postAttachStatus');
+  stEl.textContent='파일을 올리면 외부 저장소에 저장되어 용량 부담 없이 어느 기기에서든 바로 열람할 수 있어요.';
+  stEl.className='yt-status';
   updateAttachBadge();
 }
-document.getElementById('postLogClearBtn').addEventListener('click',clearLogFile);
+document.getElementById('postLogClearBtn').addEventListener('click',clearSelectedLog);
 document.getElementById('postEmbedUrlInput').addEventListener('input',updateAttachBadge);
 
+/* 외부 저장소로 파일 즉시 업로드 */
 document.getElementById('postLogFileInput').addEventListener('change',function(){
   var f=this.files&&this.files[0];
-  if(!f){ clearLogFile(); return; }
-  var rd=new FileReader();
-  rd.onload=function(){
-    var raw=String(rd.result||'');
-    var isHtml=/\.html?$/i.test(f.name) || /<(?:div|p|span|body|table|br)\b/i.test(raw);
-    var plainText='';
-    var cleanHtml='';
-    if(isHtml){
-      // 위험한 스크립트/외부 프레임 제거 후 원본 색상·말풍선 스타일 유지
-      cleanHtml=raw
-        .replace(/<script[\s\S]*?<\/script>/gi,'')
-        .replace(/<iframe[\s\S]*?<\/iframe>/gi,'')
-        .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi,'');
-      var tmp=document.createElement('div');
-      tmp.innerHTML=cleanHtml;
-      plainText=(tmp.textContent||tmp.innerText||'').replace(/\n{3,}/g,'\n\n').trim();
-    } else {
-      plainText=raw.replace(/\r\n/g,'\n').trim();
-    }
-    pendingLogData={name:f.name,html:cleanHtml,text:plainText};
+  if(!f){ clearSelectedLog(); return; }
+  if(!C.requireUnlock('파일을 외부 저장소에 업로드하려면 편집 비밀번호를 입력해 주세요.')){
+    this.value='';
+    return;
+  }
+  var stEl=document.getElementById('postAttachStatus');
+  var submitBtn=document.getElementById('postSubmitBtn');
+  submitBtn.disabled=true;
+  stEl.textContent='☁️ "'+f.name+'" 파일을 외부 저장소에 업로드하는 중…';
+  stEl.className='yt-status';
+
+  // 검색용 요약 텍스트 추출 (최대 3000자)
+  var previewPromise=new Promise(function(resolve){
+    var rd=new FileReader();
+    rd.onload=function(){
+      var raw=String(rd.result||'');
+      var isH=/\.html?$/i.test(f.name) || /<(?:div|p|span|body|table|br)\b/i.test(raw);
+      var txt=raw;
+      if(isH){
+        var d=document.createElement('div');
+        d.innerHTML=raw.replace(/<script[\s\S]*?<\/script>/gi,'').replace(/<style[\s\S]*?<\/style>/gi,'');
+        txt=(d.textContent||d.innerText||'');
+      }
+      resolve({isHtml:isH,preview:txt.replace(/\s+/g,' ').trim().slice(0,3000)});
+    };
+    rd.onerror=function(){ resolve({isHtml:/\.html?$/i.test(f.name),preview:''}); };
+    rd.readAsText(f,'utf-8');
+  });
+
+  Promise.all([C.uploadTextFileToStorage(f,'board'), previewPromise]).then(function(arr){
+    var up=arr[0], meta=arr[1];
+    submitBtn.disabled=false;
+    var arcId='bf_'+Date.now();
+    var now=new Date();
+    var dateStr=now.getFullYear()+'-'+C.pad(now.getMonth()+1)+'-'+C.pad(now.getDate());
+    C.save(function(st){
+      if(!Array.isArray(st.boardArchiveFiles)) st.boardArchiveFiles=[];
+      st.boardArchiveFiles.unshift({
+        id:arcId, name:f.name, url:up.url, isHtml:meta.isHtml, preview:meta.preview, date:dateStr
+      });
+    });
+    selectedRemoteLog={id:arcId, name:f.name, url:up.url, isHtml:meta.isHtml, preview:meta.preview};
+    document.getElementById('postSavedLogSelect').value=arcId;
     document.getElementById('postLogClearBtn').hidden=false;
-    document.getElementById('postAttachStatus').textContent='✅ "'+f.name+'" 준비 완료! (글 올리기를 누르면 백업돼요)';
+    stEl.textContent='✅ "'+f.name+'" 외부 저장소 업로드 완료! 글 올리기를 누르면 연결돼요.';
+    stEl.className='yt-status';
     var titleInp=document.getElementById('postTitleInput');
-    if(!titleInp.value.trim()){
-      titleInp.value=f.name.replace(/\.[^.]+$/,'');
-    }
+    if(!titleInp.value.trim()) titleInp.value=f.name.replace(/\.[^.]+$/,'');
     updateAttachBadge();
-  };
-  rd.readAsText(f,'utf-8');
+  }).catch(function(err){
+    submitBtn.disabled=false;
+    stEl.textContent=err.message||'외부 저장소 업로드에 실패했어요.';
+    stEl.className='yt-status err';
+  });
+});
+
+/* 저장소에 이미 올라간 파일 목록에서 선택 */
+document.getElementById('postSavedLogSelect').addEventListener('change',function(){
+  var id=this.value;
+  if(!id){ clearSelectedLog(); return; }
+  var list=C.getState().boardArchiveFiles||[];
+  var found=list.filter(function(x){return x.id===id;})[0];
+  if(!found) return;
+  selectedRemoteLog=Object.assign({},found);
+  document.getElementById('postLogFileInput').value='';
+  document.getElementById('postLogClearBtn').hidden=false;
+  var stEl=document.getElementById('postAttachStatus');
+  stEl.textContent='☁️ 저장소 파일 "'+found.name+'" 선택됨!';
+  stEl.className='yt-status';
+  var titleInp=document.getElementById('postTitleInput');
+  if(!titleInp.value.trim()) titleInp.value=found.name.replace(/\.[^.]+$/,'');
+  updateAttachBadge();
 });
 
 function render(st){
@@ -246,7 +299,18 @@ function render(st){
     sel.value=def.name;
   }
 
-  // 4. 카테고리 관리 패널 리스트
+  // 4. 저장소 업로드 파일 드롭다운 동기화 (게시판 + 러브아파트 파일 모두 선택 가능)
+  var arcSel=document.getElementById('postSavedLogSelect');
+  var prevArc=selectedRemoteLog?selectedRemoteLog.id:arcSel.value;
+  arcSel.innerHTML='<option value="">☁️ 저장된 파일 목록에서 선택…</option>';
+  (st.boardArchiveFiles||[]).forEach(function(af){
+    var o=document.createElement('option'); o.value=af.id;
+    o.textContent='📄 '+af.name+(af.date?(' ('+af.date+')'):'');
+    if(af.id===prevArc) o.selected=true;
+    arcSel.appendChild(o);
+  });
+
+  // 5. 카테고리 관리 패널 리스트
   var mgrList=document.getElementById('boardCatMgrList'); mgrList.innerHTML='';
   cats.forEach(function(c){
     var cnt=posts.filter(function(p){return p.cat===c.name;}).length;
@@ -330,6 +394,16 @@ document.getElementById('boardCatMgrForm').addEventListener('submit',function(e)
   }
 });
 
+var postSecretSel=document.getElementById('postSecretInput');
+var postSecretPwInp=document.getElementById('postSecretPwInput');
+function syncPostSecretPwField(){
+  var isSec=(postSecretSel.value==='1');
+  postSecretPwInp.hidden=!isSec;
+  if(!isSec) postSecretPwInp.value='';
+}
+postSecretSel.addEventListener('change',syncPostSecretPwField);
+syncPostSecretPwField();
+
 document.getElementById('postForm').addEventListener('submit',function(e){
   e.preventDefault();
   var title=document.getElementById('postTitleInput').value.trim();
@@ -338,25 +412,27 @@ document.getElementById('postForm').addEventListener('submit',function(e){
   var embedUrl=document.getElementById('postEmbedUrlInput').value.trim();
   if(embedUrl && !/^https?:\/\//i.test(embedUrl)) embedUrl='https://'+embedUrl;
 
-  if(!title || (!body && !pendingLogData && !embedUrl)){
-    C.toast('글 제목과 내용(또는 TRPG 로그 파일·임베딩 링크)을 입력해 주세요.');
+  if(!title || (!body && !selectedRemoteLog && !embedUrl)){
+    C.toast('글 제목과 내용(또는 저장소 파일·임베딩 링크)을 입력해 주세요.');
     return;
   }
   var now=new Date();
-  var logSnapshot=pendingLogData?{name:pendingLogData.name,html:pendingLogData.html,text:pendingLogData.text}:null;
+  var remoteSnap=selectedRemoteLog?Object.assign({},selectedRemoteLog):null;
   if(C.save(function(st){
     var item={
       id:C.nextNumId(st.blogPosts,'id'), place:'board', title:title, body:body,
       cat:cat, type:'글', pinned:(cat==='공지'),
-      secret:document.getElementById('postSecretInput').value==='1',
+      secret:postSecretSel.value==='1',
+      secretPw:(postSecretSel.value==='1')?(postSecretPwInp.value.trim()||'푸딩'):'',
       date:now.getFullYear()+'-'+C.pad(now.getMonth()+1)+'-'+C.pad(now.getDate()),
       tags:document.getElementById('postTagInput').value.split(',').map(function(t){return t.trim();}).filter(Boolean)
     };
     if(embedUrl) item.embedUrl=embedUrl;
-    if(logSnapshot){
-      item.logName=logSnapshot.name;
-      if(logSnapshot.html) item.logHtml=logSnapshot.html;
-      if(logSnapshot.text) item.logText=logSnapshot.text;
+    if(remoteSnap){
+      item.logName=remoteSnap.name;
+      item.logUrl=remoteSnap.url;
+      item.logIsHtml=!!remoteSnap.isHtml;
+      if(remoteSnap.preview) item.logText=remoteSnap.preview;
     }
     st.blogPosts.push(item);
   })){
@@ -364,8 +440,9 @@ document.getElementById('postForm').addEventListener('submit',function(e){
     document.getElementById('postBodyInput').value='';
     document.getElementById('postTagInput').value='';
     document.getElementById('postSecretInput').value='0';
+    syncPostSecretPwField();
     document.getElementById('postEmbedUrlInput').value='';
-    clearLogFile();
+    clearSelectedLog();
     document.getElementById('trpgAttachFold').open=false;
     C.toast('글이 게시판에 올라갔어요.');
   }
