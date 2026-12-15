@@ -122,6 +122,23 @@ function syncOrderList(savedOrder,validKeys){
   return out;
 }
 
+function syncStartOrderList(savedOrder,validKeys){
+  var validSet={}, out=[], seen={};
+  validKeys.forEach(function(k){ validSet[k]=1; });
+  (savedOrder||[]).forEach(function(k){
+    if(typeof k!=='string') return;
+    if(k.indexOf('sep_')===0){
+      if(!seen[k]){ seen[k]=1; out.push(k); }
+    } else if(validSet[k] && !seen[k]){
+      seen[k]=1; out.push(k);
+    }
+  });
+  validKeys.forEach(function(k){
+    if(!seen[k]){ seen[k]=1; out.push(k); }
+  });
+  return out;
+}
+
 function defaultState(){
   var apps=cloneDefaultApps();
   return {
@@ -139,9 +156,15 @@ function defaultState(){
     ytQueue:[],
     loveapartFiles:[],
     boardArchiveFiles:[],
-    desktopTokens:[{id:'tok_1',xPct:null,yPct:null,img:''}],
-    memos:[],
+    desktopTokens:[{id:'tok_1',xPct:null,yPct:null,img:'',size:96}],
+    memos:[
+      {id:1,title:'오늘의 메모',body:'- 전산회계 분개 30문제 풀기\n- 그림: 투시 연습\n- 푸딩 데스크톱 꾸미기'},
+      {id:2,title:'미국 여행 계획',body:'2028년, 약 2주 일정\n- 캘리포니아 디즈니랜드\n- 뉴욕'}
+    ],
     ddays:[
+      {id:1,name:'전산회계 1급 제130회 시험',date:'2027-01-30',type:'until'},
+      {id:2,name:'슈퍼단간론파 2x2 발매',date:'2027-01-14',type:'until'},
+      {id:3,name:'페르소나4 리바이벌 (PC)',date:'2027-02-18',type:'until'},
       {id:4,name:'페르소나4 리바이벌 (스위치2)',date:'2027-05-20',type:'until'},
       {id:5,name:'함께한 날',date:'2026-12-14',type:'since'}
     ],
@@ -189,14 +212,18 @@ function normalizeState(raw){
   if(Array.isArray(raw.desktopTokens)&&raw.desktopTokens.length){
     out.desktopTokens=raw.desktopTokens.map(function(tk,idx){
       if(!tk||typeof tk!=='object') return null;
+      var sz=parseInt(tk.size,10);
+      if(isNaN(sz)) sz=96;
+      sz=Math.max(40,Math.min(260,sz));
       return {
         id:String(tk.id||('tok_'+(idx+1))),
         xPct:(typeof tk.xPct==='number' && isFinite(tk.xPct))?tk.xPct:null,
         yPct:(typeof tk.yPct==='number' && isFinite(tk.yPct))?tk.yPct:null,
-        img:String(tk.img||'')
+        img:String(tk.img||''),
+        size:sz
       };
     }).filter(Boolean);
-    if(!out.desktopTokens.length) out.desktopTokens=[{id:'tok_1',xPct:null,yPct:null,img:''}];
+    if(!out.desktopTokens.length) out.desktopTokens=[{id:'tok_1',xPct:null,yPct:null,img:'',size:96}];
   }
   if(Array.isArray(raw.memos)) out.memos=raw.memos;
   if(Array.isArray(raw.ddays)) out.ddays=raw.ddays;
@@ -284,7 +311,7 @@ function normalizeState(raw){
   var desktopKeys=out.appsList.filter(function(a){return a.desktop;}).map(function(a){return a.key;});
   var allKeys=out.appsList.map(function(a){return a.key;});
   out.desktopOrder=syncOrderList(Array.isArray(raw.desktopOrder)?raw.desktopOrder:desktopKeys,desktopKeys);
-  out.startOrder=syncOrderList(Array.isArray(raw.startOrder)?raw.startOrder:allKeys,allKeys);
+  out.startOrder=syncStartOrderList(Array.isArray(raw.startOrder)?raw.startOrder:allKeys,allKeys);
   out.startCatOrder=syncOrderList(Array.isArray(raw.startCatOrder)?raw.startCatOrder:DEFAULT_START_CAT_ORDER,DEFAULT_START_CAT_ORDER);
 
   var names=defaultStartCatNames();
