@@ -156,7 +156,7 @@ function defaultState(){
     ytQueue:[],
     loveapartFiles:[],
     boardArchiveFiles:[],
-    desktopTokens:[{id:'tok_1',xPct:null,yPct:null,img:'',size:96,phrases:[]}],
+    desktopTokens:[{id:'tok_1',xPct:null,yPct:null,img:'',size:96,phrases:[],randomMode:true,bubbleBg:'#7a9a3f',bubbleColor:'#ffffff',bubbleSize:13,bubbleStyle:'retro'}],
     memos:[
       {id:1,title:'오늘의 메모',body:'- 전산회계 분개 30문제 풀기\n- 그림: 투시 연습\n- 푸딩 데스크톱 꾸미기'},
       {id:2,title:'미국 여행 계획',body:'2028년, 약 2주 일정\n- 캘리포니아 디즈니랜드\n- 뉴욕'}
@@ -216,16 +216,25 @@ function normalizeState(raw){
       if(isNaN(sz)) sz=96;
       sz=Math.max(40,Math.min(260,sz));
       var ph=Array.isArray(tk.phrases)?tk.phrases.map(function(s){return String(s||'').trim();}).filter(Boolean).slice(0,30):[];
+      var bSz=parseInt(tk.bubbleSize,10);
+      if(isNaN(bSz)) bSz=13;
+      bSz=Math.max(10,Math.min(22,bSz));
+      var bStyle=['retro','round','minimal','outline'].indexOf(tk.bubbleStyle)>-1?tk.bubbleStyle:'retro';
       return {
         id:String(tk.id||('tok_'+(idx+1))),
         xPct:(typeof tk.xPct==='number' && isFinite(tk.xPct))?tk.xPct:null,
         yPct:(typeof tk.yPct==='number' && isFinite(tk.yPct))?tk.yPct:null,
         img:String(tk.img||''),
         size:sz,
-        phrases:ph
+        phrases:ph,
+        randomMode:(typeof tk.randomMode==='boolean')?tk.randomMode:true,
+        bubbleBg:/^#[0-9a-fA-F]{6}$/.test(tk.bubbleBg||'')?tk.bubbleBg:'#7a9a3f',
+        bubbleColor:/^#[0-9a-fA-F]{6}$/.test(tk.bubbleColor||'')?tk.bubbleColor:'#ffffff',
+        bubbleSize:bSz,
+        bubbleStyle:bStyle
       };
     }).filter(Boolean);
-    if(!out.desktopTokens.length) out.desktopTokens=[{id:'tok_1',xPct:null,yPct:null,img:'',size:96,phrases:[]}];
+    if(!out.desktopTokens.length) out.desktopTokens=[{id:'tok_1',xPct:null,yPct:null,img:'',size:96,phrases:[],randomMode:true,bubbleBg:'#7a9a3f',bubbleColor:'#ffffff',bubbleSize:13,bubbleStyle:'retro'}];
   }
   if(Array.isArray(raw.memos)) out.memos=raw.memos;
   if(Array.isArray(raw.ddays)) out.ddays=raw.ddays;
