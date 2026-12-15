@@ -67,7 +67,10 @@ input,textarea,select{font-family:inherit}
 .desk-token.custom-pos{bottom:auto;right:auto}
 .desk-token.moving .token-btn{outline:2px dashed var(--accent2);outline-offset:4px;cursor:grab;animation:none}
 .desk-token.moving .token-btn:active{cursor:grabbing}
-.desk-token .bubble{display:inline-block;background:#7a9a3f;color:#fff;font-weight:800;font-size:13px;border:2px solid #222;padding:6px 12px;box-shadow:2px 2px 0 rgba(0,0,0,.3);margin-bottom:8px;max-width:240px;line-height:1.45}
+.desk-token .bubble{display:inline-block;background:var(--bub-bg,#7a9a3f);color:var(--bub-ink,#fff);font-weight:800;font-size:var(--bub-sz,13px);border:2px solid #222;padding:6px 12px;box-shadow:2px 2px 0 rgba(0,0,0,.3);margin-bottom:8px;max-width:240px;line-height:1.45;word-break:keep-all}
+.desk-token .bubble.st-round{border-radius:14px;box-shadow:0 3px 8px rgba(0,0,0,.35)}
+.desk-token .bubble.st-minimal{border:none;border-radius:6px;box-shadow:0 2px 6px rgba(0,0,0,.32)}
+.desk-token .bubble.st-outline{background:rgba(24,26,22,.82);border:2px solid var(--bub-bg,#7a9a3f);box-shadow:none;border-radius:6px}
 .desk-token .bubble[hidden]{display:none}
 .token-btn{background:none;border:none;padding:4px;animation:bob 3.2s ease-in-out infinite;display:inline-flex;align-items:center;justify-content:center}
 .token-btn img.token-img{width:var(--tok-sz,96px);height:var(--tok-sz,96px);object-fit:contain;display:block;pointer-events:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.38))}
@@ -201,13 +204,35 @@ input[type=file].field{padding:6px;font-size:12px}
     </div>
   </div>
 
-  <!-- 토큰 대사(출력 텍스트) 수정 모달 -->
+  <!-- 토큰 대사 · 말풍선 스타일 수정 모달 -->
   <div id="tokenTextModal" role="dialog" aria-modal="true" aria-labelledby="tokTextModalTitle">
-    <div class="lock-card" style="max-width:400px">
-      <div class="lock-head" id="tokTextModalTitle">💬 토큰 대사 수정</div>
-      <p class="muted" style="margin-top:0">한 줄에 하나씩 적어두면 토큰을 누를 때마다 순서대로 출력돼요.</p>
-      <textarea class="field" id="tokenTextArea" rows="6" placeholder="예:&#10;오늘도 좋은 하루!&#10;푸딩 먹고 싶다..." style="resize:vertical;line-height:1.5"></textarea>
-      <div class="rowflex" style="margin-top:8px">
+    <div class="lock-card" style="max-width:420px">
+      <div class="lock-head" id="tokTextModalTitle">💬 토큰 대사 · 말풍선 스타일</div>
+      <p class="muted" style="margin-top:0;margin-bottom:6px">한 줄에 하나씩 적어두면 토큰을 누를 때마다 출력돼요.</p>
+      <textarea class="field" id="tokenTextArea" rows="5" placeholder="예:&#10;오늘도 좋은 하루!&#10;푸딩 먹고 싶다..." style="resize:vertical;line-height:1.5"></textarea>
+      <label class="muted" style="display:flex;align-items:center;gap:6px;margin:8px 0 6px;cursor:pointer">
+        <input type="checkbox" id="tokRandomCheck" checked> 🎲 대사 랜덤 출력 (체크 해제 시 순서대로 출력)
+      </label>
+      <div class="sub-panel" style="margin-top:4px;gap:8px">
+        <div class="rowflex">
+          <span class="muted" style="flex:none">배경색</span>
+          <input class="field" id="tokBubBgInput" type="color" value="#7a9a3f" style="width:54px;height:32px;padding:2px;flex:none" aria-label="말풍선 배경색">
+          <span class="muted" style="flex:none;margin-left:4px">글자색</span>
+          <input class="field" id="tokBubInkInput" type="color" value="#ffffff" style="width:54px;height:32px;padding:2px;flex:none" aria-label="말풍선 글자색">
+        </div>
+        <div class="rowflex">
+          <span class="muted" style="flex:none">스타일</span>
+          <select class="field" id="tokBubStyleSelect" style="flex:1;min-height:34px;padding:5px 8px" aria-label="말풍선 스타일">
+            <option value="retro">레트로 네모 (기본)</option>
+            <option value="round">둥근 말풍선</option>
+            <option value="minimal">깔끔한 테두리 없음</option>
+            <option value="outline">투명 테두리 강조</option>
+          </select>
+          <span class="muted" style="flex:none">글자</span>
+          <input class="field" id="tokBubSizeInput" type="number" min="10" max="22" value="13" style="width:62px;min-height:34px;padding:5px;flex:none" aria-label="말풍선 글자 크기">
+        </div>
+      </div>
+      <div class="rowflex" style="margin-top:10px">
         <button class="btn primary" id="tokTextSaveBtn" type="button" style="flex:1">저장</button>
         <button class="btn" id="tokTextResetBtn" type="button">기본값</button>
         <button class="btn ghost" id="tokTextCancelBtn" type="button">취소</button>
@@ -231,7 +256,7 @@ input[type=file].field{padding:6px;font-size:12px}
       <input type="range" id="tokSizeRange" min="48" max="240" step="4" value="96" aria-label="토큰 크기 조절">
       <b id="tokSizeVal">96px</b>
     </div>
-    <button type="button" data-tact="text">💬 대사(글 내용) 수정</button>
+    <button type="button" data-tact="text">💬 대사 · 말풍선 설정</button>
     <button type="button" data-tact="img">🖼️ 토큰 이미지 변경</button>
     <button type="button" data-tact="resetImg" id="tokMenuResetImg" hidden>🔄 기본 푸딩으로 복원</button>
     <button type="button" data-tact="add">➕ 토큰 추가</button>
@@ -455,7 +480,7 @@ input[type=file].field{padding:6px;font-size:12px}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
-<script src="./shared/app-core.js?v=15"></script>
+<script src="./shared/app-core.js?v=16"></script>
 <script>
 window.addEventListener('DOMContentLoaded',function(){
 "use strict";
@@ -1901,7 +1926,11 @@ function renderDesktopTokens(st){
     }
 
     var bub=document.createElement('div');
-    bub.className='bubble';
+    var bStyle=tok.bubbleStyle||'retro';
+    bub.className='bubble'+(bStyle!=='retro'?(' st-'+bStyle):'');
+    bub.style.setProperty('--bub-bg',tok.bubbleBg||'#7a9a3f');
+    bub.style.setProperty('--bub-ink',tok.bubbleColor||'#ffffff');
+    bub.style.setProperty('--bub-sz',(tok.bubbleSize||13)+'px');
     if(idx===0){ bub.id='tokenBubble'; bub.textContent=lastBubbleText; }
     else { bub.hidden=true; }
     wrap.appendChild(bub);
@@ -1993,10 +2022,16 @@ function renderDesktopTokens(st){
       e.stopPropagation();
       if(lpFired || movedDrag || movingTokenId===tok.id){ lpFired=false; movedDrag=false; return; }
       var lines=(Array.isArray(tok.phrases)&&tok.phrases.length)?tok.phrases:phrases;
-      var curI=typeof tokPhraseIdx[tok.id]==='number'?tokPhraseIdx[tok.id]:-1;
-      curI=(curI+1)%lines.length;
-      tokPhraseIdx[tok.id]=curI;
-      showBubble(lines[curI],tok.id);
+      var prevI=typeof tokPhraseIdx[tok.id]==='number'?tokPhraseIdx[tok.id]:-1;
+      var nextI=0;
+      if(tok.randomMode!==false && lines.length>1){
+        nextI=Math.floor(Math.random()*lines.length);
+        if(nextI===prevI) nextI=(nextI+1)%lines.length;
+      } else {
+        nextI=(prevI+1)%lines.length;
+      }
+      tokPhraseIdx[tok.id]=nextI;
+      showBubble(lines[nextI],tok.id);
     });
 
     wrap.appendChild(btn);
@@ -2020,10 +2055,15 @@ document.querySelectorAll('#tokenMenu [data-tact]').forEach(function(b){
     } else if(act==='text'){
       function openTokTextEditor(){
         editingTextTokenId=targetId;
-        var found=getTokensList(C.getState()).filter(function(it){ return it.id===targetId; })[0];
-        var lines=(found&&Array.isArray(found.phrases)&&found.phrases.length)?found.phrases:phrases;
+        var found=getTokensList(C.getState()).filter(function(it){ return it.id===targetId; })[0]||{};
+        var lines=(Array.isArray(found.phrases)&&found.phrases.length)?found.phrases:phrases;
         var ta=document.getElementById('tokenTextArea');
         if(ta) ta.value=lines.join('\n');
+        document.getElementById('tokRandomCheck').checked=(found.randomMode!==false);
+        document.getElementById('tokBubBgInput').value=/^#[0-9a-fA-F]{6}$/.test(found.bubbleBg||'')?found.bubbleBg:'#7a9a3f';
+        document.getElementById('tokBubInkInput').value=/^#[0-9a-fA-F]{6}$/.test(found.bubbleColor||'')?found.bubbleColor:'#ffffff';
+        document.getElementById('tokBubStyleSelect').value=found.bubbleStyle||'retro';
+        document.getElementById('tokBubSizeInput').value=String(found.bubbleSize||13);
         document.getElementById('tokenTextModal').classList.add('open');
         setTimeout(function(){ if(ta) ta.focus(); },30);
       }
@@ -2112,14 +2152,32 @@ document.getElementById('tokTextCancelBtn').addEventListener('click',closeTokenT
 document.getElementById('tokenTextModal').addEventListener('click',function(e){ if(e.target===this) closeTokenTextModal(); });
 document.getElementById('tokTextResetBtn').addEventListener('click',function(){
   document.getElementById('tokenTextArea').value=phrases.join('\n');
+  document.getElementById('tokRandomCheck').checked=true;
+  document.getElementById('tokBubBgInput').value='#7a9a3f';
+  document.getElementById('tokBubInkInput').value='#ffffff';
+  document.getElementById('tokBubStyleSelect').value='retro';
+  document.getElementById('tokBubSizeInput').value='13';
 });
 document.getElementById('tokTextSaveBtn').addEventListener('click',function(){
   var targetId=editingTextTokenId;
   if(!targetId){ closeTokenTextModal(); return; }
   var raw=(document.getElementById('tokenTextArea').value||'');
   var lines=raw.split(/\r?\n/).map(function(s){ return s.trim(); }).filter(Boolean).slice(0,30);
+  var randMode=!!document.getElementById('tokRandomCheck').checked;
+  var bBg=document.getElementById('tokBubBgInput').value||'#7a9a3f';
+  var bInk=document.getElementById('tokBubInkInput').value||'#ffffff';
+  var bStyle=document.getElementById('tokBubStyleSelect').value||'retro';
+  var bSize=Math.max(10,Math.min(22,parseInt(document.getElementById('tokBubSizeInput').value,10)||13));
   if(saveTokensList(function(arr){
-    arr.forEach(function(it){ if(it.id===targetId) it.phrases=lines; });
+    arr.forEach(function(it){
+      if(it.id!==targetId) return;
+      it.phrases=lines;
+      it.randomMode=randMode;
+      it.bubbleBg=bBg;
+      it.bubbleColor=bInk;
+      it.bubbleStyle=bStyle;
+      it.bubbleSize=bSize;
+    });
     return arr;
   })){
     tokPhraseIdx[targetId]=0;
