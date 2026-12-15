@@ -439,7 +439,7 @@ mark.highlight.active {
 <body>
 <header class="la-header">
   <div class="la-top">
-    <div class="la-title" id="roomTitle">🏠<small>(2)</small></div>
+    <div class="la-title" id="roomTitle">🏠 러브아파트 <small>(2)</small></div>
     <div class="la-ctrls">
       <input type="file" id="fileInput" accept=".html,.txt" style="display:none">
       <button type="button" class="btn primary" id="btnOpenFile" title="파일 선택 후 구글 드라이브에 자동 업로드">📤 업로드</button>
@@ -512,7 +512,7 @@ mark.highlight.active {
   </div>
 </div>
 
-<script src="../shared/app-core.js"></script>
+<script src="../shared/app-core.js?v=14"></script>
 <script>
 window.addEventListener('DOMContentLoaded',function(){
 "use strict";
@@ -804,9 +804,22 @@ function loadArchiveFromStorage(entry,silent){
   });
 }
 
+var localSyncTried=false;
 function renderSavedFilesList(st){
   var stateList=(st&&Array.isArray(st.loveapartFiles))?st.loveapartFiles:[];
-  var list=stateList.length?stateList:readLocalFilesBackup();
+  var localList=readLocalFilesBackup();
+  if(stateList.length){
+    writeLocalFilesBackup(stateList);
+  } else if(localList.length && C.isUnlocked() && !localSyncTried){
+    localSyncTried=true;
+    C.save(function(s){
+      if(!Array.isArray(s.loveapartFiles)||!s.loveapartFiles.length) s.loveapartFiles=localList.slice();
+    });
+    if(C.isInDesktop()){
+      try{ window.parent.postMessage({type:'pudding:pushNow'},'*'); }catch(err){}
+    }
+  }
+  var list=stateList.length?stateList:localList;
   var prev=selectedArchiveId||savedFilesSelect.value;
   savedFilesSelect.innerHTML='';
   if(!list.length){
