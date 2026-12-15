@@ -23,8 +23,8 @@ button{font-family:inherit;cursor:pointer;min-height:36px}
 input,textarea,select{font-family:inherit}
 
 /* ===== EDIT LOCK MODAL ===== */
-#editLockModal{position:fixed;inset:0;z-index:2000;background:rgba(16,19,14,.86);display:none;align-items:center;justify-content:center;padding:16px}
-#editLockModal.open{display:flex}
+#editLockModal,#tokenTextModal{position:fixed;inset:0;z-index:2000;background:rgba(16,19,14,.86);display:none;align-items:center;justify-content:center;padding:16px}
+#editLockModal.open,#tokenTextModal.open{display:flex}
 .lock-card{width:100%;max-width:360px;background:var(--panel);border:2px solid var(--line);box-shadow:6px 6px 0 rgba(0,0,0,.55);padding:16px}
 .lock-head{background:linear-gradient(180deg,var(--title-a),var(--title-b));color:#fff;padding:10px 12px;margin:-16px -16px 14px;border-bottom:2px solid var(--line);font-weight:900;font-size:15px}
 
@@ -201,6 +201,20 @@ input[type=file].field{padding:6px;font-size:12px}
     </div>
   </div>
 
+  <!-- 토큰 대사(출력 텍스트) 수정 모달 -->
+  <div id="tokenTextModal" role="dialog" aria-modal="true" aria-labelledby="tokTextModalTitle">
+    <div class="lock-card" style="max-width:400px">
+      <div class="lock-head" id="tokTextModalTitle">💬 토큰 대사 수정</div>
+      <p class="muted" style="margin-top:0">한 줄에 하나씩 적어두면 토큰을 누를 때마다 순서대로 출력돼요.</p>
+      <textarea class="field" id="tokenTextArea" rows="6" placeholder="예:&#10;오늘도 좋은 하루!&#10;푸딩 먹고 싶다..." style="resize:vertical;line-height:1.5"></textarea>
+      <div class="rowflex" style="margin-top:8px">
+        <button class="btn primary" id="tokTextSaveBtn" type="button" style="flex:1">저장</button>
+        <button class="btn" id="tokTextResetBtn" type="button">기본값</button>
+        <button class="btn ghost" id="tokTextCancelBtn" type="button">취소</button>
+      </div>
+    </div>
+  </div>
+
   <div class="wall-info"><b id="wallCouple">캐릭터 1 × 캐릭터 2</b><br><span>OUR ORIGINAL COUPLE</span><br><span id="wallDate">DATE&nbsp; ----.--.--</span></div>
 
   <!-- 바탕화면 아이콘 -->
@@ -217,6 +231,7 @@ input[type=file].field{padding:6px;font-size:12px}
       <input type="range" id="tokSizeRange" min="48" max="240" step="4" value="96" aria-label="토큰 크기 조절">
       <b id="tokSizeVal">96px</b>
     </div>
+    <button type="button" data-tact="text">💬 대사(글 내용) 수정</button>
     <button type="button" data-tact="img">🖼️ 토큰 이미지 변경</button>
     <button type="button" data-tact="resetImg" id="tokMenuResetImg" hidden>🔄 기본 푸딩으로 복원</button>
     <button type="button" data-tact="add">➕ 토큰 추가</button>
@@ -440,7 +455,7 @@ input[type=file].field{padding:6px;font-size:12px}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
-<script src="./shared/app-core.js?v=14"></script>
+<script src="./shared/app-core.js?v=15"></script>
 <script>
 window.addEventListener('DOMContentLoaded',function(){
 "use strict";
@@ -1824,6 +1839,8 @@ var tokenMenuEl=document.getElementById('tokenMenu');
 var tokenImgInp=document.getElementById('tokenImgFileInput');
 var activeMenuTokenId=null;
 var movingTokenId=null;
+var editingTextTokenId=null;
+var tokPhraseIdx={};
 
 function getTokensList(st){
   if(st && Array.isArray(st.desktopTokens) && st.desktopTokens.length) return st.desktopTokens;
@@ -1975,8 +1992,11 @@ function renderDesktopTokens(st){
     btn.addEventListener('click',function(e){
       e.stopPropagation();
       if(lpFired || movedDrag || movingTokenId===tok.id){ lpFired=false; movedDrag=false; return; }
-      phI=(phI+1)%phrases.length;
-      showBubble(phrases[phI],tok.id);
+      var lines=(Array.isArray(tok.phrases)&&tok.phrases.length)?tok.phrases:phrases;
+      var curI=typeof tokPhraseIdx[tok.id]==='number'?tokPhraseIdx[tok.id]:-1;
+      curI=(curI+1)%lines.length;
+      tokPhraseIdx[tok.id]=curI;
+      showBubble(lines[curI],tok.id);
     });
 
     wrap.appendChild(btn);
@@ -1997,6 +2017,18 @@ document.querySelectorAll('#tokenMenu [data-tact]').forEach(function(b){
       movingTokenId=targetId;
       renderDesktopTokens(C.getState());
       showBubble('토큰을 드래그해서 원하는 위치로 옮겨주세요!',targetId);
+    } else if(act==='text'){
+      function openTokTextEditor(){
+        editingTextTokenId=targetId;
+        var found=getTokensList(C.getState()).filter(function(it){ return it.id===targetId; })[0];
+        var lines=(found&&Array.isArray(found.phrases)&&found.phrases.length)?found.phrases:phrases;
+        var ta=document.getElementById('tokenTextArea');
+        if(ta) ta.value=lines.join('\n');
+        document.getElementById('tokenTextModal').classList.add('open');
+        setTimeout(function(){ if(ta) ta.focus(); },30);
+      }
+      if(!requireUnlockDesktop(openTokTextEditor,'토큰 대사를 수정하려면 편집 비밀번호를 입력해 주세요.')) return;
+      openTokTextEditor();
     } else if(act==='img'){
       if(!requireUnlockDesktop(function(){ tokenImgInp.dataset.tokid=targetId; tokenImgInp.click(); },'토큰 이미지를 변경하려면 편집 비밀번호를 입력해 주세요.')) return;
       tokenImgInp.dataset.tokid=targetId;
@@ -2071,6 +2103,30 @@ if(tokSizeRangeEl){
     showBubble('토큰 크기를 '+sz+'px로 저장했어요!',targetId);
   });
 }
+
+function closeTokenTextModal(){
+  editingTextTokenId=null;
+  document.getElementById('tokenTextModal').classList.remove('open');
+}
+document.getElementById('tokTextCancelBtn').addEventListener('click',closeTokenTextModal);
+document.getElementById('tokenTextModal').addEventListener('click',function(e){ if(e.target===this) closeTokenTextModal(); });
+document.getElementById('tokTextResetBtn').addEventListener('click',function(){
+  document.getElementById('tokenTextArea').value=phrases.join('\n');
+});
+document.getElementById('tokTextSaveBtn').addEventListener('click',function(){
+  var targetId=editingTextTokenId;
+  if(!targetId){ closeTokenTextModal(); return; }
+  var raw=(document.getElementById('tokenTextArea').value||'');
+  var lines=raw.split(/\r?\n/).map(function(s){ return s.trim(); }).filter(Boolean).slice(0,30);
+  if(saveTokensList(function(arr){
+    arr.forEach(function(it){ if(it.id===targetId) it.phrases=lines; });
+    return arr;
+  })){
+    tokPhraseIdx[targetId]=0;
+    closeTokenTextModal();
+    showBubble(lines.length?lines[0]:phrases[0],targetId);
+  }
+});
 
 /* React to State Changes */
 C.subscribe(function(st){
