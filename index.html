@@ -70,7 +70,12 @@ input,textarea,select{font-family:inherit}
 .desk-token .bubble{display:inline-block;background:#7a9a3f;color:#fff;font-weight:800;font-size:13px;border:2px solid #222;padding:6px 12px;box-shadow:2px 2px 0 rgba(0,0,0,.3);margin-bottom:8px;max-width:240px;line-height:1.45}
 .desk-token .bubble[hidden]{display:none}
 .token-btn{background:none;border:none;padding:4px;animation:bob 3.2s ease-in-out infinite;display:inline-flex;align-items:center;justify-content:center}
-.token-btn img.token-img{width:96px;height:96px;object-fit:contain;display:block;pointer-events:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.38))}
+.token-btn img.token-img{width:var(--tok-sz,96px);height:var(--tok-sz,96px);object-fit:contain;display:block;pointer-events:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.38))}
+.token-btn svg{width:var(--tok-sz,104px);height:auto;display:block;pointer-events:none}
+.tok-size-row{display:flex;align-items:center;gap:5px;padding:6px 8px;border-top:1px solid #3a3a3a;border-bottom:1px solid #3a3a3a;margin:2px 0}
+.tok-size-row span{font-size:11.5px;color:var(--muted);flex:none}
+.tok-size-row input[type=range]{flex:1;min-width:70px;accent-color:var(--accent2);height:24px}
+.tok-size-row b{font-size:11.5px;color:var(--accent2);min-width:36px;text-align:right;flex:none}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
 @media (prefers-reduced-motion: reduce){.token-btn{animation:none}}
 #tokenMenu{position:fixed;min-width:195px;background:#242424;border:2px solid #121212;box-shadow:4px 4px 0 rgba(0,0,0,.45);padding:4px;display:none;z-index:960}
@@ -131,21 +136,22 @@ input[type=file].field{padding:6px;font-size:12px}
 .mini-btn:hover{background:#3a3a3a;color:#fff}
 .mini-btn.confirm{background:#b03a2e;border-color:#222;color:#fff;font-weight:800;padding:0 8px}
 
-/* ===== 2-TIER START MENU ===== */
-#startMenu{position:absolute;left:6px;bottom:calc(var(--taskbar-h) + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 6px);width:320px;max-width:calc(100vw - 12px);background:#242424;border:2px solid #121212;box-shadow:5px 5px 0 rgba(0,0,0,.45);display:none;z-index:900}
+/* ===== FLAT START MENU (Reference Style) ===== */
+#startMenu{position:absolute;left:4px;bottom:calc(var(--taskbar-h) + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 4px);width:265px;max-width:calc(100vw - 12px);max-height:calc(100vh - var(--taskbar-h) - 24px);background:#2b2c2a;border:2px solid #121212;box-shadow:5px 5px 0 rgba(0,0,0,.45);display:none;z-index:900}
 #startMenu.open{display:flex}
-.sm-side{width:38px;background:linear-gradient(180deg,var(--title-a),var(--title-b));border-right:2px solid #121212;display:flex;align-items:center;justify-content:center;flex:none}
-.sm-side span{writing-mode:vertical-rl;transform:rotate(180deg);font-size:11px;font-weight:900;letter-spacing:.14em;color:#fff;white-space:nowrap}
-.sm-main{flex:1;min-width:0;display:flex;flex-direction:column}
-#startMenu .sm-head{background:#2c2f29;border-bottom:1px solid #444;padding:10px 12px;font-weight:900;color:#fff;display:flex;gap:10px;align-items:center}
-#startMenu .sm-head .av{width:36px;height:36px;background:#f6e3b4;border:2px solid #16210f;display:grid;place-items:center;font-size:20px;flex:none}
-.sm-cats{padding:6px;display:flex;flex-direction:column;gap:4px}
-.sm-cat-btn{width:100%;display:flex;justify-content:space-between;align-items:center;background:#1e1e1e;border:1px solid #464646;color:#eee;padding:9px 10px;font-size:13.5px;font-weight:700;text-align:left}
-.sm-cat-btn:hover,.sm-cat-btn.on{background:var(--title-a);color:#fff;border-color:#121212}
-.sm-sub{border-top:1px solid #444;background:#1b1b1b;padding:6px;display:flex;flex-direction:column;gap:2px;max-height:240px;overflow:auto}
-.sm-sub button{width:100%;display:flex;gap:8px;align-items:center;background:none;border:none;color:#eee;text-align:left;padding:8px 8px;font-size:13px;min-height:34px}
-.sm-sub button:hover{background:#3a3a3a}
-#startMenu .sm-foot{border-top:1px solid #444;padding:7px 10px;font-size:11.5px;color:var(--muted)}
+.sm-side{width:22px;background:linear-gradient(180deg,#a6c086,var(--title-a));border-right:2px solid #121212;flex:none}
+.sm-main{flex:1;min-width:0;display:flex;flex-direction:column;max-height:inherit}
+.sm-search-wrap{padding:9px 10px;border-bottom:1px solid #464844;background:#262725}
+.sm-search-box{display:flex;align-items:center;gap:6px;background:#1e1f1d;border:1px solid #595c55;padding:0 8px}
+.sm-search-box:focus-within{border-color:var(--accent2)}
+.sm-search-box span{font-size:13px;color:var(--muted);flex:none}
+.sm-search-box input{width:100%;background:transparent;border:none;outline:none;color:#eee;font-size:12.5px;padding:7px 0;min-height:30px}
+.sm-flat-list{flex:1;overflow-y:auto;padding:5px 0;display:flex;flex-direction:column}
+.sm-flat-item{width:100%;display:flex;align-items:center;gap:10px;background:none;border:none;color:#eef0ea;text-align:left;padding:7px 14px;font-size:13.5px;min-height:36px}
+.sm-flat-item:hover,.sm-flat-item:focus-visible{background:#3c3f39;color:#fff;outline:none}
+.sm-flat-item .sm-ic{width:20px;text-align:center;font-size:15px;flex:none}
+.sm-flat-item .sm-tx{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sm-divider{height:1px;background:#464844;margin:5px 10px;flex:none}
 
 /* ===== CONTEXT MENU ===== */
 #ctxMenu{position:fixed;min-width:210px;background:#242424;border:2px solid #121212;box-shadow:4px 4px 0 rgba(0,0,0,.45);padding:4px;display:none;z-index:950}
@@ -211,6 +217,11 @@ input[type=file].field{padding:6px;font-size:12px}
   <input type="file" id="tokenImgFileInput" accept="image/*" style="display:none">
   <div id="tokenMenu" role="menu" aria-label="토큰 메뉴">
     <button type="button" data-tact="move">✥ 토큰 위치 이동</button>
+    <div class="tok-size-row">
+      <span>🔍 크기</span>
+      <input type="range" id="tokSizeRange" min="48" max="240" step="4" value="96" aria-label="토큰 크기 조절">
+      <b id="tokSizeVal">96px</b>
+    </div>
     <button type="button" data-tact="img">🖼️ 토큰 이미지 변경</button>
     <button type="button" data-tact="resetImg" id="tokMenuResetImg" hidden>🔄 기본 푸딩으로 복원</button>
     <button type="button" data-tact="add">➕ 토큰 추가</button>
@@ -376,26 +387,14 @@ input[type=file].field{padding:6px;font-size:12px}
           <div id="desktopOrderList" class="apps-mgr-list" style="max-height:300px"></div>
         </div>
 
-        <!-- 서브탭 C: 시작 메뉴 순서 조정 (카테고리 순서 + 카테고리 내 메뉴 순서) -->
-        <div data-apppane="start" style="display:none;flex-direction:column;gap:8px" hidden>
-          <div>
-            <label style="margin:0 0 4px;display:block">1) 시작 메뉴 카테고리 순서 · 이름 수정</label>
-            <div id="startCatOrderList" class="apps-mgr-list" style="max-height:160px"></div>
-            <div class="sub-panel" id="startCatEditBox" style="margin-top:6px" hidden>
-              <input type="hidden" id="startCatEditId">
-              <label for="startCatNameInput" id="startCatEditLabel" style="color:var(--accent2)">카테고리 이름 수정</label>
-              <div class="rowflex">
-                <input class="field" id="startCatNameInput" placeholder="카테고리 이름 (예: 💗 커플 · 캐릭터)" maxlength="30" style="flex:1" autocomplete="off">
-                <button type="button" class="btn primary" id="startCatSaveBtn">저장</button>
-                <button type="button" class="btn ghost" id="startCatCancelBtn">취소</button>
-              </div>
-            </div>
+        <!-- 서브탭 C: 시작 메뉴 순서 & 구분선 관리 -->
+        <div data-apppane="start" style="display:none;flex-direction:column;gap:6px" hidden>
+          <div class="rowflex" style="justify-content:space-between">
+            <label style="margin:0">📋 시작 메뉴 순서 · 구분선 관리</label>
+            <button type="button" class="btn primary" id="addStartDividerBtn" style="padding:4px 10px;min-height:30px;font-size:12px">+ ── 구분선 추가</button>
           </div>
-          <div style="border-top:1px solid #444;padding-top:8px">
-            <label for="startOrderCatSelect" style="margin:0 0 5px;display:block">2) 선택한 카테고리 안의 메뉴 순서</label>
-            <select class="field" id="startOrderCatSelect" style="margin-bottom:6px" aria-label="시작 메뉴 카테고리 선택"></select>
-            <div id="startItemOrderList" class="apps-mgr-list" style="max-height:190px"></div>
-          </div>
+          <p class="muted" style="margin:0;font-size:11.5px">시작 메뉴에 한 번에 표시되는 항목 순서와 구분선을 ▲/▼ 버튼으로 자유롭게 배치해요.</p>
+          <div id="startFlatOrderList" class="apps-mgr-list" style="max-height:320px"></div>
         </div>
       </div>
 
@@ -419,14 +418,17 @@ input[type=file].field{padding:6px;font-size:12px}
     </div>
   </section>
 
-  <!-- 2단 시작 메뉴 -->
+  <!-- 통합 시작 메뉴 -->
   <div id="startMenu" role="menu" aria-label="시작 메뉴">
-    <div class="sm-side"><span>PUDDING OS · DESKTOP</span></div>
+    <div class="sm-side" aria-hidden="true"></div>
     <div class="sm-main">
-      <div class="sm-head"><span class="av">🍮</span><span>푸딩<br><small style="font-weight:400;font-size:12px">카테고리를 골라 메뉴를 여세요</small></span></div>
-      <div class="sm-cats" id="smCats"></div>
-      <div class="sm-sub" id="smSub"></div>
-      <div class="sm-foot">우클릭(모바일 길게 누르기)으로 빠른 메뉴 열기</div>
+      <div class="sm-search-wrap">
+        <div class="sm-search-box">
+          <span>🔍</span>
+          <input type="text" id="smSearchInput" placeholder="검색어" autocomplete="off">
+        </div>
+      </div>
+      <div class="sm-flat-list" id="smFlatList"></div>
     </div>
   </div>
 
@@ -449,7 +451,7 @@ input[type=file].field{padding:6px;font-size:12px}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
-<script src="./shared/app-core.js?v=12"></script>
+<script src="./shared/app-core.js?v=13"></script>
 <script>
 window.addEventListener('DOMContentLoaded',function(){
 "use strict";
@@ -785,49 +787,92 @@ function renderDesktopIcons(){
   nav.appendChild(secBtn);
 }
 
-var startBtn=document.getElementById('startBtn'), startMenu=document.getElementById('startMenu'), smSub=document.getElementById('smSub');
-var activeSmCat=startCatOrderList()[0]||'oc';
-function renderStartCats(){
-  var box=document.getElementById('smCats'); if(!box) return;
-  var cats=startCatOrderList();
-  if(cats.indexOf(activeSmCat)===-1) activeSmCat=cats[0]||'oc';
-  box.innerHTML='';
-  var st=C.getState();
-  cats.forEach(function(cid){
-    if(!C.START_CAT_META[cid]) return;
-    var lbl=C.getStartCatLabel(st,cid);
-    var b=document.createElement('button'); b.type='button';
-    b.className='sm-cat-btn'+(cid===activeSmCat?' on':'');
-    b.dataset.smcat=cid;
-    var sp1=document.createElement('span'); sp1.textContent=lbl;
-    var sp2=document.createElement('span'); sp2.textContent='▸';
-    b.appendChild(sp1); b.appendChild(sp2);
-    b.addEventListener('mouseenter',function(){ activeSmCat=cid; renderStartSub(); });
-    b.addEventListener('click',function(e){ e.stopPropagation(); activeSmCat=cid; renderStartSub(); });
-    box.appendChild(b);
+var startBtn=document.getElementById('startBtn'), startMenu=document.getElementById('startMenu');
+var smFlatList=document.getElementById('smFlatList'), smSearchInput=document.getElementById('smSearchInput');
+
+function startMenuEntriesOrdered(){
+  var st=C.getState(), byKey={};
+  allApps().forEach(function(a){ byKey[a.key]=a; });
+  var out=[], seen={};
+  (st.startOrder||[]).forEach(function(k){
+    if(typeof k!=='string') return;
+    if(k.indexOf('sep_')===0){
+      if(!seen[k]){ seen[k]=1; out.push({type:'sep',id:k}); }
+    } else if(byKey[k] && !seen[k]){
+      seen[k]=1; out.push({type:'app',app:byKey[k]});
+    }
   });
+  allApps().forEach(function(a){
+    if(!seen[a.key]){ seen[a.key]=1; out.push({type:'app',app:a}); }
+  });
+  return out;
 }
+
 function renderStartSub(){
-  renderStartCats();
-  smSub.innerHTML='';
-  startAppsInCat(activeSmCat).forEach(function(a){
-    var b=document.createElement('button'); b.type='button';
-    b.textContent=(a.emoji||'📄')+'  '+a.title;
+  if(!smFlatList) return;
+  var q=(smSearchInput&&smSearchInput.value||'').trim().toLowerCase();
+  smFlatList.innerHTML='';
+  var entries=startMenuEntriesOrdered();
+  var shownCount=0;
+
+  entries.forEach(function(entry){
+    if(entry.type==='sep'){
+      if(!q){
+        var hr=document.createElement('div');
+        hr.className='sm-divider';
+        smFlatList.appendChild(hr);
+      }
+      return;
+    }
+    var a=entry.app;
+    if(q && a.title.toLowerCase().indexOf(q)===-1) return;
+    shownCount++;
+    var b=document.createElement('button'); b.type='button'; b.className='sm-flat-item';
+    var ic=document.createElement('span'); ic.className='sm-ic'; ic.textContent=a.emoji||'📄';
+    var tx=document.createElement('span'); tx.className='sm-tx'; tx.textContent=a.title;
+    b.appendChild(ic); b.appendChild(tx);
     b.addEventListener('click',function(){ openWin(a.key); });
-    smSub.appendChild(b);
+    smFlatList.appendChild(b);
   });
-  if(activeSmCat==='sys'){
-    var sb=document.createElement('button'); sb.type='button';
-    sb.textContent='🗝️  비밀 메뉴 (GitHub·아이콘·잠금)';
+
+  if(!q || '비밀 메뉴'.indexOf(q)>-1){
+    var divSec=document.createElement('div'); divSec.className='sm-divider';
+    smFlatList.appendChild(divSec);
+    var sb=document.createElement('button'); sb.type='button'; sb.className='sm-flat-item';
+    var sic=document.createElement('span'); sic.className='sm-ic'; sic.textContent='🗝️';
+    var stx=document.createElement('span'); stx.className='sm-tx'; stx.textContent='비밀 메뉴';
+    sb.appendChild(sic); sb.appendChild(stx);
     sb.addEventListener('click',function(){ openWin('secret-menu'); });
-    smSub.appendChild(sb);
+    smFlatList.appendChild(sb);
+    shownCount++;
   }
+
+  if(q && shownCount===0){
+    var goBtn=document.createElement('button'); goBtn.type='button'; goBtn.className='sm-flat-item';
+    goBtn.innerHTML='<span class="sm-ic">🔎</span><span class="sm-tx">“'+q.replace(/</g,'&lt;')+'” 글·메모 전체 검색…</span>';
+    goBtn.addEventListener('click',function(){ openWin('posts',{q:smSearchInput.value.trim()}); });
+    smFlatList.appendChild(goBtn);
+  }
+}
+
+if(smSearchInput){
+  smSearchInput.addEventListener('input',renderStartSub);
+  smSearchInput.addEventListener('keydown',function(e){
+    if(e.key==='Enter'){
+      e.preventDefault();
+      var q=this.value.trim();
+      if(q) openWin('posts',{q:q});
+    }
+  });
 }
 startBtn.addEventListener('click',function(e){
   e.stopPropagation();
   ctxMenu.classList.remove('open');
   startMenu.classList.toggle('open');
-  if(startMenu.classList.contains('open')) renderStartSub();
+  if(startMenu.classList.contains('open')){
+    if(smSearchInput) smSearchInput.value='';
+    renderStartSub();
+  }
 });
 
 /* Context Menu */
@@ -1397,121 +1442,75 @@ function syncAppCatDropdown(){
 }
 
 function renderStartOrderManager(){
-  var catBox=document.getElementById('startCatOrderList');
-  var sel=document.getElementById('startOrderCatSelect');
-  var itemBox=document.getElementById('startItemOrderList');
-  if(!catBox||!sel||!itemBox) return;
-
-  var stCur=C.getState();
-  var cats=startCatOrderList();
-  catBox.innerHTML='';
-  cats.forEach(function(cid,idx){
-    if(!C.START_CAT_META[cid]) return;
-    var lbl=C.getStartCatLabel(stCur,cid);
-    var row=document.createElement('div'); row.className='custom-app-row';
-    var info=document.createElement('div'); info.className='info';
-    var bEl=document.createElement('b'); bEl.textContent=(idx+1)+'. '+lbl;
-    info.appendChild(bEl);
-    var upB=document.createElement('button'); upB.type='button'; upB.className='mini-btn'; upB.textContent='▲'; upB.disabled=(idx===0);
-    upB.addEventListener('click',function(){
-      if(idx<=0) return;
-      C.save(function(st){
-        var arr=startCatOrderList();
-        var tmp=arr[idx-1]; arr[idx-1]=arr[idx]; arr[idx]=tmp;
-        st.startCatOrder=arr;
-      });
-      setSecretStatus('시작 메뉴 카테고리 순서를 변경했어요.');
-    });
-    var dnB=document.createElement('button'); dnB.type='button'; dnB.className='mini-btn'; dnB.textContent='▼'; dnB.disabled=(idx===cats.length-1);
-    dnB.addEventListener('click',function(){
-      if(idx>=cats.length-1) return;
-      C.save(function(st){
-        var arr=startCatOrderList();
-        var tmp=arr[idx+1]; arr[idx+1]=arr[idx]; arr[idx]=tmp;
-        st.startCatOrder=arr;
-      });
-      setSecretStatus('시작 메뉴 카테고리 순서를 변경했어요.');
-    });
-    var editB=document.createElement('button'); editB.type='button'; editB.className='mini-btn'; editB.textContent='✎'; editB.title='카테고리 이름 수정';
-    editB.addEventListener('click',function(){
-      var box=document.getElementById('startCatEditBox');
-      document.getElementById('startCatEditId').value=cid;
-      document.getElementById('startCatEditLabel').textContent='카테고리 이름 수정 · '+lbl;
-      var inp=document.getElementById('startCatNameInput');
-      inp.value=lbl;
-      box.hidden=false;
-      inp.focus();
-    });
-    row.appendChild(info); row.appendChild(upB); row.appendChild(dnB); row.appendChild(editB);
-    catBox.appendChild(row);
-  });
-
-  var prevCat=sel.value;
-  sel.innerHTML='';
-  cats.forEach(function(cid){
-    if(!C.START_CAT_META[cid]) return;
-    var o=document.createElement('option'); o.value=cid; o.textContent=C.getStartCatLabel(stCur,cid);
-    if(cid===prevCat) o.selected=true;
-    sel.appendChild(o);
-  });
+  var box=document.getElementById('startFlatOrderList');
+  if(!box) return;
   syncAppCatDropdown();
-  var chosenCat=sel.value||cats[0]||'oc';
-
-  var items=startAppsInCat(chosenCat);
-  itemBox.innerHTML='';
-  if(!items.length){
-    itemBox.innerHTML='<div class="muted" style="padding:10px;border:1px dashed #555;text-align:center">이 카테고리에 등록된 메뉴가 없어요.</div>';
+  var entries=startMenuEntriesOrdered();
+  box.innerHTML='';
+  if(!entries.length){
+    box.innerHTML='<div class="muted" style="padding:10px;border:1px dashed #555;text-align:center">시작 메뉴에 표시할 항목이 없어요.</div>';
     return;
   }
-  items.forEach(function(app,idx){
+  entries.forEach(function(entry,idx){
     var row=document.createElement('div'); row.className='custom-app-row';
     var info=document.createElement('div'); info.className='info';
-    var bEl=document.createElement('b'); bEl.textContent=(idx+1)+'. '+(app.emoji||'📄')+' '+app.title;
-    var smEl=document.createElement('small'); smEl.textContent=app.url||'';
-    info.appendChild(bEl); info.appendChild(smEl);
-    var upB=document.createElement('button'); upB.type='button'; upB.className='mini-btn'; upB.textContent='▲'; upB.disabled=(idx===0);
+    var bEl=document.createElement('b');
+    if(entry.type==='sep'){
+      bEl.textContent='──────── 구분선 ────────';
+      bEl.style.color='var(--accent2)';
+      info.appendChild(bEl);
+    } else {
+      bEl.textContent=(entry.app.emoji||'📄')+' '+entry.app.title;
+      var smEl=document.createElement('small'); smEl.textContent=entry.app.url||'';
+      info.appendChild(bEl); info.appendChild(smEl);
+    }
+
+    var upB=document.createElement('button'); upB.type='button'; upB.className='mini-btn'; upB.textContent='▲'; upB.title='위로'; upB.disabled=(idx===0);
     upB.addEventListener('click',function(){
       if(idx<=0) return;
-      var kA=items[idx-1].key, kB=items[idx].key;
       C.save(function(st){
-        var ord=(st.startOrder||[]).slice();
-        var iA=ord.indexOf(kA), iB=ord.indexOf(kB);
-        if(iA>-1 && iB>-1){ ord[iA]=kB; ord[iB]=kA; st.startOrder=ord; }
+        var ord=startMenuEntriesOrdered().map(function(e){ return e.type==='sep'?e.id:e.app.key; });
+        var tmp=ord[idx-1]; ord[idx-1]=ord[idx]; ord[idx]=tmp;
+        st.startOrder=ord;
       });
-      setSecretStatus('시작 메뉴 항목 순서를 변경했어요.');
+      setSecretStatus('시작 메뉴 순서를 변경했어요.');
     });
-    var dnB=document.createElement('button'); dnB.type='button'; dnB.className='mini-btn'; dnB.textContent='▼'; dnB.disabled=(idx===items.length-1);
+
+    var dnB=document.createElement('button'); dnB.type='button'; dnB.className='mini-btn'; dnB.textContent='▼'; dnB.title='아래로'; dnB.disabled=(idx===entries.length-1);
     dnB.addEventListener('click',function(){
-      if(idx>=items.length-1) return;
-      var kA=items[idx].key, kB=items[idx+1].key;
+      if(idx>=entries.length-1) return;
       C.save(function(st){
-        var ord=(st.startOrder||[]).slice();
-        var iA=ord.indexOf(kA), iB=ord.indexOf(kB);
-        if(iA>-1 && iB>-1){ ord[iA]=kB; ord[iB]=kA; st.startOrder=ord; }
+        var ord=startMenuEntriesOrdered().map(function(e){ return e.type==='sep'?e.id:e.app.key; });
+        var tmp=ord[idx+1]; ord[idx+1]=ord[idx]; ord[idx]=tmp;
+        st.startOrder=ord;
       });
-      setSecretStatus('시작 메뉴 항목 순서를 변경했어요.');
+      setSecretStatus('시작 메뉴 순서를 변경했어요.');
     });
+
     row.appendChild(info); row.appendChild(upB); row.appendChild(dnB);
-    itemBox.appendChild(row);
+    if(entry.type==='sep'){
+      var delSep=document.createElement('button'); delSep.type='button'; delSep.className='mini-btn'; delSep.textContent='✕'; delSep.title='구분선 삭제';
+      delSep.addEventListener('click',function(){
+        C.save(function(st){
+          var ord=startMenuEntriesOrdered().map(function(e){ return e.type==='sep'?e.id:e.app.key; });
+          st.startOrder=ord.filter(function(k){ return k!==entry.id; });
+        });
+        setSecretStatus('구분선을 삭제했어요.');
+      });
+      row.appendChild(delSep);
+    }
+    box.appendChild(row);
   });
 }
-document.getElementById('startOrderCatSelect').addEventListener('change',renderStartOrderManager);
-function saveStartCatName(){
-  var cid=document.getElementById('startCatEditId').value;
-  var nw=document.getElementById('startCatNameInput').value.trim();
-  if(!cid||!nw){ setSecretStatus('카테고리 이름을 입력해 주세요.',true); return; }
+
+document.getElementById('addStartDividerBtn').addEventListener('click',function(){
   if(C.save(function(st){
-    if(!st.startCatNames||typeof st.startCatNames!=='object') st.startCatNames=C.defaultStartCatNames();
-    st.startCatNames[cid]=nw;
+    var ord=startMenuEntriesOrdered().map(function(e){ return e.type==='sep'?e.id:e.app.key; });
+    ord.push('sep_'+Date.now());
+    st.startOrder=ord;
   })){
-    document.getElementById('startCatEditBox').hidden=true;
-    setSecretStatus('시작 메뉴 카테고리 이름을 "'+nw+'"(으)로 수정했어요.');
+    setSecretStatus('시작 메뉴에 구분선을 추가했어요. ▲/▼ 버튼으로 위치를 옮겨보세요.');
   }
-}
-document.getElementById('startCatSaveBtn').addEventListener('click',saveStartCatName);
-document.getElementById('startCatCancelBtn').addEventListener('click',function(){ document.getElementById('startCatEditBox').hidden=true; });
-document.getElementById('startCatNameInput').addEventListener('keydown',function(e){
-  if(e.key==='Enter'){ e.preventDefault(); saveStartCatName(); }
 });
 
 function renderAllAppsManager(){
@@ -1893,6 +1892,10 @@ function openTokenMenu(tok,x,y){
   startMenu.classList.remove('open');
   ctxMenu.classList.remove('open');
   var list=getTokensList(C.getState());
+  var curSz=(typeof tok.size==='number' && isFinite(tok.size))?tok.size:96;
+  var rng=document.getElementById('tokSizeRange'), lbl=document.getElementById('tokSizeVal');
+  if(rng) rng.value=String(curSz);
+  if(lbl) lbl.textContent=curSz+'px';
   document.getElementById('tokMenuResetImg').hidden=!tok.img;
   document.getElementById('tokMenuDel').hidden=(list.length<=1);
   tokenMenuEl.classList.add('open');
@@ -1911,6 +1914,8 @@ function renderDesktopTokens(st){
     var hasPos=(typeof tok.xPct==='number' && isFinite(tok.xPct) && typeof tok.yPct==='number' && isFinite(tok.yPct));
     wrap.className='desk-token'+(hasPos?' custom-pos':'')+(movingTokenId===tok.id?' moving':'');
     wrap.dataset.tokid=tok.id;
+    var tokSz=(typeof tok.size==='number' && isFinite(tok.size))?tok.size:96;
+    wrap.style.setProperty('--tok-sz',tokSz+'px');
     if(hasPos){
       wrap.style.left=tok.xPct+'%';
       wrap.style.top=tok.yPct+'%';
@@ -2045,7 +2050,7 @@ document.querySelectorAll('#tokenMenu [data-tact]').forEach(function(b){
       var newId='tok_'+Date.now();
       if(saveTokensList(function(arr){
         var n=arr.length;
-        arr.push({id:newId,xPct:Math.min(72,26+(n*9)%42),yPct:Math.min(68,36+(n*8)%28),img:''});
+        arr.push({id:newId,xPct:Math.min(72,26+(n*9)%42),yPct:Math.min(68,36+(n*8)%28),img:'',size:96});
         return arr;
       })) showBubble('새 토큰을 추가했어요! 꾹 눌러서 위치와 이미지를 바꿀 수 있어요.',newId);
     } else if(act==='del'){
@@ -2072,6 +2077,40 @@ tokenImgInp.addEventListener('change',function(){
     showBubble('imgbb 업로드 실패: '+(err.message||err),targetId);
   });
 });
+
+var tokSizeRangeEl=document.getElementById('tokSizeRange');
+var tokSizeValEl=document.getElementById('tokSizeVal');
+if(tokSizeRangeEl){
+  tokSizeRangeEl.addEventListener('pointerdown',function(e){ e.stopPropagation(); });
+  tokSizeRangeEl.addEventListener('click',function(e){ e.stopPropagation(); });
+  tokSizeRangeEl.addEventListener('input',function(e){
+    e.stopPropagation();
+    var sz=parseInt(this.value,10)||96;
+    if(tokSizeValEl) tokSizeValEl.textContent=sz+'px';
+    if(activeMenuTokenId){
+      var wEl=document.querySelector('.desk-token[data-tokid="'+activeMenuTokenId+'"]');
+      if(wEl) wEl.style.setProperty('--tok-sz',sz+'px');
+    }
+  });
+  tokSizeRangeEl.addEventListener('change',function(e){
+    e.stopPropagation();
+    var sz=parseInt(this.value,10)||96;
+    var targetId=activeMenuTokenId;
+    if(!targetId) return;
+    if(!requireUnlockDesktop(function(){
+      saveTokensList(function(arr){
+        arr.forEach(function(it){ if(it.id===targetId) it.size=sz; });
+        return arr;
+      });
+      showBubble('토큰 크기를 '+sz+'px로 저장했어요!',targetId);
+    },'토큰 크기를 변경하려면 편집 비밀번호를 입력해 주세요.')) return;
+    saveTokensList(function(arr){
+      arr.forEach(function(it){ if(it.id===targetId) it.size=sz; });
+      return arr;
+    });
+    showBubble('토큰 크기를 '+sz+'px로 저장했어요!',targetId);
+  });
+}
 
 /* React to State Changes */
 C.subscribe(function(st){
