@@ -9,7 +9,7 @@
 <meta name="color-scheme" content="dark">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri/dist/galmuri.css">
 <link rel="icon" href="data:,">
-<title>푸딩 데스크톱</title>
+<title>푸</title>
 <style id="baseThemeStyle">
 :root{
   --wall:#5f7052; --wall2:#55684a; --ink:#e9ebe4; --panel:#2e2e2e; --panel2:#3a3d38;
@@ -259,11 +259,11 @@ input[type=file].field{padding:6px;font-size:12px}
       <input type="range" id="tokSizeRange" min="48" max="240" step="4" value="96" aria-label="토큰 크기 조절">
       <b id="tokSizeVal">96px</b>
     </div>
-    <button type="button" data-tact="text">💬 대사 · 말풍선 설정</button>
-    <button type="button" data-tact="img">🖼️ 토큰 이미지 변경</button>
-    <button type="button" data-tact="resetImg" id="tokMenuResetImg" hidden>🔄 기본 푸딩으로 복원</button>
+    <button type="button" data-tact="text">💬 대사 설정</button>
+    <button type="button" data-tact="img">🖼️ 이미지 변경</button>
+    <button type="button" data-tact="resetImg" id="tokMenuResetImg" hidden>🔄 복원</button>
     <button type="button" data-tact="add">➕ 토큰 추가</button>
-    <button type="button" data-tact="del" id="tokMenuDel" hidden>🗑️ 이 토큰 삭제</button>
+    <button type="button" data-tact="del" id="tokMenuDel" hidden>🗑️ 토큰 삭제</button>
   </div>
 
   <!-- 앱 창 컨테이너 -->
@@ -1224,7 +1224,7 @@ function ghUploadSelectedFiles(){
       var targetPath=resolveUploadTargetPath(f.name);
       setSecretStatus('업로드 중 ('+idx+'/'+files.length+'): '+targetPath+'…');
       return readFileAsBase64(f).then(function(b64){
-        return ghPutBase64File(cfg,targetPath,b64,'Upload '+targetPath+' via 푸딩 데스크톱',false);
+        return ghPutBase64File(cfg,targetPath,b64,'Upload '+targetPath+' via 푸딩',false);
       }).then(function(r){
         uploaded.push(r);
         if(ghRepoFiles.indexOf(r.path)===-1) ghRepoFiles.push(r.path);
@@ -1276,7 +1276,7 @@ function ghSaveEditedCode(){
   ghBusy=true;
   var btn=document.getElementById('ghEditSaveBtn'); btn.disabled=true; btn.textContent='GitHub 저장 중…';
   setSecretStatus(cfg.path+' 수정 내용을 GitHub에 저장하는 중…');
-  ghPutBase64File(cfg,cfg.path,utf8ToBase64(code),'Update '+cfg.path+' via 푸딩 데스크톱',false)
+  ghPutBase64File(cfg,cfg.path,utf8ToBase64(code),'Update '+cfg.path+' via 푸딩',false)
     .then(function(res){
       ghBusy=false; btn.disabled=false; btn.textContent='🚀 수정 내용 GitHub에 저장';
       setSecretStatus('✅ '+res.path+' 저장 완료! ('+res.sha.slice(0,7)+' · 약 30~60초 후 반영)');
@@ -1301,7 +1301,7 @@ function ghDeleteSelectedFile(){
     .then(function(r){ return r.json().then(function(j){ return {ok:r.ok,status:r.status,data:j}; }); })
     .then(function(info){
       if(!info.ok) throw {status:info.status,message:info.data&&info.data.message};
-      var body={message:'Delete '+cfg.path+' via 푸딩 데스크톱',sha:info.data.sha,branch:cfg.branch};
+      var body={message:'Delete '+cfg.path+' via 푸딩',sha:info.data.sha,branch:cfg.branch};
       return fetch(ghApiUrl(cfg),{method:'DELETE',headers:ghHeaders(cfg.token),body:JSON.stringify(body)})
         .then(function(dr){ return dr.json().then(function(dj){ return {ok:dr.ok,status:dr.status,data:dj}; }); });
     })
@@ -1600,7 +1600,7 @@ document.getElementById('ghConfigBox').addEventListener('toggle',function(){ thi
 document.getElementById('ghSaveCfgBtn').addEventListener('click',function(){
   var cfg=readGhConfig();
   if(C.save(function(st){
-    st.ghConfig={owner:cfg.owner,repo:cfg.repo,branch:cfg.branch,path:'index.html',message:'Update via 푸딩 데스크톱'};
+    st.ghConfig={owner:cfg.owner,repo:cfg.repo,branch:cfg.branch,path:'index.html',message:'Update via 푸딩'};
   })){
     var box=document.getElementById('ghConfigBox');
     if(cfg.owner && cfg.repo && cfg.token) box.open=false;
@@ -2080,7 +2080,7 @@ document.querySelectorAll('#tokenMenu [data-tact]').forEach(function(b){
       if(saveTokensList(function(arr){
         arr.forEach(function(it){ if(it.id===targetId) it.img=''; });
         return arr;
-      })) showBubble('기본 푸딩 토큰으로 복원했어요!',targetId);
+      })) showBubble('기본 토큰으로 복원했어요!',targetId);
     } else if(act==='add'){
       var newId='tok_'+Date.now();
       if(saveTokensList(function(arr){
