@@ -14,7 +14,7 @@
 <body>
 <div class="rowflex" style="margin-bottom:8px">
   <select class="field" id="charSelect" style="flex:1" aria-label="캐릭터 선택"></select>
-  <button class="btn" type="button" id="charAddBtn">+ 새 캐릭터</button>
+  <button class="btn" type="button" id="charAddBtn">+ 캐릭터</button>
   <button class="btn danger" type="button" id="charDelBtn">삭제</button>
 </div>
 <div class="char-img" id="charImgPreview"></div>
@@ -29,7 +29,7 @@
 </dl>
 <div class="char-profile" id="charDispProfile">아직 설정이 비어 있어요.</div>
 <form class="crud-form" id="charEditorForm">
-  <label>캐릭터 설정 고치기</label>
+  <label>설정 고치기</label>
   <input class="field" id="charNameInput" placeholder="이름" maxlength="30" autocomplete="off">
   <input class="field" id="charRoleInput" placeholder="한 줄 소개" maxlength="60" autocomplete="off">
   <div class="rowflex">
@@ -44,11 +44,11 @@
     <span class="muted" style="flex:none">이모지</span><input class="field" id="charEmojiInput" maxlength="4" style="width:68px;flex:none;text-align:center">
     <span class="muted" style="flex:none">테마색</span><input class="field" id="charColorInput" type="color" style="width:68px;flex:none">
   </div>
-  <label>캐릭터 이미지 (업로드 시 imgbb 자동 저장)</label>
+  <label>이미지 (imgbb 자동 저장)</label>
   <input class="field" id="charImgFileInput" type="file" accept="image/*">
   <p class="yt-status" id="charImgStatus" style="margin:0"></p>
   <div class="form-btns">
-    <button type="submit" class="btn primary" id="charSaveBtn">캐릭터 저장</button>
+    <button type="submit" class="btn primary" id="charSaveBtn">저장</button>
     <button type="button" class="btn ghost" id="charClearImgBtn">이미지 지우기</button>
   </div>
 </form>
