@@ -2,6 +2,9 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+<meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+<meta name="Yeti" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <title>게시판 · 푸딩 데스크톱</title>
@@ -82,11 +85,11 @@
 
   <details class="extra-fold" id="trpgAttachFold">
     <summary>
-      <span>☁️ 파일 첨부(.html/.txt) 임베딩</span>
+      <span>☁️ 외부 저장소 파일 첨부(.html/.txt) · 티스토리 임베딩</span>
       <span class="muted" id="trpgAttachBadge">선택</span>
     </summary>
     <div class="extra-body">
-      <label for="postLogFileInput" style="margin:0">새 파일 선택 → 자동 업로드 (.html / .txt)</label>
+      <label for="postLogFileInput" style="margin:0">새 파일 선택 → 외부 저장소 자동 업로드 (.html / .txt)</label>
       <div class="rowflex">
         <input class="field" id="postLogFileInput" type="file" accept=".html,.htm,.txt" style="flex:1">
         <button type="button" class="btn ghost" id="postLogClearBtn" hidden>해제</button>
@@ -104,7 +107,7 @@
   </details>
 
   <div class="form-btns">
-    <button type="submit" class="btn primary" id="postSubmitBtn">저장</button>
+    <button type="submit" class="btn primary" id="postSubmitBtn">글 올리기</button>
   </div>
 </form>
 
@@ -215,7 +218,7 @@ document.getElementById('postLogFileInput').addEventListener('change',function()
     selectedRemoteLog={id:arcId, name:f.name, url:up.url, isHtml:meta.isHtml, preview:meta.preview};
     document.getElementById('postSavedLogSelect').value=arcId;
     document.getElementById('postLogClearBtn').hidden=false;
-    stEl.textContent='✅ "'+f.name+'" 외부 저장소 업로드 완료! 저장을 누르면 연결돼요.';
+    stEl.textContent='✅ "'+f.name+'" 외부 저장소 업로드 완료! 글 올리기를 누르면 연결돼요.';
     stEl.className='yt-status';
     var titleInp=document.getElementById('postTitleInput');
     if(!titleInp.value.trim()) titleInp.value=f.name.replace(/\.[^.]+$/,'');
