@@ -2,6 +2,9 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+<meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+<meta name="Yeti" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <title>캐릭터 · 푸딩 데스크톱</title>
@@ -11,8 +14,8 @@
 <body>
 <div class="rowflex" style="margin-bottom:8px">
   <select class="field" id="charSelect" style="flex:1" aria-label="캐릭터 선택"></select>
-  <button class="btn" type="button" id="charAddBtn">+</button>
-  <button class="btn danger" type="button" id="charDelBtn">-</button>
+  <button class="btn" type="button" id="charAddBtn">+ 새 캐릭터</button>
+  <button class="btn danger" type="button" id="charDelBtn">삭제</button>
 </div>
 <div class="char-img" id="charImgPreview"></div>
 <p class="char-name" id="charDispName">캐릭터 1</p>
@@ -41,7 +44,7 @@
     <span class="muted" style="flex:none">이모지</span><input class="field" id="charEmojiInput" maxlength="4" style="width:68px;flex:none;text-align:center">
     <span class="muted" style="flex:none">테마색</span><input class="field" id="charColorInput" type="color" style="width:68px;flex:none">
   </div>
-  <label>캐릭터 이미지 (imgbb 저장)</label>
+  <label>캐릭터 이미지 (업로드 시 imgbb 자동 저장)</label>
   <input class="field" id="charImgFileInput" type="file" accept="image/*">
   <p class="yt-status" id="charImgStatus" style="margin:0"></p>
   <div class="form-btns">
@@ -133,7 +136,7 @@ document.getElementById('charEditorForm').addEventListener('submit',function(e){
     if(stEl){ stEl.textContent='imgbb 서버로 이미지를 업로드하는 중…'; stEl.className='yt-status'; }
     C.uploadToImgbb(fileInp.files[0]).then(function(url){ fileInp.value=''; commit(url); })
       .catch(function(err){
-        if(saveBtn){ saveBtn.disabled=false; saveBtn.textContent='저장'; }
+        if(saveBtn){ saveBtn.disabled=false; saveBtn.textContent='캐릭터 저장'; }
         if(stEl){ stEl.textContent='업로드 실패: '+(err.message||err); stEl.className='yt-status err'; }
       });
   } else commit(undefined);
